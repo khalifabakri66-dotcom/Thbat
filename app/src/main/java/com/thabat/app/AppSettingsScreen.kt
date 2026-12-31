@@ -58,6 +58,9 @@ internal fun AppSettingsScreen(
     var asrExpanded by remember { mutableStateOf(false) }
     var birthdayMonth by remember(settings.birthdayMonth) { mutableStateOf(if (settings.birthdayMonth == 0) "" else settings.birthdayMonth.toString()) }
     var birthdayDay by remember(settings.birthdayDay) { mutableStateOf(if (settings.birthdayDay == 0) "" else settings.birthdayDay.toString()) }
+    var birthdayYear by remember(settings.birthdayYear) { mutableStateOf(if (settings.birthdayYear == 0) "" else settings.birthdayYear.toString()) }
+    var latitude by remember(settings.manualLatitude) { mutableStateOf(settings.manualLatitude?.toString() ?: "") }
+    var longitude by remember(settings.manualLongitude) { mutableStateOf(settings.manualLongitude?.toString() ?: "") }
     val selectedState = SudanCityCatalog.states.firstOrNull { it.first == selectedCity.stateId } ?: SudanCityCatalog.states.first()
     val cityOptions = SudanCityCatalog.citiesForState(selectedCity.stateId)
 
@@ -106,16 +109,22 @@ internal fun AppSettingsScreen(
                     })
                 }
             }
-            Text("فروق الدقائق لكل صلاة", color = SettingsDeep, fontWeight = FontWeight.SemiBold)
-            listOf("FAJR" to "الفجر", "DHUHR" to "الظهر", "ASR" to "العصر", "MAGHRIB" to "المغرب", "ISHA" to "العشاء").forEach { (id, label) ->
-                val value = settings.prayerAdjustments[id] ?: 0
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-                    Text("$label: $value دقيقة", color = SettingsDeep, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                    OutlinedButton(onClick = { onSettingsChanged(settings.copy(prayerAdjustments = settings.prayerAdjustments + (id to (value - 1).coerceAtLeast(-30)))) }) { Text("−") }
-                    OutlinedButton(onClick = { onSettingsChanged(settings.copy(prayerAdjustments = settings.prayerAdjustments + (id to (value + 1).coerceAtMost(30)))) }) { Text("+") }
-                }
+            SettingsSwitch("تحديد الموقع تلقائياً", settings.automaticLocationEnabled) {
+                onSettingsChanged(settings.copy(automaticLocationEnabled = it))
             }
-            Text("الموقع التلقائي غير مفعّل في هذه النسخة؛ اختيار المدينة اليدوي متاح ويبدأ افتراضياً بالحصاحيصا.", color = SettingsMuted, fontSize = 11.sp)
+            Text("إدخال الإحداثيات يدوياً", color = SettingsDeep, fontWeight = FontWeight.SemiBold)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = latitude, onValueChange = { latitude = it }, label = { Text("خط العرض") }, modifier = Modifier.weight(1f), singleLine = true)
+                OutlinedTextField(value = longitude, onValueChange = { longitude = it }, label = { Text("خط الطول") }, modifier = Modifier.weight(1f), singleLine = true)
+            }
+            OutlinedButton(onClick = {
+                val lat = latitude.toDoubleOrNull()
+                val lon = longitude.toDoubleOrNull()
+                if (lat != null && lon != null && lat in -90.0..90.0 && lon in -180.0..180.0) {
+                    onSettingsChanged(settings.copy(manualLatitude = lat, manualLongitude = lon, automaticLocationEnabled = false))
+                }
+            }, modifier = Modifier.fillMaxWidth()) { Text("حفظ الإحداثيات") }
+            Text("يمكنك اختيار الولاية والمدينة أعلاه أو إدخال إحداثيات موقعك.", color = SettingsMuted, fontSize = 11.sp)
         }
 
         SettingsCard("إعدادات الأذان") {
@@ -141,7 +150,8 @@ internal fun AppSettingsScreen(
             SettingsSwitch("السماح بشاشة الأذان الكاملة عند القفل", settings.fullScreenAdhanEnabled) {
                 onSettingsChanged(settings.copy(fullScreenAdhanEnabled = it))
             }
-            Text("تنبيهات الصلاة تُجدول بواسطة نظام Android. لا توجد خدمة خلفية مستمرة ولا استثناءات لتحسين البطارية، لذلك لا يظهر إشعار دائم يستهلك الموارد.", color = SettingsMuted, fontSize = 12.sp)
+            SettingsSwitch("إظهار الإشعار الثابت", settings.persistentNotificationEnabled) { onSettingsChanged(settings.copy(persistentNotificationEnabled = it)) }
+            Text("الإشعار الثابت يعرض معلومات الصلاة أثناء تشغيل التطبيق، دون تشغيل خدمة خلفية مستمرة.", color = SettingsMuted, fontSize = 12.sp)
             Text("اسمح بالإشعارات حتى تظهر التنبيهات في وقتها.", color = SettingsMuted, fontSize = 11.sp)
             OutlinedButton(onClick = {
                 context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
@@ -169,12 +179,14 @@ internal fun AppSettingsScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = birthdayDay, onValueChange = { birthdayDay = it.filter(Char::isDigit).take(2) }, label = { Text("اليوم") }, modifier = Modifier.weight(1f), singleLine = true)
                 OutlinedTextField(value = birthdayMonth, onValueChange = { birthdayMonth = it.filter(Char::isDigit).take(2) }, label = { Text("الشهر") }, modifier = Modifier.weight(1f), singleLine = true)
+                OutlinedTextField(value = birthdayYear, onValueChange = { birthdayYear = it.filter(Char::isDigit).take(4) }, label = { Text("السنة") }, modifier = Modifier.weight(1.3f), singleLine = true)
             }
             Button(onClick = {
                 val day = birthdayDay.toIntOrNull() ?: 0
                 val month = birthdayMonth.toIntOrNull() ?: 0
                 val valid = month in 1..12 && day in 1..31 && runCatching { java.time.MonthDay.of(month, day) }.isSuccess
-                if (valid) onSettingsChanged(settings.copy(birthdayDay = day, birthdayMonth = month))
+                val year = birthdayYear.toIntOrNull() ?: 0
+                if (valid && year in 1900..2100) onSettingsChanged(settings.copy(birthdayDay = day, birthdayMonth = month, birthdayYear = year))
             }, modifier = Modifier.fillMaxWidth()) { Text("حفظ تاريخ الميلاد") }
             OutlinedButton(onClick = {
                 birthdayDay = ""; birthdayMonth = ""
@@ -185,16 +197,19 @@ internal fun AppSettingsScreen(
             }
         }
 
-        SettingsCard("المظهر والخطوط") {
-            Text("المظهر يتبع إعداد الجهاز. النسخ للنصوص والقراءة، والكوفي للعناوين والعناصر البارزة. لا يوجد اختيار يدوي للخطوط.", color = SettingsMuted, fontSize = 12.sp)
-        }
-        SettingsCard("إعدادات الجهاز") {
-            Text("إدارة صلاحيات الإشعارات والمنبهات الدقيقة من صفحة معلومات التطبيق وإعدادات Android.", color = SettingsMuted, fontSize = 12.sp)
-            OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))) }, modifier = Modifier.fillMaxWidth()) { Text("إدارة صلاحيات التطبيق") }
-            if (android.os.Build.VERSION.SDK_INT >= 31) {
-                OutlinedButton(onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}"))) } }, modifier = Modifier.fillMaxWidth()) { Text("السماح بالمنبهات الدقيقة") }
+        SettingsCard("المظهر") {
+            listOf("SYSTEM" to "افتراضي", "LIGHT" to "فاتح", "DARK" to "داكن").forEach { (id, label) ->
+                SettingsSwitch(label, settings.themeMode == id) { onSettingsChanged(settings.copy(themeMode = id)) }
             }
-            Text("إذا رفض النظام المنبهات الدقيقة، يستخدم التطبيق تنبيهاً بديلاً قد يتأخر حسب قيود الجهاز.", color = SettingsMuted, fontSize = 11.sp)
+        }
+        SettingsCard("الخط") {
+            Text("حجم الخط: ${settings.fontSizeSp}", color = SettingsDeep, fontWeight = FontWeight.SemiBold)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { onSettingsChanged(settings.copy(fontSizeSp = (settings.fontSizeSp - 1).coerceAtLeast(12))) }, modifier = Modifier.weight(1f)) { Text("تصغير −") }
+                OutlinedButton(onClick = { onSettingsChanged(settings.copy(fontSizeSp = (settings.fontSizeSp + 1).coerceAtMost(24))) }, modifier = Modifier.weight(1f)) { Text("تكبير +") }
+            }
+            SettingsSwitch("خط النسخ", settings.fontFamily == "NASKH") { onSettingsChanged(settings.copy(fontFamily = "NASKH")) }
+            SettingsSwitch("خط الكوفي", settings.fontFamily == "KUFI") { onSettingsChanged(settings.copy(fontFamily = "KUFI")) }
         }
         SettingsCard("حول التطبيق") {
             Text("ثبات — الإصدار 0.1.0", color = SettingsDeep, fontWeight = FontWeight.SemiBold)
