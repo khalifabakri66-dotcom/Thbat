@@ -1,11 +1,15 @@
 package com.thabat.app
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -59,6 +63,9 @@ import com.thabat.app.domain.model.CityLocation
 import com.thabat.app.domain.model.DefaultLocation
 import com.thabat.app.domain.model.PrayerName
 import com.thabat.app.audio.AdhanAudioPlayer
+import com.thabat.app.notifications.PrayerAlarmScheduler
+import com.thabat.app.notifications.PersistentPrayerService
+import com.thabat.app.notifications.ThabatNotifications
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -78,6 +85,10 @@ private const val SELECTED_CITY_KEY = "selected_city_id"
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ThabatNotifications.createChannels(this)
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 9001)
+        }
         setContent { ThabatApp() }
     }
 }
@@ -102,6 +113,11 @@ private fun ThabatApp() {
     fun saveSettings(value: ThabatPreferences) {
         appSettings = value
         ThabatPreferencesStore.save(context, value)
+    }
+
+    LaunchedEffect(selectedCityId, appSettings) {
+        PrayerAlarmScheduler.scheduleNext(context, selectedCityId, appSettings)
+        if (appSettings.persistentNotificationEnabled) PersistentPrayerService.start(context) else PersistentPrayerService.stop(context)
     }
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
