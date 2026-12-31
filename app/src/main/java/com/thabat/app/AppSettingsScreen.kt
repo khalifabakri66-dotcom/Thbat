@@ -76,7 +76,7 @@ internal fun AppSettingsScreen(
             onSettingsChanged(settings.copy(persistentNotificationEnabled = false))
         }
     }
-    val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    val notificationManager = context.getSystemService(NotificationManager::class.java)
     val appNotificationsEnabled = androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()
     val persistentChannelEnabled = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         notificationManager.getNotificationChannel(com.thabat.app.notifications.ThabatNotifications.PERSISTENT_CHANNEL)
