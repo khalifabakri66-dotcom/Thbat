@@ -187,9 +187,9 @@ private fun HomeScreen(
     val nextEvent = remember(now.toLocalDate(), settings.hijriOffsetDays) {
         if (settings.islamicEventsEnabled) UpcomingIslamicEvent.next(now.toLocalDate(), settings.hijriOffsetDays) else null
     }
-    val birthday = remember(now.toLocalDate(), settings.birthdayMonth, settings.birthdayDay) {
-        if (settings.birthdayMonth in 1..12 && settings.birthdayDay > 0)
-            BirthdayCalculator.next(settings.birthdayMonth, settings.birthdayDay, now.toLocalDate())
+    val birthday = remember(now.toLocalDate(), settings.birthdayMonth, settings.birthdayDay, settings.birthdayYear) {
+        if (settings.birthdayYear in 1900..2100 && settings.birthdayMonth in 1..12 && settings.birthdayDay > 0)
+            BirthdayCalculator.nextHijri(settings.birthdayYear, settings.birthdayMonth, settings.birthdayDay, now.toLocalDate())
         else null
     }
     val timeFormatter = remember { DateTimeFormatter.ofPattern("hh:mm a", Locale("ar")) }
@@ -258,7 +258,7 @@ private fun HomeScreen(
         SectionCard(
             title = "عيد الميلاد",
             value = birthday?.let { "باقي ${it.daysRemaining} يوم" } ?: "لم يُضف تاريخ",
-            detail = birthday?.let { "الموعد القادم: ${it.nextDate}" } ?: "إضافة اليوم والشهر اختيارية من الإعدادات"
+            detail = birthday?.let { "الموعد القادم بالتقويم الهجري: ${it.nextDate}" } ?: "أدخل تاريخ الميلاد الميلادي من الإعدادات ليُحوّل إلى الهجري"
         )
         Spacer(Modifier.height(18.dp))
         Button(
