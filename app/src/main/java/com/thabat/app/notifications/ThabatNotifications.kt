@@ -10,7 +10,7 @@ import android.os.Build
 object ThabatNotifications {
     const val PRAYER_CHANNEL = "thabat_prayer_alerts"
     const val SHORT_ALERT_CHANNEL = "thabat_short_alerts"
-    const val PERSISTENT_CHANNEL = "thabat_persistent_status"
+    const val PERSISTENT_CHANNEL = "thabat_persistent_status_v2"
 
     fun createChannels(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -28,9 +28,13 @@ object ThabatNotifications {
         }
         manager.createNotificationChannel(prayer)
         manager.createNotificationChannel(shortAlert)
-        val persistent = NotificationChannel(PERSISTENT_CHANNEL, "إشعار ثبات الثابت", NotificationManager.IMPORTANCE_LOW).apply {
-            description = "معلومات مختصرة عن تطبيق ثبات"
-            setSound(null, null)
+        val persistent = NotificationChannel(PERSISTENT_CHANNEL, "إشعار ثبات الثابت", NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = "معلومات مختصرة عن تطبيق ثبات مع تنبيه صوتي عند ظهوره"
+            val attributes = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+            setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI, attributes)
             lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
         }
         manager.createNotificationChannel(persistent)

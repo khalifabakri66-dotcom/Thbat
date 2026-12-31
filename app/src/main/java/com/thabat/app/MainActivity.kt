@@ -51,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -353,9 +354,11 @@ private fun BirthdayFeatureCard(
     now: LocalDateTime,
     onAddDate: () -> Unit
 ) {
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val gold = MaterialTheme.colorScheme.secondary
-    val ivory = Color(0xFFFFF9E9)
-    val deepGreen = Color(0xFF063B30)
+    val ivory = if (isDark) Color(0xFFFFF9E9) else Color(0xFF173D31)
+    val deepGreen = if (isDark) Color(0xFF063B30) else Color(0xFFF6F0E2)
+    val cardGradient = if (isDark) listOf(Color(0xFF075B49), Color(0xFF02382F), Color(0xFF012820)) else listOf(Color(0xFFFFFDF7), Color(0xFFF6F0E2), Color(0xFFEDE4D1))
     val hasBirthday = birthday != null && birthYear in 1900..2100 && birthMonth in 1..12 && birthDay in 1..31
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -366,13 +369,13 @@ private fun BirthdayFeatureCard(
     ) {
         Box(
             modifier = Modifier.fillMaxWidth()
-                .background(Brush.linearGradient(listOf(Color(0xFF075B49), Color(0xFF02382F), Color(0xFF012820))))
+                .background(Brush.linearGradient(cardGradient))
                 .padding(18.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                        Text("عيد الميلاد", color = Color(0xFF8FE0C1), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        Text("عيد الميلاد", color = if (isDark) Color(0xFF8FE0C1) else Color(0xFF17624C), fontSize = 20.sp, fontWeight = FontWeight.Bold)
                         Text(if (hasBirthday) "موعدك القادم بالتقويم الهجري" else "لم يُضف تاريخ", color = ivory, fontSize = 13.sp)
                     }
                     Text("☾", color = gold, fontSize = 48.sp, modifier = Modifier.padding(start = 12.dp))
@@ -415,8 +418,8 @@ private fun BirthdayFeatureCard(
 @Composable
 private fun BirthdayInfoPill(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier.background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 9.dp), horizontalAlignment = Alignment.End) {
-        Text(label, color = Color(0xFFE8C66F), fontSize = 11.sp)
-        Text(value, color = Color(0xFFFFF9E9), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(label, color = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color(0xFFE8C66F) else Color(0xFF8A6A2C), fontSize = 11.sp)
+        Text(value, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 
@@ -424,7 +427,7 @@ private fun BirthdayInfoPill(label: String, value: String, modifier: Modifier = 
 private fun BirthdayCountdownUnit(value: String, label: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier.background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(12.dp)).padding(vertical = 8.dp, horizontal = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(value, color = MaterialTheme.colorScheme.secondary, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-        Text(label, color = Color(0xFFFFF9E9), fontSize = 10.sp)
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
     }
 }
 
@@ -439,19 +442,22 @@ private fun MainPrayerHeroCard(
     progress: Float
 ) {
     val shape = RoundedCornerShape(30.dp)
-    val gold = Color(0xFFE8C66F)
-    val ivory = Color(0xFFFFF9E9)
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val gold = MaterialTheme.colorScheme.secondary
+    val ivory = if (isDark) Color(0xFFFFF9E9) else Color(0xFF173D31)
+    val heroBackground = if (isDark) Color(0xFF064B3C) else Color(0xFFF6F0E2)
+    val heroGradient = if (isDark) listOf(Color(0xFF075B49), Color(0xFF02382F), Color(0xFF012820)) else listOf(Color(0xFFFFFDF7), Color(0xFFF6F0E2), Color(0xFFEDE4D1))
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = shape,
         border = androidx.compose.foundation.BorderStroke(1.dp, gold.copy(alpha = 0.85f)),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF064B3C)),
+        colors = CardDefaults.cardColors(containerColor = heroBackground),
         elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primaryContainer)))
+                .background(Brush.linearGradient(heroGradient))
                 .padding(horizontal = 18.dp, vertical = 18.dp)
         ) {
             Row(
@@ -505,13 +511,13 @@ private fun MainPrayerHeroCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(8.dp)
-                    .background(Color(0xFF153F35), RoundedCornerShape(8.dp))
+                    .background(if (isDark) Color(0xFF153F35) else Color(0xFFD9E4D9), RoundedCornerShape(8.dp))
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(progress.coerceIn(0f, 1f))
                         .height(8.dp)
-                        .background(Brush.horizontalGradient(listOf(Color(0xFFC99C3E), Color(0xFFFFE28A))), RoundedCornerShape(8.dp))
+                        .background(Brush.horizontalGradient(if (isDark) listOf(Color(0xFFC99C3E), Color(0xFFFFE28A)) else listOf(Color(0xFF9B762F), Color(0xFFD0AD62))), RoundedCornerShape(8.dp))
                 )
             }
         }
@@ -613,9 +619,11 @@ private fun PrayerScheduleCard(
 
 @Composable
 private fun UpcomingIslamicEventCard(event: UpcomingIslamicEvent?) {
-    val gold = Color(0xFFE8C66F)
-    val cream = MaterialTheme.colorScheme.onPrimaryContainer
-    val green = MaterialTheme.colorScheme.primaryContainer
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val gold = MaterialTheme.colorScheme.secondary
+    val cream = if (isDark) Color(0xFFFFF9E9) else Color(0xFF173D31)
+    val green = if (isDark) Color(0xFF064B3C) else Color(0xFFF6F0E2)
+    val eventGradient = if (isDark) listOf(Color(0xFF08745A), Color(0xFF034638), Color(0xFF012F29)) else listOf(Color(0xFFFFFDF7), Color(0xFFF6F0E2), Color(0xFFEDE4D1))
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
@@ -625,13 +633,13 @@ private fun UpcomingIslamicEventCard(event: UpcomingIslamicEvent?) {
     ) {
         Row(
             modifier = Modifier.fillMaxWidth()
-                .background(Brush.linearGradient(listOf(Color(0xFF08745A), Color(0xFF034638), Color(0xFF012F29))))
+                .background(Brush.linearGradient(eventGradient))
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                Text("المناسبة القادمة", color = Color(0xFF8FE0C1), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text("المناسبة القادمة", color = if (isDark) Color(0xFF8FE0C1) else Color(0xFF17624C), fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 Text(event?.name ?: "لا توجد مناسبة متاحة", color = cream, fontSize = 23.sp, fontWeight = FontWeight.Bold)
                 if (event != null) {
                     Spacer(Modifier.height(10.dp))

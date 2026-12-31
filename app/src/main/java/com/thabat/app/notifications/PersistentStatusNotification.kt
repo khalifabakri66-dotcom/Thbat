@@ -2,6 +2,7 @@ package com.thabat.app.notifications
 
 import android.content.Context
 import android.widget.RemoteViews
+import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.thabat.app.R
@@ -58,7 +59,7 @@ object PersistentStatusNotification {
             now.toLocalDate().plusDays(1)
         } else now.toLocalDate()
         val hijriDate = HijriCalendarRepository.load(context, religiousDate, settings.hijriOffsetDays)
-        val hijriLabel = hijriDate.formattedArabic
+        val hijriLabel = "${hijriDate.day} ${hijriMonths.getOrElse(hijriDate.month - 1) { "الشهر" }}"
         val weekday = religiousDate.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale("ar"))
 
         val remaining = nextPrayer?.let { Duration.between(now, it.dateTime).coerceAtLeast(Duration.ZERO) }
@@ -70,12 +71,17 @@ object PersistentStatusNotification {
         val progress = if (totalSeconds > 0) ((elapsedSeconds.toDouble() / totalSeconds) * 1000).toInt().coerceIn(0, 1000) else 0
 
         val compact = RemoteViews(context.packageName, R.layout.notification_persistent).apply {
-            setTextViewText(R.id.notification_hijri, "$weekday $hijriLabel")
-            setTextViewText(R.id.notification_city, "${city.cityName}، ${city.stateName}")
+            setTextViewText(R.id.notification_hijri, "$weekday • $hijriLabel")
             setTextViewText(R.id.notification_prayer_name, "الصلاة القادمة")
             setTextViewText(R.id.notification_prayer_value, nextPrayer?.prayer?.arabicName ?: "غير متاحة")
             setTextViewText(R.id.notification_prayer_time, nextPrayer?.dateTime?.format(timeFormatter) ?: "--:--")
-            setTextViewText(R.id.notification_remaining, remainingLabel)
+            if (remaining != null) {
+                val base = SystemClock.elapsedRealtime() + remaining.toMillis()
+                setChronometer(R.id.notification_remaining, base, "%s", true)
+                setChronometerCountDown(R.id.notification_remaining, true)
+            } else {
+                setTextViewText(R.id.notification_remaining, "--:--:--")
+            }
             setProgressBar(R.id.notification_progress, 1000, progress, false)
         }
 
@@ -91,7 +97,7 @@ object PersistentStatusNotification {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .build()
         runCatching { NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification) }
     }
