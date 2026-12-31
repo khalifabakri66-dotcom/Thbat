@@ -83,7 +83,7 @@ fun QuranScreen() {
     var surah by remember { mutableStateOf<QuranSurah?>(null) }
     var edition by remember { mutableStateOf<QuranAudioEdition?>(null) }
     var current by remember { mutableIntStateOf(-1) }
-    var playing by remember { mutableStateOf(false) }
+    var playing by remember { mutableStateOf(false) }\n    var hasPlaybackQueue by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var menu by remember { mutableStateOf(false) }
@@ -227,7 +227,7 @@ fun QuranScreen() {
                     }
                 }
             }
-            IconButton(onClick = { sendPlayback(QuranPlaybackService.ACTION_PREVIOUS) }, enabled = current >= 0) {
+            IconButton(onClick = { if (hasPlaybackQueue) sendPlayback(QuranPlaybackService.ACTION_PREVIOUS) else startSurah((current - 1).coerceAtLeast(0)) }, enabled = current > 0) {
                 Text("⏮", color = gold, fontSize = 19.sp)
             }
             Button(
@@ -238,7 +238,7 @@ fun QuranScreen() {
             ) { Text(if (playing) "جارٍ التشغيل" else "تشغيل", fontWeight = FontWeight.Bold, fontSize = 12.sp) }
             IconButton(onClick = { sendPlayback(if (playing) QuranPlaybackService.ACTION_PAUSE else QuranPlaybackService.ACTION_RESUME) },
                 enabled = current >= 0) { Text(if (playing) "Ⅱ" else "▶", color = gold, fontSize = 20.sp) }
-            IconButton(onClick = { sendPlayback(QuranPlaybackService.ACTION_NEXT) }, enabled = current >= 0) {
+            IconButton(onClick = { if (hasPlaybackQueue) sendPlayback(QuranPlaybackService.ACTION_NEXT) else startSurah((current + 1).coerceAtMost(ayahs.lastIndex)) }, enabled = current >= 0 && current < ayahs.lastIndex) {
                 Text("⏭", color = gold, fontSize = 19.sp)
             }
             IconButton(onClick = { sendPlayback(QuranPlaybackService.ACTION_STOP); current = -1; playing = false }) {
