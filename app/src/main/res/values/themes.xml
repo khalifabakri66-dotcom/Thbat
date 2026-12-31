@@ -9,10 +9,10 @@
         <item name="android:windowActionModeOverlay">true</item>
     </style>
 
-    <style name="NotificationFont.Kufi"><item name="android:fontFamily">@font/noto_kufi_arabic_variable</item></style>
-    <style name="NotificationFont.Naskh"><item name="android:fontFamily">@font/amiri_regular</item></style>
-    <style name="NotificationFont.Scheherazade"><item name="android:fontFamily">@font/scheherazade_new_regular</item></style>
-    <style name="NotificationFont.Ruqaa"><item name="android:fontFamily">@font/aref_ruqaa_regular</item></style>
-    <style name="NotificationFont.Katibeh"><item name="android:fontFamily">@font/katibeh_regular</item></style>
-    <style name="NotificationFont.Tholoth"><item name="android:fontFamily">@font/tholoth_regular</item></style>
+    <style name="NotificationFontKufi"><item name="android:fontFamily">@font/noto_kufi_arabic_variable</item></style>
+    <style name="NotificationFontNaskh"><item name="android:fontFamily">@font/amiri_regular</item></style>
+    <style name="NotificationFontScheherazade"><item name="android:fontFamily">@font/scheherazade_new_regular</item></style>
+    <style name="NotificationFontRuqaa"><item name="android:fontFamily">@font/aref_ruqaa_regular</item></style>
+    <style name="NotificationFontKatibeh"><item name="android:fontFamily">@font/katibeh_regular</item></style>
+    <style name="NotificationFontTholoth"><item name="android:fontFamily">@font/tholoth_regular</item></style>
 </resources>
