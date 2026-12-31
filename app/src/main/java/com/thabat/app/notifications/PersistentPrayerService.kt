@@ -93,13 +93,6 @@ class PersistentPrayerService : Service() {
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .build()
 
-    override fun onTaskRemoved(rootIntent: Intent?) {
-        super.onTaskRemoved(rootIntent)
-        if (ThabatPreferencesStore.load(this).persistentNotificationEnabled) {
-            handler.postDelayed({ start(this) }, 1_000L)
-        }
-    }
-
     override fun onDestroy() {
         handler.removeCallbacks(updateTask)
         super.onDestroy()

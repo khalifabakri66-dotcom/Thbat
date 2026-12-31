@@ -27,6 +27,8 @@ object PrayerAlarmScheduler {
             cancel(app)
             return
         }
+        cancel(app)
+        if (prefs.enabledAdhanPrayerIds.isEmpty()) return
         val selectedId = cityId ?: ThabatPreferencesStore.selectedCityId(app)
         val city = SudanCityCatalog.cities.firstOrNull { it.id == selectedId } ?: DefaultLocation.alHasahisa
         val zone = ZoneId.of(city.timeZoneId)

@@ -12,7 +12,7 @@ object BirthdayCalculator {
         val next = (0..8).asSequence()
             .mapNotNull { offset ->
                 val year = today.year + offset
-                runCatching { monthDay.atYear(year) }.getOrNull()
+                runCatching { LocalDate.of(year, month, day) }.getOrNull()
             }
             .firstOrNull { !it.isBefore(today) } ?: return null
         return BirthdayCountdown(next, ChronoUnit.DAYS.between(today, next))
