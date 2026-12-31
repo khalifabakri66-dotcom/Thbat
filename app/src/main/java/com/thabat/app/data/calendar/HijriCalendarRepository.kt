@@ -38,6 +38,14 @@ object HijriCalendarRepository {
             val adjustedDate = gregorianDate.plusDays(offsetDays.toLong())
             val preferences = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val key = adjustedDate.toString()
+            if (preferences.getString(CACHE_GREGORIAN_DATE, null) == key) {
+                val cachedDay = preferences.getInt(CACHE_DAY, 0)
+                val cachedMonth = preferences.getInt(CACHE_MONTH, 0)
+                val cachedYear = preferences.getInt(CACHE_YEAR, 0)
+                if (cachedDay in 1..30 && cachedMonth in 1..12 && cachedYear > 0) {
+                    return@withContext HijriDateDisplay(cachedDay, cachedMonth, cachedYear, "أم القرى (UAQ) — محفوظ")
+                }
+            }
             try {
                 val url = URL("https://api.aladhan.com/v1/gToH/${adjustedDate.format(dateFormatter)}?calendarMethod=UAQ")
                 val connection = (url.openConnection() as HttpURLConnection).apply {
