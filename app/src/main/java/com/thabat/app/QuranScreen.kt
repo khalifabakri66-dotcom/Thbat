@@ -110,6 +110,11 @@ fun QuranScreen() {
     var offlineEntries by remember { mutableStateOf<List<OfflineSurahEntry>>(emptyList()) }
     var deleteEntry by remember { mutableStateOf<OfflineSurahEntry?>(null) }
     var pendingOfflinePlay by remember { mutableStateOf<OfflineSurahEntry?>(null) }
+    var repeatSurah by remember { mutableStateOf(false) }
+    var positionMs by remember { mutableLongStateOf(0L) }
+    var durationMs by remember { mutableLongStateOf(0L) }
+    var seekValue by remember { mutableFloatStateOf(0f) }
+    var isSeeking by remember { mutableStateOf(false) }
     var downloading by remember { mutableStateOf(false) }
     var downloadJob by remember { mutableStateOf<Job?>(null) }
     var downloadProgress by remember { mutableIntStateOf(0) }
@@ -195,12 +200,24 @@ fun QuranScreen() {
             current = if (hasPlaybackQueue) playbackPrefs.getInt("current_index", -1)
                 else prefs.getInt("last_ayah_index_${surah?.number ?: 1}", -1)
             playing = hasPlaybackQueue && playbackPrefs.getBoolean("is_playing", false)
+            repeatSurah = playbackPrefs.getBoolean("repeat_surah", false)
+            positionMs = playbackPrefs.getLong("position_ms", 0L)
+            durationMs = playbackPrefs.getLong("total_duration_ms", 0L)
+            if (!isSeeking && durationMs > 0L) seekValue = (positionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
             delay(500)
         }
     }
 
     LaunchedEffect(current, surah?.number, ayahs.size) {
         if (current in ayahs.indices) listState.animateScrollToItem(current)
+    }
+
+    LaunchedEffect(surah?.number, edition?.identifier, ayahs.size, pendingOfflinePlay) {
+        val pending = pendingOfflinePlay
+        if (pending != null && pending.surahNumber == surah?.number && pending.editionId == edition?.identifier && ayahs.size == surah?.numberOfAyahs) {
+            pendingOfflinePlay = null
+            startSurah(0)
+        }
     }
 
     Column(
@@ -273,7 +290,7 @@ fun QuranScreen() {
                 },
                 enabled = ayahs.isNotEmpty() && edition != null && !downloading,
                 modifier = Modifier.weight(1f)
-            ) { Text(if (downloading) "جارٍ التنزيل" else "تنزيل السورة", fontSize = 11.sp) }
+            ) { Text(if (downloading) "جارٍ التنزيل" else if (offlineCount >= ayahs.size && ayahs.isNotEmpty()) "✓ تم التنزيل" else "تنزيل السورة", fontSize = 11.sp) }
         }
         if (showDownloads) {
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = card)) {
@@ -342,6 +359,25 @@ fun QuranScreen() {
                     }
                 }
             }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(String.format(java.util.Locale.US, "%02d:%02d", positionMs / 60000, (positionMs / 1000) % 60), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Slider(value = seekValue, onValueChange = { seekValue = it; isSeeking = true }, onValueChangeFinished = {
+                if (durationMs > 0L && hasPlaybackQueue) {
+                    val intent = Intent(context, QuranPlaybackService::class.java).setAction(QuranPlaybackService.ACTION_SEEK).putExtra("position_ms", (seekValue * durationMs).toLong())
+                    ContextCompat.startForegroundService(context, intent)
+                }
+                isSeeking = false
+            }, enabled = durationMs > 0L && hasPlaybackQueue, modifier = Modifier.weight(1f))
+            Text(String.format(java.util.Locale.US, "%02d:%02d", durationMs / 60000, (durationMs / 1000) % 60), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            TextButton(onClick = {
+                val enabled = !repeatSurah
+                val intent = Intent(context, QuranPlaybackService::class.java).setAction(QuranPlaybackService.ACTION_REPEAT).putExtra("enabled", enabled)
+                ContextCompat.startForegroundService(context, intent)
+                repeatSurah = enabled
+            }, enabled = hasPlaybackQueue) { Text(if (repeatSurah) "تكرار السورة: مفعّل" else "تكرار السورة", fontSize = 11.sp, color = if (repeatSurah) gold else MaterialTheme.colorScheme.primary) }
         }
         Spacer(Modifier.height(7.dp))
         Card(
