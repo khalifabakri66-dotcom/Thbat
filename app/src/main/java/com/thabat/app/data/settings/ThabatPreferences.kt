@@ -52,8 +52,8 @@ object ThabatPreferencesStore {
             fontSizeSp = p.getInt("font_size_sp", 16).coerceIn(12, 24),
             fontFamily = p.getString("font_family", "NASKH") ?: "NASKH",
             automaticLocationEnabled = p.getBoolean("automatic_location", false),
-            manualLatitude = if (p.contains("manual_latitude")) p.getString("manual_latitude")?.toDoubleOrNull() else null,
-            manualLongitude = if (p.contains("manual_longitude")) p.getString("manual_longitude")?.toDoubleOrNull() else null
+            manualLatitude = if (p.contains("manual_latitude")) p.getString("manual_latitude", null)?.toDoubleOrNull() else null,
+            manualLongitude = if (p.contains("manual_longitude")) p.getString("manual_longitude", null)?.toDoubleOrNull() else null
         )
     }
 
