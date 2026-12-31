@@ -21,6 +21,38 @@ class CoreLogicTest {
         assertEquals("الحصاحيصا", DefaultLocation.alHasahisa.cityName)
         assertEquals("ولاية الجزيرة", DefaultLocation.alHasahisa.stateName)
         assertEquals("Africa/Khartoum", DefaultLocation.alHasahisa.timeZoneId)
+        assertEquals(14.73972, DefaultLocation.alHasahisa.latitude, 0.00001)
+        assertEquals(33.29417, DefaultLocation.alHasahisa.longitude, 0.00001)
+    }
+
+    @Test fun majorCityCoordinatesMatchPublishedGeographicReferences() {
+        val anchors = mapOf(
+            "SD01-KHARTOUM" to (15.5881 to 32.5342),
+            "SD02-FASHER" to (13.6164 to 25.3564),
+            "SD03-NYALA" to (12.0489 to 24.8806),
+            "SD04-GENEINA" to (13.4428 to 22.4489),
+            "SD05-ED_DAEIN" to (11.4672 to 26.1317),
+            "SD06-ZALINGEI" to (12.9092 to 23.4706),
+            "SD07-KADUGLI" to (11.0111 to 29.7183),
+            "SD07-ABU_JUBEIHA" to (11.4562 to 31.2285),
+            "SD08-DAMAZIN" to (11.8014 to 34.3567),
+            "SD09-KOSTI" to (13.1667 to 32.6667),
+            "SD10-PORT_SUDAN" to (19.6156 to 37.2031),
+            "SD11-KASSALA" to (15.4586 to 36.3897),
+            "SD12-GEDAREF" to (14.0358 to 35.3844),
+            "SD13-OBEID" to (13.1819 to 30.2219),
+            "SD14-SINGA" to (13.1483 to 33.9311),
+            "SD15-WAD_MADANI" to (14.3922 to 33.5281),
+            "SD16-ATBARA" to (17.7 to 33.9667),
+            "SD17-DONGOLA" to (19.1817 to 30.4769),
+            "SD17-WADI_HALFA" to (21.7833 to 31.3667),
+            "SD18-AL_FULA" to (11.7119 to 28.345)
+        )
+        anchors.forEach { (id, expected) ->
+            val actual = com.thabat.app.data.location.SudanCityCatalog.cities.first { it.id == id }
+            assertTrue("$id latitude mismatch", kotlin.math.abs(actual.latitude - expected.first) < 0.06)
+            assertTrue("$id longitude mismatch", kotlin.math.abs(actual.longitude - expected.second) < 0.06)
+        }
     }
 
     @Test fun prayerCalculatorReturnsAllSixDailyTimes() {

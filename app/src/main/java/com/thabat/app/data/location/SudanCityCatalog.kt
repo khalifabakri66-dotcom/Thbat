@@ -44,7 +44,7 @@ object SudanCityCatalog {
         // ولاية جنوب كردفان
         CityLocation("SD07-KADUGLI", "SD07", "ولاية جنوب كردفان", "كادوقلي", 11.0086, 29.7156, ZONE),
         CityLocation("SD07-DILLING", "SD07", "ولاية جنوب كردفان", "الدلنج", 12.0402, 29.6537, ZONE),
-        CityLocation("SD07-ABU_JUBEIHA", "SD07", "ولاية جنوب كردفان", "أبو جبيهة", 11.3279772, 31.6145455, ZONE),
+        CityLocation("SD07-ABU_JUBEIHA", "SD07", "ولاية جنوب كردفان", "أبو جبيهة", 11.4562, 31.2285, ZONE),
 
         // ولاية النيل الأزرق
         CityLocation("SD08-DAMAZIN", "SD08", "ولاية النيل الأزرق", "الدمازين", 11.7891, 34.3592, ZONE),
