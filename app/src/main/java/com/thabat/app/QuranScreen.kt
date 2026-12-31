@@ -83,7 +83,8 @@ fun QuranScreen() {
     var surah by remember { mutableStateOf<QuranSurah?>(null) }
     var edition by remember { mutableStateOf<QuranAudioEdition?>(null) }
     var current by remember { mutableIntStateOf(-1) }
-    var playing by remember { mutableStateOf(false) }\n    var hasPlaybackQueue by remember { mutableStateOf(false) }
+    var playing by remember { mutableStateOf(false) }
+    var hasPlaybackQueue by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var menu by remember { mutableStateOf(false) }
@@ -123,12 +124,14 @@ fun QuranScreen() {
             action = QuranPlaybackService.ACTION_PLAY
             putStringArrayListExtra("queue", queue)
             putExtra("verses", verseNumbers)
-            putExtra("surah", surah?.name ?: "القرآن الكريم")\n            putExtra("surah_number", surah?.number ?: 1)
+            putExtra("surah", surah?.name ?: "القرآن الكريم")
+            putExtra("surah_number", surah?.number ?: 1)
             putExtra("edition", e.name.ifBlank { e.englishName })
             putExtra("index", index.coerceIn(0, ayahs.lastIndex))
         }
         ContextCompat.startForegroundService(context, intent)
         current = index
+        prefs.edit().putInt("last_ayah_index_${surah?.number ?: 1}", index).apply()
     }
 
     LaunchedEffect(Unit) {
