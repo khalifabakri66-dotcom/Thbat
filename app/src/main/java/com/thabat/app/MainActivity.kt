@@ -368,9 +368,11 @@ private fun BirthdayFeatureCard(
                 if (hasBirthday && birthday != null) {
                     Text(BirthdayCalculator.hijriLabel(birthday.nextDate), color = ivory, fontSize = 29.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
                     Spacer(Modifier.height(8.dp))
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        BirthdayInfoPill("الميلادي", String.format(Locale.ROOT, "%02d-%02d-%04d", birthDay, birthMonth, birthYear), Modifier.weight(1f))
-                        BirthdayInfoPill("باقي", "${birthday.daysRemaining} يوم", Modifier.weight(1f))
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        val age = java.time.Period.between(LocalDate.of(birthYear, birthMonth, birthDay), now.toLocalDate()).years.coerceAtLeast(0)
+                        BirthdayInfoPill("العمر", "$age سنة", Modifier.weight(0.8f))
+                        BirthdayInfoPill("الميلادي", String.format(Locale.ROOT, "%02d-%02d-%04d", birthDay, birthMonth, birthYear), Modifier.weight(1.2f))
+                        BirthdayInfoPill("باقي", "${birthday.daysRemaining} يوم", Modifier.weight(0.8f))
                     }
                     Spacer(Modifier.height(13.dp))
                     val remaining = Duration.between(now, birthday.nextDate.atStartOfDay()).coerceAtLeast(Duration.ZERO)
