@@ -51,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
@@ -227,9 +228,12 @@ private fun HomeScreen(
             PrayerTimesCalculator().calculate(now.toLocalDate().plusDays(1), selectedCity, settings.asrRuleId, settings.prayerAdjustments)
                 .times.first { it.prayer == PrayerName.FAJR }
         }.getOrNull()
+    val maghribTime = effectiveTimes?.firstOrNull { it.prayer == PrayerName.MAGHRIB }?.dateTime
+    // The religious day rolls over at Maghrib, not at midnight.
+    val religiousDate = if (maghribTime != null && !now.isBefore(maghribTime)) now.toLocalDate().plusDays(1) else now.toLocalDate()
     var hijriDate by remember { mutableStateOf<HijriDateDisplay?>(null) }
-    LaunchedEffect(now.toLocalDate(), settings.hijriOffsetDays) {
-        hijriDate = HijriCalendarRepository.load(context, now.toLocalDate(), settings.hijriOffsetDays)
+    LaunchedEffect(religiousDate, settings.hijriOffsetDays) {
+        hijriDate = HijriCalendarRepository.load(context, religiousDate, settings.hijriOffsetDays)
     }
     val nextEvent = remember(now.toLocalDate(), settings.hijriOffsetDays) {
         if (settings.islamicEventsEnabled) UpcomingIslamicEvent.next(now.toLocalDate(), settings.hijriOffsetDays) else null
@@ -265,29 +269,21 @@ private fun HomeScreen(
         Text("ثبات", color = MaterialTheme.colorScheme.primary, fontSize = 34.sp, fontWeight = FontWeight.Bold)
         Text("على طاعة الله .. دوماً", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
         Spacer(Modifier.height(18.dp))
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = Emerald)
-        ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("يومك عامر بذكر الله", color = Gold, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(12.dp))
-                Text("الموقع", color = Gold, fontSize = 12.sp)
-                Text("${selectedCity.cityName}، ${selectedCity.stateName}", color = Color.White, fontSize = 15.sp)
-                Spacer(Modifier.height(12.dp))
-                Text("اليوم الشرعي", color = Gold, fontSize = 12.sp)
-                Text(hijriDate?.formattedArabic ?: "جارٍ تحميل التاريخ الهجري…", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                Text(hijriDate?.sourceLabel ?: "مرجع أم القرى", color = Gold, fontSize = 10.sp)
-            }
-        }
-        Spacer(Modifier.height(14.dp))
-        SectionCard(
-            title = "الصلاة القادمة",
-            value = nextPrayer?.let { "${it.prayer.arabicName} — ${it.dateTime.format(timeFormatter)}" } ?: "تعذر حساب موعد الصلاة",
-            detail = nextPrayer?.let { "المتبقي: ${formatCountdown(Duration.between(now, it.dateTime))}" } ?: "طريقة الحساب: رابطة العالم الإسلامي"
+        val previousPrayerTime = effectiveTimes?.lastOrNull { it.prayer != PrayerName.SUNRISE && !it.dateTime.isAfter(now) }
+        val countdown = nextPrayer?.let { Duration.between(now, it.dateTime).coerceAtLeast(Duration.ZERO) }
+        val totalInterval = if (previousPrayerTime != null && nextPrayer != null) Duration.between(previousPrayerTime.dateTime, nextPrayer.dateTime).seconds else 0L
+        val elapsedInterval = if (previousPrayerTime != null) Duration.between(previousPrayerTime.dateTime, now).seconds.coerceAtLeast(0) else 0L
+        val progress = if (totalInterval > 0) (elapsedInterval.toFloat() / totalInterval.toFloat()).coerceIn(0f, 1f) else 0f
+        MainPrayerHeroCard(
+            city = "${selectedCity.cityName}، ${selectedCity.stateName}",
+            religiousDay = religiousDate.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale("ar")),
+            hijriDate = hijriDate?.formattedArabic ?: "جارٍ تحميل التاريخ الهجري…",
+            nextPrayerName = nextPrayer?.prayer?.arabicName ?: "غير متاحة",
+            nextPrayerTime = nextPrayer?.dateTime?.format(DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)) ?: "--:--",
+            countdown = countdown?.let { formatCountdown(it) } ?: "--:--:--",
+            progress = progress
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(14.dp))
         if (schedule != null) {
             PrayerScheduleCard(schedule = effectiveTimes ?: schedule.times, nextPrayer = nextPrayer?.prayer, onPrayerClick = { prayerTime ->
                 // Manual per-prayer time editing is handled by the dialog below.
@@ -316,6 +312,86 @@ private fun HomeScreen(
         ) { Text("الإعدادات", color = Color.White) }
         Spacer(Modifier.height(12.dp))
         Text("المواقيت محسوبة محلياً وفق طريقة رابطة العالم الإسلامي.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+private fun MainPrayerHeroCard(
+    city: String,
+    religiousDay: String,
+    hijriDate: String,
+    nextPrayerName: String,
+    nextPrayerTime: String,
+    countdown: String,
+    progress: Float
+) {
+    val shape = RoundedCornerShape(30.dp)
+    val gold = Color(0xFFE8C66F)
+    val ivory = Color(0xFFFFF9E9)
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = shape,
+        border = androidx.compose.foundation.BorderStroke(1.dp, gold.copy(alpha = 0.85f)),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF064B3C)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Brush.linearGradient(listOf(Color(0xFF08745A), Color(0xFF034638), Color(0xFF012F29))))
+                .padding(horizontal = 18.dp, vertical = 18.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
+                    Text("$religiousDay $hijriDate", color = ivory, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                }
+                Spacer(Modifier.height(1.dp))
+                Text("⌖ $city", color = ivory, fontSize = 12.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(22.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
+                    Text(countdown, color = ivory, fontSize = 34.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Spacer(Modifier.height(5.dp))
+                    Text("⌛ متبقي", color = gold, fontSize = 13.sp)
+                }
+                Row(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text("الصلاة القادمة", color = ivory.copy(alpha = 0.85f), fontSize = 13.sp)
+                        Text(nextPrayerName, color = ivory, fontSize = 31.sp, fontWeight = FontWeight.Bold)
+                        Text(nextPrayerTime, color = gold, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    Spacer(Modifier.padding(start = 10.dp))
+                    Text("☾", color = gold, fontSize = 38.sp)
+                }
+            }
+            Spacer(Modifier.height(20.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(8.dp)
+                    .background(Color(0xFF153F35), RoundedCornerShape(8.dp))
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(progress.coerceIn(0f, 1f))
+                        .height(8.dp)
+                        .background(Brush.horizontalGradient(listOf(Color(0xFFC99C3E), Color(0xFFFFE28A))), RoundedCornerShape(8.dp))
+                )
+            }
+        }
     }
 }
 
