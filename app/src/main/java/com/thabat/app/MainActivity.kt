@@ -65,6 +65,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import com.thabat.app.ui.theme.ThabatTypography
 import com.thabat.app.ui.theme.ThabatNaskh
 import com.thabat.app.ui.theme.ThabatKufi
+import com.thabat.app.ui.theme.ThabatScheherazade
+import com.thabat.app.ui.theme.ThabatRuqaa
+import com.thabat.app.ui.theme.ThabatKatibeh
 import com.thabat.app.data.location.SudanCityCatalog
 import com.thabat.app.data.prayer.PrayerTimesCalculator
 import com.thabat.app.data.calendar.HijriCalendarRepository
@@ -158,7 +161,13 @@ private fun ThabatApp() {
         LocalLayoutDirection provides LayoutDirection.Rtl,
         LocalDensity provides adjustedDensity
     ) {
-        val family = if (appSettings.fontFamily == "KUFI") ThabatKufi else ThabatNaskh
+        val family = when (appSettings.fontFamily) {
+            "NASKH" -> ThabatNaskh
+            "SCHEHERAZADE" -> ThabatScheherazade
+            "RUQAA" -> ThabatRuqaa
+            "KATIBEH" -> ThabatKatibeh
+            else -> ThabatKufi
+        }
         val typography = ThabatTypography.copy(
             bodyLarge = ThabatTypography.bodyLarge.copy(fontFamily = family),
             bodyMedium = ThabatTypography.bodyMedium.copy(fontFamily = family),

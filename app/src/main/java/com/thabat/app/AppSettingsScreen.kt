@@ -57,6 +57,7 @@ internal fun AppSettingsScreen(
     var stateExpanded by remember { mutableStateOf(false) }
     var cityExpanded by remember { mutableStateOf(false) }
     var asrExpanded by remember { mutableStateOf(false) }
+    var fontExpanded by remember { mutableStateOf(false) }
     var birthdayMonth by remember(settings.birthdayMonth) { mutableStateOf(if (settings.birthdayMonth == 0) "" else settings.birthdayMonth.toString()) }
     var birthdayDay by remember(settings.birthdayDay) { mutableStateOf(if (settings.birthdayDay == 0) "" else settings.birthdayDay.toString()) }
     var birthdayYear by remember(settings.birthdayYear) { mutableStateOf(if (settings.birthdayYear == 0) "" else settings.birthdayYear.toString()) }
@@ -213,8 +214,28 @@ internal fun AppSettingsScreen(
                 OutlinedButton(onClick = { onSettingsChanged(settings.copy(fontSizeSp = (settings.fontSizeSp - 1).coerceAtLeast(12))) }, modifier = Modifier.weight(1f)) { Text("تصغير −") }
                 OutlinedButton(onClick = { onSettingsChanged(settings.copy(fontSizeSp = (settings.fontSizeSp + 1).coerceAtMost(24))) }, modifier = Modifier.weight(1f)) { Text("تكبير +") }
             }
-            SettingsSwitch("خط النسخ", settings.fontFamily == "NASKH") { onSettingsChanged(settings.copy(fontFamily = "NASKH")) }
-            SettingsSwitch("خط الكوفي", settings.fontFamily == "KUFI") { onSettingsChanged(settings.copy(fontFamily = "KUFI")) }
+            val fontNames = listOf(
+                "KUFI" to "الكوفي",
+                "NASKH" to "النسخ (أميري)",
+                "SCHEHERAZADE" to "شهرزاد الجديد",
+                "RUQAA" to "الرقعة",
+                "KATIBEH" to "كاتبة"
+            )
+            val selectedFontName = fontNames.firstOrNull { it.first == settings.fontFamily }?.second ?: "الكوفي"
+            androidx.compose.foundation.layout.Box {
+                OutlinedButton(onClick = { fontExpanded = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text("نوع الخط: $selectedFontName")
+                }
+                DropdownMenu(expanded = fontExpanded, onDismissRequest = { fontExpanded = false }) {
+                    fontNames.forEach { (id, label) ->
+                        DropdownMenuItem(text = { Text(label) }, onClick = {
+                            fontExpanded = false
+                            onSettingsChanged(settings.copy(fontFamily = id))
+                        })
+                    }
+                }
+            }
+            Text("الثلث للزخرفة والعناوين فقط، وليس خياراً للنصوص الطويلة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         }
         SettingsCard("حول التطبيق") {
             Text("ثبات — الإصدار 1.0.0", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)

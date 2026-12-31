@@ -8,14 +8,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.thabat.app.R
 
-/** The two approved bundled families. No network font loading is used. */
-val ThabatNaskh = FontFamily(
-    Font(R.font.amiri_regular, FontWeight.Normal)
-)
-
-val ThabatKufi = FontFamily(
-    Font(R.font.noto_kufi_arabic_variable, FontWeight.Normal)
-)
+/** Bundled Arabic font families; all fonts are local and work offline. */
+val ThabatNaskh = FontFamily(Font(R.font.amiri_regular, FontWeight.Normal))
+val ThabatKufi = FontFamily(Font(R.font.noto_kufi_arabic_variable, FontWeight.Normal))
+val ThabatScheherazade = FontFamily(Font(R.font.scheherazade_new_regular, FontWeight.Normal))
+val ThabatRuqaa = FontFamily(Font(R.font.aref_ruqaa_regular, FontWeight.Normal))
+val ThabatKatibeh = FontFamily(Font(R.font.katibeh_regular, FontWeight.Normal))
 
 val ThabatTypography = Typography(
     bodyLarge = TextStyle(fontFamily = ThabatNaskh, fontSize = 16.sp),
