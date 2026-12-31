@@ -33,10 +33,18 @@ object PersistentStatusNotification {
     )
 
     suspend fun show(context: Context, cityId: String, settings: ThabatPreferences) {
+        val notificationManager = NotificationManagerCompat.from(context)
         if (!settings.persistentNotificationEnabled) {
-            NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
+            notificationManager.cancel(NOTIFICATION_ID)
             return
         }
+        // Android 13+ requires runtime permission. Do not silently swallow a rejected post.
+        if (!notificationManager.areNotificationsEnabled()) return
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            androidx.core.content.ContextCompat.checkSelfPermission(
+                context, android.Manifest.permission.POST_NOTIFICATIONS
+            ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) return
 
         val baseCity = SudanCityCatalog.cities.firstOrNull { it.id == cityId } ?: DefaultLocation.alHasahisa
         val city = if (settings.manualLatitude != null && settings.manualLongitude != null) {
@@ -141,7 +149,7 @@ object PersistentStatusNotification {
             .setShowWhen(false)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .build()
-        runCatching { NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification) }
+        notificationManager.notify(NOTIFICATION_ID, notification)
     }
 
     private fun formatRemainingClock(duration: Duration): String {
