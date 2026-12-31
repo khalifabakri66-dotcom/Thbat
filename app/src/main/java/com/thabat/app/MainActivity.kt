@@ -51,10 +51,16 @@ import com.thabat.app.data.location.SudanCityCatalog
 import com.thabat.app.data.prayer.PrayerTimesCalculator
 import com.thabat.app.data.calendar.HijriCalendarRepository
 import com.thabat.app.data.calendar.HijriDateDisplay
+import com.thabat.app.data.calendar.UpcomingIslamicEvent
+import com.thabat.app.data.birthday.BirthdayCalculator
+import com.thabat.app.data.settings.ThabatPreferences
+import com.thabat.app.data.settings.ThabatPreferencesStore
 import com.thabat.app.domain.model.CityLocation
 import com.thabat.app.domain.model.DefaultLocation
 import com.thabat.app.domain.model.PrayerName
+import com.thabat.app.audio.AdhanAudioPlayer
 import kotlinx.coroutines.delay
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.Duration
 import java.time.ZoneId
@@ -68,7 +74,6 @@ private val Cream = Color(0xFFF7F3E8)
 private val Muted = Color(0xFF64756D)
 private const val PREFS_NAME = "thabat_local_settings"
 private const val SELECTED_CITY_KEY = "selected_city_id"
-private const val HIJRI_OFFSET_KEY = "hijri_date_offset_days"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -80,43 +85,40 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun ThabatApp() {
     val context = LocalContext.current
-    val preferences = remember(context) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    }
+    val preferences = remember(context) { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
     var selectedCityId by remember {
-        mutableStateOf(
-            preferences.getString(SELECTED_CITY_KEY, DefaultLocation.alHasahisa.id)
-                ?: DefaultLocation.alHasahisa.id
-        )
+        mutableStateOf(preferences.getString(SELECTED_CITY_KEY, DefaultLocation.alHasahisa.id) ?: DefaultLocation.alHasahisa.id)
     }
     val selectedCity = remember(selectedCityId) {
-        SudanCityCatalog.cities.firstOrNull { it.id == selectedCityId }
-            ?: DefaultLocation.alHasahisa
+        SudanCityCatalog.cities.firstOrNull { it.id == selectedCityId } ?: DefaultLocation.alHasahisa
     }
+    var appSettings by remember { mutableStateOf(ThabatPreferencesStore.load(context)) }
+    var showSettings by remember { mutableStateOf(false) }
 
-    fun saveSelectedCity(city: CityLocation) {
+    fun saveCity(city: CityLocation) {
         selectedCityId = city.id
         preferences.edit().putString(SELECTED_CITY_KEY, city.id).apply()
     }
+    fun saveSettings(value: ThabatPreferences) {
+        appSettings = value
+        ThabatPreferencesStore.save(context, value)
+    }
 
-    var hijriOffset by remember { mutableStateOf(preferences.getInt(HIJRI_OFFSET_KEY, 0).coerceIn(-2, 2)) }
-    fun saveHijriOffset(value: Int) { hijriOffset = value.coerceIn(-2, 2); preferences.edit().putInt(HIJRI_OFFSET_KEY, hijriOffset).apply() }
-    var showSettings by remember { mutableStateOf(false) }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         MaterialTheme(typography = ThabatTypography) {
             Surface(modifier = Modifier.fillMaxSize(), color = Cream) {
                 if (showSettings) {
-                    SettingsScreen(
+                    AppSettingsScreen(
                         selectedCity = selectedCity,
-                        hijriOffset = hijriOffset,
-                        onCitySelected = ::saveSelectedCity,
-                        onHijriOffsetChange = ::saveHijriOffset,
+                        settings = appSettings,
+                        onCitySelected = ::saveCity,
+                        onSettingsChanged = ::saveSettings,
                         onBack = { showSettings = false }
                     )
                 } else {
                     HomeScreen(
                         selectedCity = selectedCity,
-                        hijriOffset = hijriOffset,
+                        settings = appSettings,
                         onOpenSettings = { showSettings = true }
                     )
                 }
@@ -128,7 +130,7 @@ private fun ThabatApp() {
 @Composable
 private fun HomeScreen(
     selectedCity: CityLocation,
-    hijriOffset: Int,
+    settings: ThabatPreferences,
     onOpenSettings: () -> Unit
 ) {
     val context = LocalContext.current
@@ -140,122 +142,91 @@ private fun HomeScreen(
             delay(1_000)
         }
     }
-
-    val schedule = remember(selectedCity.id, now.toLocalDate()) {
+    val schedule = remember(selectedCity.id, now.toLocalDate(), settings.asrRuleId, settings.prayerAdjustments) {
         runCatching {
-            PrayerTimesCalculator().calculate(now.toLocalDate(), selectedCity)
+            PrayerTimesCalculator().calculate(now.toLocalDate(), selectedCity, settings.asrRuleId, settings.prayerAdjustments)
         }.getOrNull()
     }
     val nextPrayer = schedule?.times
         ?.filter { it.prayer != PrayerName.SUNRISE }
         ?.firstOrNull { it.dateTime.isAfter(now) }
         ?: runCatching {
-            PrayerTimesCalculator()
-                .calculate(now.toLocalDate().plusDays(1), selectedCity)
+            PrayerTimesCalculator().calculate(now.toLocalDate().plusDays(1), selectedCity, settings.asrRuleId, settings.prayerAdjustments)
                 .times.first { it.prayer == PrayerName.FAJR }
         }.getOrNull()
     var hijriDate by remember { mutableStateOf<HijriDateDisplay?>(null) }
-    LaunchedEffect(now.toLocalDate(), hijriOffset) {
-        hijriDate = HijriCalendarRepository.load(context, now.toLocalDate(), hijriOffset)
+    LaunchedEffect(now.toLocalDate(), settings.hijriOffsetDays) {
+        hijriDate = HijriCalendarRepository.load(context, now.toLocalDate(), settings.hijriOffsetDays)
     }
-    val timeFormatter = remember {
-        DateTimeFormatter.ofPattern("hh:mm a", Locale("ar"))
+    val nextEvent = remember(now.toLocalDate(), settings.hijriOffsetDays) {
+        if (settings.islamicEventsEnabled) UpcomingIslamicEvent.next(now.toLocalDate(), settings.hijriOffsetDays) else null
     }
+    val birthday = remember(now.toLocalDate(), settings.birthdayMonth, settings.birthdayDay) {
+        if (settings.birthdayMonth in 1..12 && settings.birthdayDay > 0)
+            BirthdayCalculator.next(settings.birthdayMonth, settings.birthdayDay, now.toLocalDate())
+        else null
+    }
+    val timeFormatter = remember { DateTimeFormatter.ofPattern("hh:mm a", Locale("ar")) }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Cream)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 18.dp, vertical = 20.dp),
+        modifier = Modifier.fillMaxSize().background(Cream).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text("ثبات", color = Emerald, fontSize = 34.sp, fontWeight = FontWeight.Bold)
-        Text(
-            "على طاعة الله .. دوماً",
-            color = Muted,
-            fontSize = 14.sp,
-            modifier = Modifier.padding(top = 4.dp)
-        )
+        Text("على طاعة الله .. دوماً", color = Muted, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
         Spacer(Modifier.height(18.dp))
-
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(containerColor = Emerald)
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(22.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text("مرحباً بك", color = Gold, fontSize = 13.sp)
-                Spacer(Modifier.height(8.dp))
-                Text("يومك عامر بذكر الله", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(16.dp))
-                Text("موقعك الحالي", color = Gold, fontSize = 13.sp)
-                Text(
-                    "${selectedCity.cityName}، ${selectedCity.stateName}",
-                    color = Color.White,
-                    fontSize = 15.sp,
-                    textAlign = TextAlign.Center
-                )
+            Column(modifier = Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("يومك عامر بذكر الله", color = Gold, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(12.dp))
-                Text("التاريخ الهجري", color = Gold, fontSize = 13.sp)
-                Text(hijriDate?.formattedArabic ?: "جارٍ تحميل التاريخ الهجري…", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
-                Text(hijriDate?.sourceLabel ?: "مرجع أم القرى", color = Gold, fontSize = 10.sp, textAlign = TextAlign.Center)
+                Text("موقعك المختار", color = Gold, fontSize = 12.sp)
+                Text("${selectedCity.cityName}، ${selectedCity.stateName}", color = Color.White, fontSize = 15.sp)
+                Spacer(Modifier.height(12.dp))
+                Text("التاريخ الهجري", color = Gold, fontSize = 12.sp)
+                Text(hijriDate?.formattedArabic ?: "جارٍ تحميل التاريخ الهجري…", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                Text(hijriDate?.sourceLabel ?: "مرجع أم القرى", color = Gold, fontSize = 10.sp)
             }
         }
-
         Spacer(Modifier.height(14.dp))
         SectionCard(
             title = "الصلاة القادمة",
-            value = nextPrayer?.let {
-                "${it.prayer.arabicName} — ${it.dateTime.format(timeFormatter)}"
-            } ?: "تعذر حساب موعد الصلاة",
+            value = nextPrayer?.let { "${it.prayer.arabicName} — ${it.dateTime.format(timeFormatter)}" } ?: "تعذر حساب موعد الصلاة",
             detail = nextPrayer?.let { "المتبقي: ${formatCountdown(Duration.between(now, it.dateTime))}" } ?: "طريقة الحساب: رابطة العالم الإسلامي"
         )
         Spacer(Modifier.height(12.dp))
-
         if (schedule != null) {
             PrayerScheduleCard(schedule = schedule.times, formatter = timeFormatter)
             Spacer(Modifier.height(12.dp))
         }
-
         SectionCard(
             title = "المناسبة الإسلامية القادمة",
-            value = "سيظهر موعد المناسبة بعد إعداد التقويم",
-            detail = "تُراعى إمكانية اختلاف رؤية الهلال"
+            value = nextEvent?.name ?: "عرض المناسبات متوقف",
+            detail = nextEvent?.let { "التاريخ المتوقع: ${it.date} • ${it.hijriLabel} • قابل للاختلاف برؤية الهلال" } ?: "يمكن تفعيل المناسبات من الإعدادات"
         )
         Spacer(Modifier.height(12.dp))
         SectionCard(
             title = "عيد الميلاد",
-            value = "اختياري — لم يُضف تاريخ بعد",
-            detail = "يمكن إدخاله من الإعدادات"
+            value = birthday?.let { "باقي ${it.daysRemaining} يوم" } ?: "لم يُضف تاريخ",
+            detail = birthday?.let { "الموعد القادم: ${it.nextDate}" } ?: "إضافة اليوم والشهر اختيارية من الإعدادات"
         )
         Spacer(Modifier.height(18.dp))
-
         Button(
             onClick = onOpenSettings,
             modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.buttonColors(containerColor = Emerald),
             shape = RoundedCornerShape(14.dp)
         ) { Text("الإعدادات", color = Color.White) }
-
         Spacer(Modifier.height(12.dp))
-        Text(
-            "المواقيت محسوبة محلياً وفق طريقة رابطة العالم الإسلامي.",
-            color = Muted,
-            fontSize = 11.sp,
-            textAlign = TextAlign.Center
-        )
+        Text("المواقيت محسوبة محلياً وفق طريقة رابطة العالم الإسلامي.", color = Muted, fontSize = 11.sp, textAlign = TextAlign.Center)
     }
 }
 
 @Composable
-private fun PrayerScheduleCard(
-    schedule: List<com.thabat.app.domain.model.PrayerTime>,
-    formatter: DateTimeFormatter
-) {
+private fun PrayerScheduleCard(schedule: List<com.thabat.app.domain.model.PrayerTime>, formatter: DateTimeFormatter) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
@@ -266,10 +237,7 @@ private fun PrayerScheduleCard(
             Text("مواقيت اليوم", color = Emerald, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             schedule.forEach { item ->
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
+                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(item.prayer.arabicName, color = DeepEmerald, fontSize = 13.sp)
                     Text(item.dateTime.format(formatter), color = Emerald, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
@@ -295,156 +263,6 @@ private fun SectionCard(title: String, value: String, detail: String) {
         }
     }
 }
-
-@Composable
-private fun SettingsScreen(
-    selectedCity: CityLocation,
-    hijriOffset: Int,
-    onCitySelected: (CityLocation) -> Unit,
-    onHijriOffsetChange: (Int) -> Unit,
-    onBack: () -> Unit
-) {
-    val context = LocalContext.current
-    var stateMenuExpanded by remember { mutableStateOf(false) }
-    var cityMenuExpanded by remember { mutableStateOf(false) }
-    val selectedState = SudanCityCatalog.states.first { it.first == selectedCity.stateId }
-    val cityOptions = SudanCityCatalog.citiesForState(selectedCity.stateId)
-
-    val sections = listOf(
-        "إعدادات الأذان" to "الصوت الافتراضي المحدد: أذان المسجد الحرام، مع إعدادات التفعيل والمعاينة والتنبيه.",
-        "الإشعارات" to "الإشعار الدائم، تنبيهات الصلاة، شاشة القفل والصلاحيات.",
-        "التاريخ والمناسبات" to "إدارة المناسبات الإسلامية بعد استكمال ربط بياناتها.",
-        "عيد الميلاد" to "إضافة اليوم والشهر والتحكم في العداد والتذكير.",
-        "المظهر والخطوط" to "المظهر التلقائي وتوزيع خطي النسخ والكوفي حسب الوظيفة.",
-        "إعدادات الجهاز" to "حالة صلاحيات الموقع والإشعارات والتنبيهات الدقيقة.",
-        "حول التطبيق" to "معلومات ثبات والإصدار ومصادر البيانات."
-    )
-
-    Column(
-        modifier = Modifier.fillMaxSize().background(Cream).verticalScroll(rememberScrollState()).padding(18.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("الإعدادات", color = Emerald, fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            OutlinedButton(onClick = onBack, shape = RoundedCornerShape(12.dp)) { Text("رجوع") }
-        }
-        Text(
-            "إعدادات التطبيق وخدماته",
-            color = Muted,
-            fontSize = 13.sp,
-            modifier = Modifier.padding(top = 4.dp, bottom = 16.dp)
-        )
-
-        Card(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White)
-        ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(15.dp)) {
-                Text("الموقع ومواقيت الصلاة", color = Emerald, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(6.dp))
-                Text("طريقة الحساب المعتمدة: رابطة العالم الإسلامي", color = Muted, fontSize = 12.sp)
-                Spacer(Modifier.height(12.dp))
-
-                Text("الولاية", color = DeepEmerald, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                Box {
-                    OutlinedButton(
-                        onClick = { stateMenuExpanded = true },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp)
-                    ) { Text(selectedState.second, color = Emerald) }
-                    DropdownMenu(
-                        expanded = stateMenuExpanded,
-                        onDismissRequest = { stateMenuExpanded = false },
-                        modifier = Modifier.fillMaxWidth(0.88f)
-                    ) {
-                        SudanCityCatalog.states.forEach { (stateId, stateName) ->
-                            DropdownMenuItem(
-                                text = { Text(stateName) },
-                                onClick = {
-                                    stateMenuExpanded = false
-                                    SudanCityCatalog.citiesForState(stateId).firstOrNull()?.let(onCitySelected)
-                                }
-                            )
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(8.dp))
-                Text("المدينة", color = DeepEmerald, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                Box {
-                    OutlinedButton(
-                        onClick = { cityMenuExpanded = true },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp)
-                    ) { Text(selectedCity.cityName, color = Emerald) }
-                    DropdownMenu(
-                        expanded = cityMenuExpanded,
-                        onDismissRequest = { cityMenuExpanded = false },
-                        modifier = Modifier.fillMaxWidth(0.88f)
-                    ) {
-                        cityOptions.forEach { city ->
-                            DropdownMenuItem(
-                                text = { Text(city.cityName) },
-                                onClick = {
-                                    cityMenuExpanded = false
-                                    onCitySelected(city)
-                                }
-                            )
-                        }
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    "الموقع الافتراضي عند أول تشغيل: الحصاحيصا، ولاية الجزيرة.",
-                    color = Muted,
-                    fontSize = 11.sp
-                )
-            }
-        }
-
-
-        Card(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White)
-        ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(15.dp)) {
-                Text("التقويم الهجري", color = Emerald, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(6.dp))
-                Text("المرجع الأساسي: تقويم أم القرى — عبر خدمة AlAdhan للتحويل الهجري (UAQ).", color = Muted, fontSize = 12.sp)
-                Spacer(Modifier.height(5.dp))
-                Text("في السودان، قد تختلف بداية بعض الأشهر حسب ثبوت رؤية الهلال وإعلان مجمع الفقه الإسلامي. صحّح التاريخ هنا عند صدور الإعلان الرسمي.", color = Muted, fontSize = 11.sp)
-                Spacer(Modifier.height(12.dp))
-                Text("تصحيح التاريخ: ${if (hijriOffset > 0) "+" else ""}$hijriOffset يوم", color = DeepEmerald, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { onHijriOffsetChange(hijriOffset - 1) }, enabled = hijriOffset > -2, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp)) { Text("تأخير يوم") }
-                    OutlinedButton(onClick = { onHijriOffsetChange(0) }, enabled = hijriOffset != 0, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp)) { Text("إعادة الضبط") }
-                    OutlinedButton(onClick = { onHijriOffsetChange(hijriOffset + 1) }, enabled = hijriOffset < 2, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp)) { Text("تقديم يوم") }
-                }
-                Spacer(Modifier.height(8.dp))
-                Text("يُحفظ التصحيح محلياً ويُطبّق على التاريخ المعروض. عند انقطاع الإنترنت يُستخدم آخر تاريخ محفوظ أو تقويم الجهاز الاحتياطي.", color = Muted, fontSize = 10.sp)
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://ummulqura.org.sa/en/about-calendar"))) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) { Text("فتح المرجع الرسمي لتقويم أم القرى") }
-                OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://aladhan.com/islamic-calendar-api"))) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) { Text("تفاصيل خدمة التقويم والربط") }
-            }
-        }
-
-        sections.forEach { (title, description) ->
-            Card(
-                modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White)
-            ) {
-                Column(modifier = Modifier.fillMaxWidth().padding(15.dp)) {
-                    Text(title, color = Emerald, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(5.dp))
-                    Text(description, color = Muted, fontSize = 12.sp)
-                }
-            }
-        }
-    }
-}
-
 
 private fun formatCountdown(duration: Duration): String {
     val seconds = duration.seconds.coerceAtLeast(0)
