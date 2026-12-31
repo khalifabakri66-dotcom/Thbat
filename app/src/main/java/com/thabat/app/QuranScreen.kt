@@ -1,5 +1,9 @@
 package com.thabat.app
-import android.media.MediaPlayer
+
+import android.content.Context
+import android.content.Intent
+import androidx.core.content.ContextCompat
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -18,124 +22,337 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.thabat.app.quran.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.net.URL
+
+private fun quranOfflineDir(context: Context, edition: String, surah: Int) =
+    File(File(File(context.filesDir, "quran_offline"), edition), surah.toString())
+
+private suspend fun downloadAyah(url: String, target: File) = withContext(Dispatchers.IO) {
+    target.parentFile?.mkdirs()
+    val connection = URL(url).openConnection()
+    connection.connectTimeout = 15000
+    connection.readTimeout = 30000
+    connection.getInputStream().use { input ->
+        target.outputStream().use { output ->
+            val buffer = ByteArray(16 * 1024)
+            while (true) {
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                val count = input.read(buffer)
+                if (count < 0) break
+                output.write(buffer, 0, count)
+            }
+            output.flush()
+        }
+    }
+    if (!target.exists() || target.length() == 0L) error("تعذر حفظ ملف التلاوة")
+}
+
 @Composable
 fun QuranScreen() {
- val context=androidx.compose.ui.platform.LocalContext.current
- val dark=MaterialTheme.colorScheme.background.luminance()<0.5f
- val gold=MaterialTheme.colorScheme.secondary
- val ivory=if(dark)Color(0xFFFFF9E9) else Color(0xFF173D31)
- val card=if(dark)Color(0xFF173B30) else Color(0xFFFFFCF5)
- val player=remember{MediaPlayer()}
- var surahs by remember{mutableStateOf<List<QuranSurah>>(emptyList())}
- var ayahs by remember{mutableStateOf<List<QuranAyah>>(emptyList())}
- var editions by remember{mutableStateOf<List<QuranAudioEdition>>(emptyList())}
- var surah by remember{mutableStateOf<QuranSurah?>(null)}
- var edition by remember{mutableStateOf<QuranAudioEdition?>(null)}
- var current by remember{mutableIntStateOf(-1)}
- var playing by remember{mutableStateOf(false)}
- var loading by remember{mutableStateOf(true)}
- var error by remember{mutableStateOf<String?>(null)}
- var menu by remember{mutableStateOf(false)}
- LaunchedEffect(Unit) {
-  loading=true
-  runCatching {
-   surahs=QuranRepository.getSurahs()
-   editions=QuranRepository.getAudioEditions()
-   val p=context.getSharedPreferences("thabat_quran",0)
-   val saved=p.getString("audio_edition","ar.alafasy")
-   edition=editions.firstOrNull{it.identifier==saved}?:editions.firstOrNull{it.identifier=="ar.alafasy"}?:editions.firstOrNull()
-   val n=p.getInt("last_surah",1)
-   surah=surahs.firstOrNull{it.number==n}?:surahs.firstOrNull()
-  }.onFailure{error=it.message?:"تعذر تحميل بيانات القرآن"}
-  loading=false
- }
- LaunchedEffect(surah?.number) {
-  val n=surah?.number?:return@LaunchedEffect
-  current=-1
-  runCatching{QuranRepository.getSurah(n)}.onSuccess{ayahs=it}.onFailure{error=it.message?:"تعذر تحميل السورة"}
-  context.getSharedPreferences("thabat_quran",0).edit().putInt("last_surah",n).apply()
- }
- DisposableEffect(player){onDispose{runCatching{player.stop()};player.release()}}
- fun playAyah(index:Int) {
-  val e=edition?:return
-  if(index !in ayahs.indices){playing=false;current=-1;return}
-  current=index
-  runCatching {
-   player.reset()
-   player.setDataSource(QuranRepository.ayahAudioUrl(e.identifier,ayahs[index].number))
-   player.setOnPreparedListener{it.start();playing=true}
-   player.setOnCompletionListener{if(index+1<ayahs.size)playAyah(index+1) else {playing=false;current=-1}}
-   player.setOnErrorListener{_,_,_->playing=false;error="تعذر تشغيل التلاوة. تحقق من اتصال الإنترنت.";true}
-   player.prepareAsync()
-  }.onFailure{playing=false;error=it.message?:"تعذر تشغيل التلاوة"}
- }
- Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(horizontal=16.dp,vertical=10.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
-   Column(horizontalAlignment=Alignment.End) {
-    Text("القرآن الكريم",color=MaterialTheme.colorScheme.primary,fontSize=23.sp,fontWeight=FontWeight.Bold)
-    Text("تلاوة وتدبّر",color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=11.sp)
-   }
-   Text("۞",color=gold,fontSize=30.sp)
-  }
-  Spacer(Modifier.height(9.dp))
-  Card(Modifier.fillMaxWidth().height(164.dp),shape=RoundedCornerShape(22.dp),colors=CardDefaults.cardColors(containerColor=card),
-   border=androidx.compose.foundation.BorderStroke(1.dp,gold.copy(alpha=.75f))) {
-   Box(modifier=Modifier.fillMaxSize().background(Brush.linearGradient(if(dark) listOf(Color(0xFF075B49),Color(0xFF02382F)) else listOf(Color(0xFFFFFDF7),Color(0xFFEDE4D1)))).padding(13.dp),contentAlignment=Alignment.Center) {
-    Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(7.dp)) {
-     Text(if(current in ayahs.indices)"الآية الجاري تشغيلها" else "موضع التلاوة",color=gold,fontSize=12.sp,fontWeight=FontWeight.Bold)
-     Text(ayahs.getOrNull(current)?.text?:"اختر سورة ثم اضغط على آية لبدء التلاوة",color=ivory,fontSize=19.sp,lineHeight=30.sp,textAlign=TextAlign.Center,maxLines=3)
-     if(current in ayahs.indices) Text((surah?.name?:"")+" • الآية "+ayahs[current].numberInSurah,color=gold,fontSize=11.sp)
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = rememberCoroutineScope()
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val gold = MaterialTheme.colorScheme.secondary
+    val ivory = if (dark) Color(0xFFFFF9E9) else Color(0xFF173D31)
+    val card = if (dark) Color(0xFF173B30) else Color(0xFFFFFCF5)
+    val prefs = remember { context.getSharedPreferences("thabat_quran", Context.MODE_PRIVATE) }
+    val playbackPrefs = remember { context.getSharedPreferences(QuranPlaybackService.PREFS, Context.MODE_PRIVATE) }
+
+    var surahs by remember { mutableStateOf<List<QuranSurah>>(emptyList()) }
+    var ayahs by remember { mutableStateOf<List<QuranAyah>>(emptyList()) }
+    var editions by remember { mutableStateOf<List<QuranAudioEdition>>(emptyList()) }
+    var surah by remember { mutableStateOf<QuranSurah?>(null) }
+    var edition by remember { mutableStateOf<QuranAudioEdition?>(null) }
+    var current by remember { mutableIntStateOf(-1) }
+    var playing by remember { mutableStateOf(false) }
+    var loading by remember { mutableStateOf(true) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var menu by remember { mutableStateOf(false) }
+    var showDownloads by remember { mutableStateOf(false) }
+    var downloading by remember { mutableStateOf(false) }
+    var downloadProgress by remember { mutableIntStateOf(0) }
+    var downloadedCount by remember { mutableIntStateOf(0) }
+    var offlineCount by remember { mutableIntStateOf(0) }
+    var downloadError by remember { mutableStateOf<String?>(null) }
+
+    fun refreshOfflineCount() {
+        val e = edition ?: return
+        val s = surah ?: return
+        offlineCount = quranOfflineDir(context, e.identifier, s.number)
+            .listFiles()?.count { it.isFile && it.extension == "mp3" } ?: 0
     }
-   }
-  }
-  Spacer(Modifier.height(9.dp))
-  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp),verticalAlignment=Alignment.CenterVertically) {
-   Box {
-    OutlinedButton(onClick={menu=true},modifier=Modifier.height(44.dp)){Text(edition?.englishName?:"القارئ",maxLines=1,fontSize=10.sp)}
-    DropdownMenu(expanded=menu,onDismissRequest={menu=false}){editions.forEach{e->DropdownMenuItem(text={Text(e.englishName,fontSize=13.sp)},onClick={
-     edition=e;context.getSharedPreferences("thabat_quran",0).edit().putString("audio_edition",e.identifier).apply();menu=false
-    })}}
-   }
-   Button(onClick={if(ayahs.isNotEmpty())playAyah(0)},enabled=ayahs.isNotEmpty()&&edition!=null,modifier=Modifier.weight(1f).height(44.dp),
-    colors=ButtonDefaults.buttonColors(containerColor=gold,contentColor=Color(0xFF123F32))){Text("تشغيل السورة",fontWeight=FontWeight.Bold)}
-   OutlinedButton(onClick={if(playing){runCatching{player.pause()};playing=false}else if(current>=0){runCatching{player.start()};playing=true}},enabled=current>=0,modifier=Modifier.height(44.dp)){
-    Text(if(playing)"إيقاف" else "استئناف",fontSize=10.sp)
-   }
-  }
-  Spacer(Modifier.height(7.dp))
-  if(loading)CircularProgressIndicator(color=gold)
-  else if(surahs.isNotEmpty()) {
-   LazyColumn(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-    item{Text("السور",color=MaterialTheme.colorScheme.primary,fontSize=17.sp,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(vertical=5.dp),textAlign=TextAlign.End)}
-    items(surahs,key={it.number}){s->
-     Card(Modifier.fillMaxWidth().clickable{if(surah?.number!=s.number){runCatching{player.stop()};playing=false;surah=s}},
-      shape=RoundedCornerShape(13.dp),colors=CardDefaults.cardColors(containerColor=if(surah?.number==s.number)MaterialTheme.colorScheme.primaryContainer else card),
-      border=androidx.compose.foundation.BorderStroke(1.dp,if(surah?.number==s.number)gold else gold.copy(alpha=.18f))) {
-      Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=9.dp),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
-       Text(s.number.toString(),color=gold,fontSize=13.sp,fontWeight=FontWeight.Bold)
-       Column(horizontalAlignment=Alignment.End) {
-        Text(s.name,color=MaterialTheme.colorScheme.onSurface,fontSize=18.sp,fontWeight=FontWeight.Bold)
-        Text(s.englishName+" • "+s.numberOfAyahs+" آية",color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=10.sp)
-       }
-      }
-     }
+
+    fun sendPlayback(action: String) {
+        val intent = Intent(context, QuranPlaybackService::class.java).setAction(action)
+        ContextCompat.startForegroundService(context, intent)
     }
-    if(ayahs.isNotEmpty()) {
-     item{Text("آيات "+(surah?.name?:""),color=MaterialTheme.colorScheme.primary,fontSize=17.sp,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth().padding(top=10.dp,bottom=4.dp),textAlign=TextAlign.End)}
-     items(ayahs,key={it.number}){a->
-      val index=ayahs.indexOf(a)
-      Card(Modifier.fillMaxWidth().clickable{playAyah(index)},colors=CardDefaults.cardColors(containerColor=if(index==current)MaterialTheme.colorScheme.primaryContainer else card),
-       shape=RoundedCornerShape(14.dp),border=androidx.compose.foundation.BorderStroke(1.dp,if(index==current)gold else gold.copy(alpha=.16f))) {
-       Row(Modifier.fillMaxWidth().padding(12.dp),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
-        Text("▶",color=gold,fontSize=13.sp)
-        Text(a.text,color=MaterialTheme.colorScheme.onSurface,fontSize=18.sp,lineHeight=32.sp,modifier=Modifier.weight(1f),textAlign=TextAlign.End)
-        Text(a.numberInSurah.toString(),color=gold,fontSize=12.sp)
-       }
-      }
-     }
+
+    fun startSurah(index: Int) {
+        val e = edition ?: return
+        if (ayahs.isEmpty()) return
+        val queue = ArrayList<String>()
+        val verseNumbers = IntArray(ayahs.size)
+        val folder = quranOfflineDir(context, e.identifier, surah?.number ?: 1)
+        ayahs.forEachIndexed { i, ayah ->
+            val local = File(folder, "ayah_${ayah.number}.mp3")
+            queue.add(if (local.exists() && local.length() > 0L) local.absolutePath
+                else QuranRepository.ayahAudioUrl(e.identifier, ayah.number))
+            verseNumbers[i] = ayah.numberInSurah
+        }
+        val intent = Intent(context, QuranPlaybackService::class.java).apply {
+            action = QuranPlaybackService.ACTION_PLAY
+            putStringArrayListExtra("queue", queue)
+            putExtra("verses", verseNumbers)
+            putExtra("surah", surah?.name ?: "القرآن الكريم")
+            putExtra("edition", e.name.ifBlank { e.englishName })
+            putExtra("index", index.coerceIn(0, ayahs.lastIndex))
+        }
+        ContextCompat.startForegroundService(context, intent)
+        current = index
     }
-   }
-  } else Text(error?:"تعذر تحميل القرآن حالياً",color=MaterialTheme.colorScheme.error)
-  if(error!=null&&!loading)Text(error!!,color=MaterialTheme.colorScheme.error,fontSize=11.sp,modifier=Modifier.fillMaxWidth().padding(top=3.dp),textAlign=TextAlign.Center)
- }
+
+    LaunchedEffect(Unit) {
+        loading = true
+        runCatching {
+            surahs = QuranRepository.getSurahs()
+            editions = QuranRepository.getAudioEditions()
+            val saved = prefs.getString("audio_edition", "ar.alafasy")
+            edition = editions.firstOrNull { it.identifier == saved }
+                ?: editions.firstOrNull { it.identifier == "ar.alafasy" } ?: editions.firstOrNull()
+            val n = prefs.getInt("last_surah", 1)
+            surah = surahs.firstOrNull { it.number == n } ?: surahs.firstOrNull()
+        }.onFailure { error = it.message ?: "تعذر تحميل بيانات القرآن" }
+        loading = false
+    }
+
+    LaunchedEffect(surah?.number) {
+        val n = surah?.number ?: return@LaunchedEffect
+        current = -1
+        runCatching { QuranRepository.getSurah(n) }
+            .onSuccess {
+                ayahs = it
+                current = -1
+            }
+            .onFailure { error = it.message ?: "تعذر تحميل السورة" }
+        prefs.edit().putInt("last_surah", n).apply()
+        refreshOfflineCount()
+    }
+
+    LaunchedEffect(edition?.identifier, surah?.number) { refreshOfflineCount() }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            current = playbackPrefs.getInt("current_index", -1)
+                .takeIf { playbackPrefs.getString("current_surah", null) == surah?.name } ?: -1
+            playing = playbackPrefs.getBoolean("is_playing", false)
+            delay(500)
+        }
+    }
+
+    Column(
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Column(horizontalAlignment = Alignment.End) {
+                Text("القرآن الكريم", color = MaterialTheme.colorScheme.primary, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                Text("تلاوة وتدبّر", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+            }
+            Text("۞", color = gold, fontSize = 30.sp)
+        }
+        Spacer(Modifier.height(9.dp))
+        Card(
+            Modifier.fillMaxWidth().height(164.dp),
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = card),
+            border = BorderStroke(1.dp, gold.copy(alpha = .75f))
+        ) {
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.linearGradient(if (dark) listOf(Color(0xFF075B49), Color(0xFF02382F))
+                    else listOf(Color(0xFFFFFDF7), Color(0xFFEDE4D1)))
+                ).padding(13.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text(if (current in ayahs.indices) "الآية الجاري تشغيلها" else "موضع التلاوة",
+                        color = gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(ayahs.getOrNull(current)?.text ?: "اختر سورة ثم اضغط على آية لبدء التلاوة",
+                        color = ivory, fontSize = 19.sp, lineHeight = 30.sp, textAlign = TextAlign.Center, maxLines = 3)
+                    if (current in ayahs.indices) Text(
+                        (surah?.name ?: "") + " • الآية " + ayahs[current].numberInSurah,
+                        color = gold, fontSize = 11.sp
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box {
+                OutlinedButton(onClick = { menu = true }, modifier = Modifier.height(42.dp)) {
+                    Text(edition?.name?.takeIf { it.isNotBlank() } ?: "القارئ", maxLines = 1, fontSize = 10.sp)
+                }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    editions.forEach { e ->
+                        DropdownMenuItem(
+                            text = { Text(e.name.ifBlank { e.englishName }, fontSize = 13.sp) },
+                            onClick = {
+                                edition = e
+                                prefs.edit().putString("audio_edition", e.identifier).apply()
+                                menu = false
+                                refreshOfflineCount()
+                            }
+                        )
+                    }
+                }
+            }
+            IconButton(onClick = { sendPlayback(QuranPlaybackService.ACTION_PREVIOUS) }, enabled = current >= 0) {
+                Text("⏮", color = gold, fontSize = 19.sp)
+            }
+            Button(
+                onClick = { if (current >= 0 && !playing) sendPlayback(QuranPlaybackService.ACTION_RESUME) else startSurah(0) },
+                enabled = ayahs.isNotEmpty() && edition != null,
+                modifier = Modifier.weight(1f).height(42.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = Color(0xFF123F32))
+            ) { Text(if (playing) "جارٍ التشغيل" else "تشغيل", fontWeight = FontWeight.Bold, fontSize = 12.sp) }
+            IconButton(onClick = { sendPlayback(if (playing) QuranPlaybackService.ACTION_PAUSE else QuranPlaybackService.ACTION_RESUME) },
+                enabled = current >= 0) { Text(if (playing) "Ⅱ" else "▶", color = gold, fontSize = 20.sp) }
+            IconButton(onClick = { sendPlayback(QuranPlaybackService.ACTION_NEXT) }, enabled = current >= 0) {
+                Text("⏭", color = gold, fontSize = 19.sp)
+            }
+            IconButton(onClick = { sendPlayback(QuranPlaybackService.ACTION_STOP); current = -1; playing = false }) {
+                Text("■", color = MaterialTheme.colorScheme.error, fontSize = 16.sp)
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedButton(onClick = { showDownloads = !showDownloads }, modifier = Modifier.weight(1f)) {
+                Text(if (showDownloads) "إخفاء المحفوظات" else "التلاوات المحفوظة", fontSize = 11.sp)
+            }
+            OutlinedButton(
+                onClick = {
+                    val s = surah
+                    val e = edition
+                    if (s != null && e != null && !downloading) {
+                        downloading = true
+                        downloadError = null
+                        scope.launch {
+                            val folder = quranOfflineDir(context, e.identifier, s.number)
+                            folder.mkdirs()
+                            val total = ayahs.size
+                            var done = 0
+                            try {
+                                ayahs.forEach { a ->
+                                    val target = File(folder, "ayah_${a.number}.mp3")
+                                    if (!target.exists() || target.length() == 0L) {
+                                        downloadAyah(QuranRepository.ayahAudioUrl(e.identifier, a.number), target)
+                                    }
+                                    done++
+                                    downloadProgress = if (total == 0) 100 else done * 100 / total
+                                }
+                                downloadedCount = done
+                                refreshOfflineCount()
+                            } catch (t: Throwable) {
+                                downloadError = t.message ?: "تعذر إكمال التنزيل"
+                            } finally {
+                                downloading = false
+                            }
+                        }
+                    }
+                },
+                enabled = ayahs.isNotEmpty() && edition != null && !downloading,
+                modifier = Modifier.weight(1f)
+            ) { Text(if (downloading) "جارٍ التنزيل" else "تنزيل السورة", fontSize = 11.sp) }
+        }
+        if (downloading) {
+            LinearProgressIndicator(progress = { downloadProgress / 100f }, modifier = Modifier.fillMaxWidth())
+            Text("تم تنزيل $downloadProgress% من السورة", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton(onClick = { /* coroutine cancellation is handled by leaving this screen; see cancel below */ }) {
+                Text("التنزيل مستمر حتى اكتماله", fontSize = 10.sp)
+            }
+        }
+        if (downloadError != null) Text(downloadError!!, color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
+        if (showDownloads) {
+            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = card)) {
+                Row(Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("$offlineCount ملف محفوظ", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface)
+                    TextButton(onClick = {
+                        edition?.let { e -> surah?.let { s ->
+                            quranOfflineDir(context, e.identifier, s.number).deleteRecursively()
+                            refreshOfflineCount()
+                        } }
+                    }, enabled = offlineCount > 0) { Text("حذف المحفوظات", color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
+                }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        if (loading) CircularProgressIndicator(color = gold)
+        else if (surahs.isNotEmpty()) {
+            LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                item {
+                    Text("السور", color = MaterialTheme.colorScheme.primary, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp), textAlign = TextAlign.End)
+                }
+                items(surahs, key = { it.number }) { s ->
+                    Card(
+                        Modifier.fillMaxWidth().clickable {
+                            if (surah?.number != s.number) {
+                                sendPlayback(QuranPlaybackService.ACTION_STOP)
+                                current = -1
+                                playing = false
+                                surah = s
+                            }
+                        },
+                        shape = RoundedCornerShape(13.dp),
+                        colors = CardDefaults.cardColors(containerColor =
+                            if (surah?.number == s.number) MaterialTheme.colorScheme.primaryContainer else card),
+                        border = BorderStroke(1.dp, if (surah?.number == s.number) gold else gold.copy(alpha = .18f))
+                    ) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text(s.number.toString(), color = gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(s.name, color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                Text(s.englishName + " • " + s.numberOfAyahs + " آية",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                            }
+                        }
+                    }
+                }
+                if (ayahs.isNotEmpty()) {
+                    item {
+                        Text("آيات " + (surah?.name ?: ""), color = MaterialTheme.colorScheme.primary,
+                            fontSize = 17.sp, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp), textAlign = TextAlign.End)
+                    }
+                    items(ayahs, key = { it.number }) { a ->
+                        val index = ayahs.indexOf(a)
+                        Card(
+                            Modifier.fillMaxWidth().clickable { startSurah(index) },
+                            colors = CardDefaults.cardColors(containerColor =
+                                if (index == current) MaterialTheme.colorScheme.primaryContainer else card),
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, if (index == current) gold else gold.copy(alpha = .16f))
+                        ) {
+                            Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                Text("▶", color = gold, fontSize = 13.sp)
+                                Text(a.text, color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp,
+                                    lineHeight = 32.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+                                Text(a.numberInSurah.toString(), color = gold, fontSize = 12.sp)
+                            }
+                        }
+                    }
+                }
+            }
+        } else Text(error ?: "تعذر تحميل القرآن حالياً", color = MaterialTheme.colorScheme.error)
+        if (error != null && !loading) Text(error!!, color = MaterialTheme.colorScheme.error,
+            fontSize = 11.sp, modifier = Modifier.fillMaxWidth().padding(top = 3.dp), textAlign = TextAlign.Center)
+    }
 }
