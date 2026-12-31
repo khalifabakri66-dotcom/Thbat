@@ -43,6 +43,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -297,20 +298,19 @@ private fun HomeScreen(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("ثبات", color = MaterialTheme.colorScheme.primary, fontSize = 34.sp, fontWeight = FontWeight.Bold)
-                Text("على طاعة الله .. دوماً", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
-            }
-            Card(
-                modifier = Modifier.align(Alignment.CenterEnd).clickable(onClick = onOpenSettings),
-                shape = RoundedCornerShape(15.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE8C66F))
+        Box(modifier = Modifier.fillMaxWidth().height(58.dp)) {
+            Column(
+                modifier = Modifier.align(Alignment.CenterEnd),
+                horizontalAlignment = Alignment.End
             ) {
-                Box(modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp), contentAlignment = Alignment.Center) {
-                    Text("⚙", color = Color(0xFFFFD978), fontSize = 25.sp)
-                }
+                Text("ثبات", color = MaterialTheme.colorScheme.primary, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                Text("على طاعة الله .. دوماً", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+            }
+            IconButton(
+                onClick = onOpenSettings,
+                modifier = Modifier.align(Alignment.CenterStart)
+            ) {
+                Text("⚙", color = MaterialTheme.colorScheme.secondary, fontSize = 27.sp)
             }
         }
         Spacer(Modifier.height(18.dp))
