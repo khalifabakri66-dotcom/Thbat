@@ -266,8 +266,22 @@ private fun HomeScreen(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("ثبات", color = MaterialTheme.colorScheme.primary, fontSize = 34.sp, fontWeight = FontWeight.Bold)
-        Text("على طاعة الله .. دوماً", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                Text("ثبات", color = MaterialTheme.colorScheme.primary, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+                Text("على طاعة الله .. دوماً", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
+            }
+            Card(
+                modifier = Modifier.clickable(onClick = onOpenSettings),
+                shape = RoundedCornerShape(15.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF07513F)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE8C66F))
+            ) {
+                Box(modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp), contentAlignment = Alignment.Center) {
+                    Text("⚙", color = Color(0xFFFFD978), fontSize = 25.sp)
+                }
+            }
+        }
         Spacer(Modifier.height(18.dp))
         val previousPrayerTime = effectiveTimes?.lastOrNull { it.prayer != PrayerName.SUNRISE && !it.dateTime.isAfter(now) }
         val countdown = nextPrayer?.let { Duration.between(now, it.dateTime).coerceAtLeast(Duration.ZERO) }
@@ -298,20 +312,97 @@ private fun HomeScreen(
             detail = nextEvent?.let { "التاريخ المتوقع: ${it.date} • ${it.hijriLabel} • قابل للاختلاف برؤية الهلال" } ?: "يمكن تفعيل المناسبات من الإعدادات"
         )
         Spacer(Modifier.height(12.dp))
-        SectionCard(
-            title = "عيد الميلاد",
-            value = birthday?.let { "باقي ${it.daysRemaining} يوم" } ?: "لم يُضف تاريخ",
-            detail = birthday?.let { "الموعد القادم بالتقويم الهجري: ${BirthdayCalculator.hijriLabel(it.nextDate)}" } ?: "أدخل تاريخ الميلاد الميلادي من الإعدادات ليُحوّل إلى الهجري"
+        BirthdayFeatureCard(
+            birthday = birthday,
+            birthYear = settings.birthdayYear,
+            birthMonth = settings.birthdayMonth,
+            birthDay = settings.birthdayDay,
+            now = now,
+            onAddDate = onOpenSettings
         )
-        Spacer(Modifier.height(18.dp))
-        Button(
-            onClick = onOpenSettings,
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = Emerald),
-            shape = RoundedCornerShape(14.dp)
-        ) { Text("الإعدادات", color = Color.White) }
         Spacer(Modifier.height(12.dp))
         Text("المواقيت محسوبة محلياً وفق طريقة رابطة العالم الإسلامي.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+private fun BirthdayFeatureCard(
+    birthday: com.thabat.app.data.birthday.BirthdayCountdown?,
+    birthYear: Int,
+    birthMonth: Int,
+    birthDay: Int,
+    now: LocalDateTime,
+    onAddDate: () -> Unit
+) {
+    val gold = Color(0xFFE8C66F)
+    val ivory = Color(0xFFFFF9E9)
+    val deepGreen = Color(0xFF063B30)
+    val hasBirthday = birthday != null && birthYear in 1900..2100 && birthMonth in 1..12 && birthDay in 1..31
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(26.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, gold.copy(alpha = 0.9f)),
+        colors = CardDefaults.cardColors(containerColor = deepGreen),
+        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+    ) {
+        Box(
+            modifier = Modifier.fillMaxWidth()
+                .background(Brush.linearGradient(listOf(Color(0xFF075B49), Color(0xFF02382F), Color(0xFF012820))))
+                .padding(18.dp)
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                        Text("عيد الميلاد", color = Color(0xFF8FE0C1), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        Text(if (hasBirthday) "موعدك القادم بالتقويم الهجري" else "لم يُضف تاريخ", color = ivory, fontSize = 13.sp)
+                    }
+                    Text("☾", color = gold, fontSize = 48.sp, modifier = Modifier.padding(start = 12.dp))
+                }
+                Spacer(Modifier.height(12.dp))
+                if (hasBirthday && birthday != null) {
+                    Text(BirthdayCalculator.hijriLabel(birthday.nextDate), color = ivory, fontSize = 29.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                    Spacer(Modifier.height(8.dp))
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        BirthdayInfoPill("الميلادي", String.format(Locale.ROOT, "%02d-%02d-%04d", birthDay, birthMonth, birthYear), Modifier.weight(1f))
+                        BirthdayInfoPill("باقي", "${birthday.daysRemaining} يوم", Modifier.weight(1f))
+                    }
+                    Spacer(Modifier.height(13.dp))
+                    val remaining = Duration.between(now, birthday.nextDate.atStartOfDay()).coerceAtLeast(Duration.ZERO)
+                    val hours = remaining.toHoursPart()
+                    val minutes = remaining.toMinutesPart()
+                    val seconds = remaining.toSecondsPart()
+                    Text("متبقي لعيد ميلادك", color = gold, fontSize = 13.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        BirthdayCountdownUnit(seconds.toString().padStart(2, '0'), "ثانية", Modifier.weight(1f))
+                        BirthdayCountdownUnit(minutes.toString().padStart(2, '0'), "دقيقة", Modifier.weight(1f))
+                        BirthdayCountdownUnit(hours.toString().padStart(2, '0'), "ساعة", Modifier.weight(1f))
+                        BirthdayCountdownUnit(remaining.toDays().toString(), "يوم", Modifier.weight(1f))
+                    }
+                } else {
+                    Text("أدخل تاريخ الميلاد الميلادي ليُحوّل تلقائياً إلى التاريخ الهجري", color = ivory.copy(alpha = 0.9f), fontSize = 14.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                    Spacer(Modifier.height(15.dp))
+                    Button(onClick = onAddDate, colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = deepGreen), shape = RoundedCornerShape(28.dp), modifier = Modifier.align(Alignment.Start)) {
+                        Text("＋  إضافة التاريخ", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BirthdayInfoPill(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier = modifier.background(Color(0xFF064638), RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 9.dp), horizontalAlignment = Alignment.End) {
+        Text(label, color = Color(0xFFE8C66F), fontSize = 11.sp)
+        Text(value, color = Color(0xFFFFF9E9), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }
+}
+
+@Composable
+private fun BirthdayCountdownUnit(value: String, label: String, modifier: Modifier = Modifier) {
+    Column(modifier = modifier.background(Color(0xFF073F33), RoundedCornerShape(12.dp)).padding(vertical = 8.dp, horizontal = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value, color = Color(0xFFFFE39A), fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text(label, color = Color(0xFFFFF9E9), fontSize = 10.sp)
     }
 }
 
