@@ -342,7 +342,21 @@ fun QuranScreen() {
         }
         if (loading) CircularProgressIndicator(color = gold)
         else if (ayahs.isNotEmpty()) {
-            LazyColumn(state = listState, modifier = Modifier.fillMaxSize().pointerInput(surah?.number) {\n                awaitEachGesture {\n                    awaitFirstDown(requireUnconsumed = false)\n                    do {\n                        val event = awaitPointerEvent()\n                        if (event.changes.count { it.pressed } >= 2) {\n                            val zoom = event.calculateZoom()\n                            if (zoom != 1f) {\n                                ayahFontSize = (ayahFontSize * zoom).coerceIn(16f, 42f)\n                                event.changes.forEach { it.consume() }\n                            }\n                        }\n                    } while (event.changes.any { it.pressed })\n                }\n            }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            LazyColumn(state = listState, modifier = Modifier.fillMaxSize().pointerInput(surah?.number) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    do {
+                        val event = awaitPointerEvent()
+                        if (event.changes.count { it.pressed } >= 2) {
+                            val zoom = event.calculateZoom()
+                            if (zoom != 1f) {
+                                ayahFontSize = (ayahFontSize * zoom).coerceIn(16f, 42f)
+                                event.changes.forEach { it.consume() }
+                            }
+                        }
+                    } while (event.changes.any { it.pressed })
+                }
+            }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 items(ayahs, key = { it.number }) { a ->
                     val index = ayahs.indexOf(a)
                     Card(
