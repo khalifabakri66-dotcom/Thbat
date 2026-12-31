@@ -58,8 +58,8 @@ object PersistentStatusNotification {
             }
         }
 
-        // Post a minimal ongoing notification first. If prayer/date calculation or custom RemoteViews
-        // fails on a device, the user still gets a visible persistent notification.
+        // Keep a fully designed fallback visible even if live prayer/date calculation fails.
+        // It uses the exact same compact and expanded layouts as the live notification.
         val fallbackIntent = Intent(context, com.thabat.app.MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
@@ -67,11 +67,38 @@ object PersistentStatusNotification {
             context, NOTIFICATION_ID, fallbackIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+        val fallbackCompact = RemoteViews(context.packageName, R.layout.notification_persistent).apply {
+            setTextViewText(R.id.notification_hijri, "ثبات • جارٍ تحديث التاريخ")
+            setTextViewText(R.id.notification_prayer_name, "الصلاة القادمة")
+            setTextViewText(R.id.notification_prayer_value, "جارٍ تحديث بيانات الصلاة")
+            setTextViewText(R.id.notification_prayer_icon, "۞")
+            setTextViewText(R.id.notification_prayer_time, "--:--")
+            setTextViewText(R.id.notification_remaining, "--:--:--")
+            setTextViewText(R.id.notification_remaining_label, "الوقت المتبقي")
+            setProgressBar(R.id.notification_progress, 1000, 0, false)
+        }
+        val fallbackExpanded = RemoteViews(context.packageName, R.layout.notification_persistent_expanded).apply {
+            setTextViewText(R.id.notification_hijri, "ثبات • جارٍ تحديث التاريخ")
+            setTextViewText(R.id.notification_prayer_name, "الصلاة القادمة")
+            setTextViewText(R.id.notification_prayer_value, "جارٍ تحديث بيانات الصلاة")
+            setTextViewText(R.id.notification_prayer_icon, "۞")
+            setTextViewText(R.id.notification_prayer_time, "--:--")
+            setTextViewText(R.id.notification_remaining, "--:--:--")
+            setTextViewText(R.id.notification_remaining_label, "الوقت المتبقي")
+            setProgressBar(R.id.notification_progress, 1000, 0, false)
+            setTextViewText(R.id.notification_event_title, "المناسبة القادمة")
+            setTextViewText(R.id.notification_event_name, "جارٍ تحديث بيانات المناسبة")
+            setTextViewText(R.id.notification_event_countdown, "سيظهر العد التنازلي بعد التحديث")
+            setProgressBar(R.id.notification_event_progress, 1000, 0, false)
+        }
         val fallback = NotificationCompat.Builder(context, ThabatNotifications.PERSISTENT_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_thabat)
             .setContentTitle("ثبات")
-            .setContentText("الإشعار الدائم نشط")
+            .setContentText("جارٍ تحديث مواقيت الصلاة")
             .setContentIntent(fallbackPendingIntent)
+            .setCustomContentView(fallbackCompact)
+            .setCustomBigContentView(fallbackExpanded)
+            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
