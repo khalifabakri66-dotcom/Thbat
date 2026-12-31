@@ -407,15 +407,33 @@ private fun BirthdayFeatureCard(
                 Text("☾", color = gold, fontSize = 36.sp, lineHeight = 40.sp)
             }
             if (hasBirthday && birthday != null) {
-                Text(
-                    westernDigits(BirthdayCalculator.hijriLabel(birthday.nextDate)),
-                    color = ivory,
-                    fontSize = 24.sp,
-                    lineHeight = 31.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.End
-                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            if (isDark) Color(0xFF16483B) else Color(0xFFECE8DC),
+                            RoundedCornerShape(16.dp)
+                        )
+                        .padding(horizontal = 12.dp, vertical = 11.dp),
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        "عيد ميلادك القادم",
+                        color = gold,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        westernDigits(BirthdayCalculator.hijriLabel(birthday.nextDate)),
+                        color = ivory,
+                        fontSize = 23.sp,
+                        lineHeight = 31.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.End
+                    )
+                }
                 val age = java.time.Period.between(
                     LocalDate.of(birthYear, birthMonth, birthDay),
                     now.toLocalDate()
@@ -464,21 +482,41 @@ private fun BirthdayFeatureCard(
                     BirthdayCountdownUnit(westernDigits(seconds.toString().padStart(2, '0')), "ثانية", Modifier.weight(1f))
                 }
             } else {
-                Text(
-                    "أدخل تاريخ ميلادك الميلادي ليحوّله التطبيق تلقائياً إلى التاريخ الهجري، ويحسب عمرك وموعدك القادم.",
-                    color = ivory.copy(alpha = 0.92f),
-                    fontSize = 13.sp,
-                    lineHeight = 20.sp,
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.End
-                )
-                Button(
-                    onClick = onAddDate,
-                    colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = deepGreen),
-                    shape = RoundedCornerShape(24.dp),
-                    modifier = Modifier.align(Alignment.End)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            if (isDark) Color(0xFF16483B) else Color(0xFFECE8DC),
+                            RoundedCornerShape(16.dp)
+                        )
+                        .padding(horizontal = 14.dp, vertical = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
                 ) {
-                    Text("إضافة تاريخ الميلاد", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text("✧", color = gold, fontSize = 27.sp, lineHeight = 30.sp)
+                    Text(
+                        "أضف تاريخ ميلادك",
+                        color = ivory,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        "أدخل تاريخ ميلادك الميلادي ليحوّله التطبيق تلقائياً إلى التاريخ الهجري، ويحسب عمرك والوقت المتبقي لموعدك القادم.",
+                        color = ivory.copy(alpha = 0.92f),
+                        fontSize = 13.sp,
+                        lineHeight = 20.sp,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center
+                    )
+                    Button(
+                        onClick = onAddDate,
+                        colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = deepGreen),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("إضافة تاريخ الميلاد", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
         }
@@ -492,7 +530,8 @@ private fun BirthdayInfoPill(label: String, value: String, modifier: Modifier = 
     Column(
         modifier = modifier
             .background(pillBackground, RoundedCornerShape(12.dp))
-            .padding(horizontal = 7.dp, vertical = 8.dp),
+            .border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.28f), RoundedCornerShape(12.dp))
+            .padding(horizontal = 6.dp, vertical = 9.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
@@ -522,7 +561,8 @@ private fun BirthdayCountdownUnit(value: String, label: String, modifier: Modifi
     Column(
         modifier = modifier
             .background(unitBackground, RoundedCornerShape(11.dp))
-            .padding(vertical = 7.dp, horizontal = 2.dp),
+            .border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.24f), RoundedCornerShape(11.dp))
+            .padding(vertical = 8.dp, horizontal = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
