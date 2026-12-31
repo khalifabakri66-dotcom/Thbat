@@ -90,7 +90,9 @@ fun QuranScreen() {
     var hasPlaybackQueue by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
-    var menu by remember { mutableStateOf(false) }\n    var surahMenu by remember { mutableStateOf(false) }\n    var ayahFontSize by remember { mutableFloatStateOf(20f) }
+    var menu by remember { mutableStateOf(false) }
+    var surahMenu by remember { mutableStateOf(false) }
+    var ayahFontSize by remember { mutableFloatStateOf(20f) }
     var showDownloads by remember { mutableStateOf(false) }
     var downloading by remember { mutableStateOf(false) }
     var downloadJob by remember { mutableStateOf<Job?>(null) }
@@ -361,28 +363,5 @@ fun QuranScreen() {
                 }
             }
         } else if (error != null) Text(error!!, color = MaterialTheme.colorScheme.error)
-        if (downloading) {
-            LinearProgressIndicator(progress = { downloadProgress / 100f }, modifier = Modifier.fillMaxWidth())
-            Text("تم تنزيل $downloadProgress% من السورة", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            TextButton(onClick = { /* coroutine cancellation is handled by leaving this screen; see cancel below */ }) {
-                Text("التنزيل مستمر حتى اكتماله", fontSize = 10.sp)
-            }
-        }
-        if (downloadError != null) Text(downloadError!!, color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
-        if (showDownloads) {
-            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = card)) {
-                Row(Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("$offlineCount ملف محفوظ • ${String.format(java.util.Locale.US, "%.1f", offlineSizeBytes / 1048576.0)} MB", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface)
-                    TextButton(onClick = {
-                        edition?.let { e -> surah?.let { s ->
-                            quranOfflineDir(context, e.identifier, s.number).deleteRecursively()
-                            refreshOfflineCount()
-                        } }
-                    }, enabled = offlineCount > 0) { Text("حذف المحفوظات", color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
-                }
-            }
-        }
-        Spacer(Modifier.height(6.dp))
-
     }
 }
