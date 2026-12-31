@@ -2,7 +2,7 @@ package com.thabat.app.data.prayer
 
 import com.batoulapps.adhan.CalculationMethod
 import com.batoulapps.adhan.Coordinates
-import com.batoulapps.adhan.DateComponents
+import com.batoulapps.adhan.data.DateComponents
 import com.batoulapps.adhan.Madhab
 import com.batoulapps.adhan.PrayerTimes
 import com.thabat.app.domain.model.CityLocation
@@ -25,7 +25,7 @@ class PrayerTimesCalculator {
         adjustments: Map<String, Int> = emptyMap()
     ): DailyPrayerSchedule {
         val coordinates = Coordinates(location.latitude, location.longitude)
-        val parameters = CalculationMethod.MUSLIM_WORLD_LEAGUE.parameters
+        val parameters = CalculationMethod.MUSLIM_WORLD_LEAGUE.getParameters()
         parameters.madhab = if (asrRuleId == "HANAFI") Madhab.HANAFI else Madhab.SHAFI
         parameters.adjustments.fajr = adjustments["FAJR"] ?: 0
         parameters.adjustments.dhuhr = adjustments["DHUHR"] ?: 0
