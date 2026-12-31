@@ -67,15 +67,15 @@ internal fun AppSettingsScreen(
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("الإعدادات", color = SettingsEmerald, fontSize = 25.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("الإعدادات", color = MaterialTheme.colorScheme.primary, fontSize = 25.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             OutlinedButton(onClick = onBack, shape = RoundedCornerShape(12.dp)) { Text("رجوع") }
         }
-        Text("إدارة خدمات ثبات", color = SettingsMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp, bottom = 14.dp))
+        Text("إدارة خدمات ثبات", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp, bottom = 14.dp))
 
         SettingsCard("الموقع ومواقيت الصلاة") {
             Text("طريقة الحساب: رابطة العالم الإسلامي (MWL) — الحساب محلياً دون حاجة للإنترنت.", color = SettingsMuted, fontSize = 12.sp)
             Spacer(Modifier.height(8.dp))
-            Text("الولاية", color = SettingsDeep, fontWeight = FontWeight.SemiBold)
+            Text("الولاية", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
             androidx.compose.foundation.layout.Box {
                 OutlinedButton(onClick = { stateExpanded = true }, modifier = Modifier.fillMaxWidth()) { Text(selectedState.second) }
                 DropdownMenu(expanded = stateExpanded, onDismissRequest = { stateExpanded = false }) {
@@ -234,7 +234,7 @@ private fun SettingsCard(title: String, content: @Composable () -> Unit) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(15.dp)) {
-            Text(title, color = SettingsEmerald, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(title, color = MaterialTheme.colorScheme.primary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             content()
         }
