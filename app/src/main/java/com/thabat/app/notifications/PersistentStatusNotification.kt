@@ -75,15 +75,15 @@ object PersistentStatusNotification {
         }
         val details = buildString {
             append("ثبات • مواقيت الصلاة")
-            append("\\n")
+            append("\n")
             append("$weekday، $hijriLabel")
-            append("\\n")
+            append("\n")
             append("${city.cityName}، ${city.stateName}")
-            append("\\n")
+            append("\n")
             append(nextLine)
-            append("\\n")
+            append("\n")
             append("متبقي: $remainingLabel")
-            append("\\n")
+            append("\n")
             append("مواقيت اليوم: ")
             append(prayerLines)
         }
