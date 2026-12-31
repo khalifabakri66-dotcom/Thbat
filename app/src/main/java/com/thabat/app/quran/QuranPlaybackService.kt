@@ -19,7 +19,7 @@ class QuranPlaybackService : Service() {
     private var queue: ArrayList<String> = arrayListOf()
     private var verseNumbers: IntArray = intArrayOf()
     private var surahName = "القرآن الكريم"
-    private var surahNumber = 1\n    private var surahNumber = 1
+    private var surahNumber = 1
     private var editionName = ""
     private var index = 0
     private var isPlaying = false
