@@ -128,7 +128,7 @@ internal fun AppSettingsScreen(
                     onSettingsChanged(settings.copy(enabledAdhanPrayerIds = next))
                 }
             }
-            Text("المعاينة تشغّل الملف الصوتي فقط؛ جدولة الأذان والتنبيه التلقائي قيد الاستكمال.", color = SettingsMuted, fontSize = 11.sp)
+            Text("المعاينة تشغّل الصوت، والتنبيه التلقائي مجدول عبر نظام Android دون خدمة مستمرة.", color = SettingsMuted, fontSize = 11.sp)
         }
 
         SettingsCard("الإشعارات") {
@@ -141,10 +141,8 @@ internal fun AppSettingsScreen(
             SettingsSwitch("السماح بشاشة الأذان الكاملة عند القفل", settings.fullScreenAdhanEnabled) {
                 onSettingsChanged(settings.copy(fullScreenAdhanEnabled = it))
             }
-            SettingsSwitch("الإشعار الدائم", settings.persistentNotificationEnabled) {
-                onSettingsChanged(settings.copy(persistentNotificationEnabled = it))
-            }
-            Text("تفعيل الصلاحيات من إعدادات Android مطلوب قبل وصول التنبيهات.", color = SettingsMuted, fontSize = 11.sp)
+            Text("تنبيهات الصلاة تُجدول بواسطة نظام Android. لا توجد خدمة خلفية مستمرة ولا استثناءات لتحسين البطارية، لذلك لا يظهر إشعار دائم يستهلك الموارد.", color = SettingsMuted, fontSize = 12.sp)
+            Text("اسمح بالإشعارات حتى تظهر التنبيهات في وقتها.", color = SettingsMuted, fontSize = 11.sp)
             OutlinedButton(onClick = {
                 context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
             }, modifier = Modifier.fillMaxWidth()) { Text("فتح إعدادات التطبيق والصلاحيات") }
