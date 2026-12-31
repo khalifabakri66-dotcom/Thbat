@@ -5,6 +5,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.thabat.app.R
 import com.thabat.app.data.location.SudanCityCatalog
+import com.thabat.app.data.calendar.HijriCalendarRepository
 import com.thabat.app.data.prayer.PrayerTimesCalculator
 import com.thabat.app.data.settings.ThabatPreferences
 import com.thabat.app.domain.model.DefaultLocation
@@ -12,9 +13,7 @@ import com.thabat.app.domain.model.PrayerName
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.ZoneId
-import java.time.chrono.HijrahDate
 import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoField
 import java.util.Locale
 
 object PersistentStatusNotification {
@@ -25,7 +24,7 @@ object PersistentStatusNotification {
         "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"
     )
 
-    fun show(context: Context, cityId: String, settings: ThabatPreferences) {
+    suspend fun show(context: Context, cityId: String, settings: ThabatPreferences) {
         if (!settings.persistentNotificationEnabled) {
             NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
             return
@@ -57,11 +56,8 @@ object PersistentStatusNotification {
         val religiousDate = if (maghribToday != null && !now.isBefore(maghribToday)) {
             now.toLocalDate().plusDays(1)
         } else now.toLocalDate()
-        val hijri = HijrahDate.from(religiousDate)
-        val hijriDay = hijri.get(ChronoField.DAY_OF_MONTH)
-        val hijriMonth = hijri.get(ChronoField.MONTH_OF_YEAR)
-        val hijriYear = hijri.get(ChronoField.YEAR)
-        val hijriLabel = "$hijriDay ${hijriMonths.getOrElse(hijriMonth - 1) { "الشهر" }} $hijriYear هـ"
+        val hijriDate = HijriCalendarRepository.load(context, religiousDate, settings.hijriOffsetDays)
+        val hijriLabel = hijriDate.formattedArabic
         val weekday = religiousDate.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale("ar"))
 
         val remaining = nextPrayer?.let { Duration.between(now, it.dateTime).coerceAtLeast(Duration.ZERO) }
