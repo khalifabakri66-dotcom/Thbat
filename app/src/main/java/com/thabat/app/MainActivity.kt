@@ -273,6 +273,7 @@ private fun HomeScreen(
             BirthdayCalculator.nextHijri(settings.birthdayYear, settings.birthdayMonth, settings.birthdayDay, now.toLocalDate())
         else null
     }
+    // Keep all displayed clock times in 12-hour format with Western digits and AM/PM.
     val timeFormatter = remember { DateTimeFormatter.ofPattern("hh:mm a", Locale.US) }
     var selectedPrayerId by remember { mutableStateOf<String?>(null) }
     var editedPrayerTime by remember { mutableStateOf("") }
