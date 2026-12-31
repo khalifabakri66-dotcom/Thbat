@@ -293,7 +293,7 @@ private fun HomeScreen(
         SectionCard(
             title = "عيد الميلاد",
             value = birthday?.let { "باقي ${it.daysRemaining} يوم" } ?: "لم يُضف تاريخ",
-            detail = birthday?.let { "الموعد القادم بالتقويم الهجري: ${it.nextDate}" } ?: "أدخل تاريخ الميلاد الميلادي من الإعدادات ليُحوّل إلى الهجري"
+            detail = birthday?.let { "الموعد القادم بالتقويم الهجري: ${BirthdayCalculator.hijriLabel(it.nextDate)}" } ?: "أدخل تاريخ الميلاد الميلادي من الإعدادات ليُحوّل إلى الهجري"
         )
         Spacer(Modifier.height(18.dp))
         Button(
