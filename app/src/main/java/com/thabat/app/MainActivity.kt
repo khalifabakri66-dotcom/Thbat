@@ -369,53 +369,116 @@ private fun BirthdayFeatureCard(
     val hasBirthday = birthday != null && birthYear in 1900..2100 && birthMonth in 1..12 && birthDay in 1..31
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(26.dp),
+        shape = RoundedCornerShape(24.dp),
         border = androidx.compose.foundation.BorderStroke(1.dp, gold.copy(alpha = 0.9f)),
         colors = CardDefaults.cardColors(containerColor = deepGreen),
-        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Box(
+        Column(
             modifier = Modifier.fillMaxWidth()
                 .background(Brush.linearGradient(cardGradient))
-                .padding(18.dp)
+                .padding(horizontal = 14.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                        Text("عيد الميلاد", color = if (isDark) Color(0xFF8FE0C1) else Color(0xFF17624C), fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                        Text(if (hasBirthday) "موعدك القادم بالتقويم الهجري" else "لم يُضف تاريخ", color = ivory, fontSize = 13.sp)
-                    }
-                    Text("☾", color = gold, fontSize = 48.sp, modifier = Modifier.padding(start = 12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.End
+                ) {
+                    Text(
+                        "عيد الميلاد",
+                        color = if (isDark) Color(0xFF8FE0C1) else Color(0xFF17624C),
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
+                    )
+                    Text(
+                        if (hasBirthday) "موعدك القادم بالتقويم الهجري" else "لم يُضف تاريخ الميلاد بعد",
+                        color = ivory,
+                        fontSize = 12.sp,
+                        maxLines = 2,
+                        textAlign = TextAlign.End
+                    )
                 }
-                Spacer(Modifier.height(12.dp))
-                if (hasBirthday && birthday != null) {
-                    Text(westernDigits(BirthdayCalculator.hijriLabel(birthday.nextDate)), color = ivory, fontSize = 29.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End, softWrap = true)
-                    Spacer(Modifier.height(8.dp))
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        val age = java.time.Period.between(LocalDate.of(birthYear, birthMonth, birthDay), now.toLocalDate()).years.coerceAtLeast(0)
-                        BirthdayInfoPill("العمر", "${westernDigits(age.toString())} سنة", Modifier.weight(0.8f))
-                        BirthdayInfoPill("الميلادي", String.format(Locale.ROOT, "%02d-%02d-%04d", birthDay, birthMonth, birthYear), Modifier.weight(1.2f))
-                        BirthdayInfoPill("باقي", "${westernDigits(birthday.daysRemaining.toString())} يوم", Modifier.weight(0.8f))
-                    }
-                    Spacer(Modifier.height(13.dp))
-                    val remaining = Duration.between(now, birthday.nextDate.atStartOfDay()).coerceAtLeast(Duration.ZERO)
-                    val totalSeconds = remaining.seconds
-                    val hours = (totalSeconds % 86_400) / 3_600
-                    val minutes = (totalSeconds % 3_600) / 60
-                    val seconds = totalSeconds % 60
-                    Text("متبقي لعيد ميلادك", color = gold, fontSize = 13.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        BirthdayCountdownUnit(westernDigits(seconds.toString().padStart(2, '0')), "ثانية", Modifier.weight(1f))
-                        BirthdayCountdownUnit(westernDigits(minutes.toString().padStart(2, '0')), "دقيقة", Modifier.weight(1f))
-                        BirthdayCountdownUnit(westernDigits(hours.toString().padStart(2, '0')), "ساعة", Modifier.weight(1f))
-                        BirthdayCountdownUnit(westernDigits(remaining.toDays().toString()), "يوم", Modifier.weight(1f))
-                    }
-                } else {
-                    Text("أدخل تاريخ الميلاد الميلادي ليُحوّل تلقائياً إلى التاريخ الهجري", color = ivory.copy(alpha = 0.9f), fontSize = 14.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
-                    Spacer(Modifier.height(15.dp))
-                    Button(onClick = onAddDate, colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = deepGreen), shape = RoundedCornerShape(28.dp), modifier = Modifier.align(Alignment.Start)) {
-                        Text("＋  إضافة التاريخ", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    }
+                Text("☾", color = gold, fontSize = 36.sp, lineHeight = 40.sp)
+            }
+            if (hasBirthday && birthday != null) {
+                Text(
+                    westernDigits(BirthdayCalculator.hijriLabel(birthday.nextDate)),
+                    color = ivory,
+                    fontSize = 24.sp,
+                    lineHeight = 31.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.End
+                )
+                val age = java.time.Period.between(
+                    LocalDate.of(birthYear, birthMonth, birthDay),
+                    now.toLocalDate()
+                ).years.coerceAtLeast(0)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    BirthdayInfoPill(
+                        "العمر",
+                        "${westernDigits(age.toString())} سنة",
+                        Modifier.weight(1f)
+                    )
+                    BirthdayInfoPill(
+                        "تاريخ الميلاد",
+                        String.format(Locale.ROOT, "%02d-%02d-%04d", birthDay, birthMonth, birthYear),
+                        Modifier.weight(1.35f)
+                    )
+                    BirthdayInfoPill(
+                        "المتبقي",
+                        "${westernDigits(birthday.daysRemaining.toString())} يوم",
+                        Modifier.weight(1f)
+                    )
+                }
+                val remaining = Duration.between(now, birthday.nextDate.atStartOfDay())
+                    .coerceAtLeast(Duration.ZERO)
+                val totalSeconds = remaining.seconds
+                val hours = (totalSeconds % 86_400) / 3_600
+                val minutes = (totalSeconds % 3_600) / 60
+                val seconds = totalSeconds % 60
+                Text(
+                    "الوقت المتبقي لعيد ميلادك",
+                    color = gold,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.End
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    BirthdayCountdownUnit(westernDigits(remaining.toDays().toString()), "يوم", Modifier.weight(1f))
+                    BirthdayCountdownUnit(westernDigits(hours.toString().padStart(2, '0')), "ساعة", Modifier.weight(1f))
+                    BirthdayCountdownUnit(westernDigits(minutes.toString().padStart(2, '0')), "دقيقة", Modifier.weight(1f))
+                    BirthdayCountdownUnit(westernDigits(seconds.toString().padStart(2, '0')), "ثانية", Modifier.weight(1f))
+                }
+            } else {
+                Text(
+                    "أدخل تاريخ ميلادك الميلادي ليحوّله التطبيق تلقائياً إلى التاريخ الهجري، ويحسب عمرك وموعدك القادم.",
+                    color = ivory.copy(alpha = 0.92f),
+                    fontSize = 13.sp,
+                    lineHeight = 20.sp,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.End
+                )
+                Button(
+                    onClick = onAddDate,
+                    colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = deepGreen),
+                    shape = RoundedCornerShape(24.dp),
+                    modifier = Modifier.align(Alignment.End)
+                ) {
+                    Text("إضافة تاريخ الميلاد", fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -426,9 +489,29 @@ private fun BirthdayFeatureCard(
 private fun BirthdayInfoPill(label: String, value: String, modifier: Modifier = Modifier) {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val pillBackground = if (isDark) Color(0xFF21483B) else Color(0xFFE9E5D9)
-    Column(modifier = modifier.background(pillBackground, RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 9.dp), horizontalAlignment = Alignment.End) {
-        Text(label, color = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color(0xFFE8C66F) else Color(0xFF8A6A2C), fontSize = 11.sp)
-        Text(value, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, softWrap = true)
+    Column(
+        modifier = modifier
+            .background(pillBackground, RoundedCornerShape(12.dp))
+            .padding(horizontal = 7.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(3.dp)
+    ) {
+        Text(
+            label,
+            color = if (isDark) Color(0xFFE8C66F) else Color(0xFF8A6A2C),
+            fontSize = 10.sp,
+            maxLines = 1,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            value,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+            maxLines = 2
+        )
     }
 }
 
@@ -436,9 +519,27 @@ private fun BirthdayInfoPill(label: String, value: String, modifier: Modifier = 
 private fun BirthdayCountdownUnit(value: String, label: String, modifier: Modifier = Modifier) {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val unitBackground = if (isDark) Color(0xFF21483B) else Color(0xFFE9E5D9)
-    Column(modifier = modifier.background(unitBackground, RoundedCornerShape(12.dp)).padding(vertical = 8.dp, horizontal = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, color = MaterialTheme.colorScheme.secondary, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+    Column(
+        modifier = modifier
+            .background(unitBackground, RoundedCornerShape(11.dp))
+            .padding(vertical = 7.dp, horizontal = 2.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Text(
+            value,
+            color = MaterialTheme.colorScheme.secondary,
+            fontSize = 18.sp,
+            lineHeight = 22.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1
+        )
+        Text(
+            label,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 9.sp,
+            maxLines = 1
+        )
     }
 }
 
