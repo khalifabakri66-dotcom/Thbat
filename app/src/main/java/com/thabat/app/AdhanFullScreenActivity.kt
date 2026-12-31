@@ -3,6 +3,7 @@ package com.thabat.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.core.app.NotificationManagerCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,12 +32,12 @@ class AdhanFullScreenActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val prayer = intent.getStringExtra(PrayerAlarmScheduler.EXTRA_PRAYER_NAME) ?: "الصلاة"
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        if (intent.getBooleanExtra("play_adhan", true)) AdhanAudioPlayer.play(this)
         setContent { AdhanScreen(prayer, onStop = { AdhanAudioPlayer.stop(); finish() }) }
     }
 
     override fun onDestroy() {
         AdhanAudioPlayer.stop()
+        NotificationManagerCompat.from(this).cancel(5101)
         super.onDestroy()
     }
 }
