@@ -699,8 +699,7 @@ private fun MainPrayerHeroCard(
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Text(
-                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("متبقي", color = gold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), textAlign = TextAlign.Start)
                 Text("$countdown  ⌛", color = gold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
             }
