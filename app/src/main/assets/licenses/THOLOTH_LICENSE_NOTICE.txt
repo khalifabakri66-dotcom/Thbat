@@ -1,0 +1,7 @@
+Tholoth (ae_Tholoth.ttf)
+Typeface and data copyright © 2003, Arabeyes.org.
+Designer / regeneration credit: Nadim Shaikli; manufacturer credit: Alawi Hashim Bafageeh.
+The Arabeyes Khotot 2.0 distribution identifies this font as GPL version 2 with a font-embedding exception. The exception permits documents that use and embed unmodified portions of the font without making those documents subject to GPL solely because of the embedded font. The font is redistributed unchanged.
+Source references:
+- https://sources.debian.org/src/ttf-arabeyes/2.0-5/
+- https://www.arabeyes.org/Khotot

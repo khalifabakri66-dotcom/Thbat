@@ -68,6 +68,7 @@ import com.thabat.app.ui.theme.ThabatKufi
 import com.thabat.app.ui.theme.ThabatScheherazade
 import com.thabat.app.ui.theme.ThabatRuqaa
 import com.thabat.app.ui.theme.ThabatKatibeh
+import com.thabat.app.ui.theme.ThabatTholoth
 import com.thabat.app.data.location.SudanCityCatalog
 import com.thabat.app.data.prayer.PrayerTimesCalculator
 import com.thabat.app.data.calendar.HijriCalendarRepository
@@ -166,6 +167,7 @@ private fun ThabatApp() {
             "SCHEHERAZADE" -> ThabatScheherazade
             "RUQAA" -> ThabatRuqaa
             "KATIBEH" -> ThabatKatibeh
+            "THOLOTH" -> ThabatTholoth
             else -> ThabatKufi
         }
         val typography = ThabatTypography.copy(

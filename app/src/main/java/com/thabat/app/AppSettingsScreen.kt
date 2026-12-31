@@ -219,7 +219,8 @@ internal fun AppSettingsScreen(
                 "NASKH" to "النسخ (أميري)",
                 "SCHEHERAZADE" to "شهرزاد الجديد",
                 "RUQAA" to "الرقعة",
-                "KATIBEH" to "كاتبة"
+                "KATIBEH" to "كاتبة",
+                "THOLOTH" to "الثلث (للعناوين)"
             )
             val selectedFontName = fontNames.firstOrNull { it.first == settings.fontFamily }?.second ?: "الكوفي"
             androidx.compose.foundation.layout.Box {

@@ -14,6 +14,7 @@ val ThabatKufi = FontFamily(Font(R.font.noto_kufi_arabic_variable, FontWeight.No
 val ThabatScheherazade = FontFamily(Font(R.font.scheherazade_new_regular, FontWeight.Normal))
 val ThabatRuqaa = FontFamily(Font(R.font.aref_ruqaa_regular, FontWeight.Normal))
 val ThabatKatibeh = FontFamily(Font(R.font.katibeh_regular, FontWeight.Normal))
+val ThabatTholoth = FontFamily(Font(R.font.tholoth_regular, FontWeight.Normal))
 
 val ThabatTypography = Typography(
     bodyLarge = TextStyle(fontFamily = ThabatNaskh, fontSize = 16.sp),
