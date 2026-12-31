@@ -139,7 +139,7 @@ class QuranPlaybackService : Service() {
             .putString("current_surah", surahName)
             .putString("current_edition", editionName)
             .putBoolean("is_playing", isPlaying)
-            .putBoolean("has_queue", queue.isNotEmpty())
+            .putBoolean("has_queue", hasQueue && queue.isNotEmpty())
             .apply()
     }
 
