@@ -171,8 +171,6 @@ internal fun AppSettingsScreen(
             SettingsSwitch("السماح بشاشة الأذان الكاملة عند القفل", settings.fullScreenAdhanEnabled) {
                 onSettingsChanged(settings.copy(fullScreenAdhanEnabled = it))
             }
-            SettingsSwitch("إظهار الإشعار الثابت", settings.persistentNotificationEnabled) { onSettingsChanged(settings.copy(persistentNotificationEnabled = it)) }
-            Text("الإشعار الثابت يعرض معلومات الصلاة أثناء تشغيل التطبيق، دون تشغيل خدمة خلفية مستمرة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             Text("اسمح بالإشعارات حتى تظهر التنبيهات في وقتها.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         }
 
