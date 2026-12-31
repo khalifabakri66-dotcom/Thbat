@@ -3,6 +3,7 @@ package com.thabat.app
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -62,6 +63,7 @@ internal fun AppSettingsScreen(
     var cityExpanded by remember { mutableStateOf(false) }
     var asrExpanded by remember { mutableStateOf(false) }
     var fontExpanded by remember { mutableStateOf(false) }
+    var expandedSection by remember { mutableStateOf<String?>(null) }
     var birthdayMonth by remember(settings.birthdayMonth) { mutableStateOf(if (settings.birthdayMonth == 0) "" else settings.birthdayMonth.toString()) }
     var birthdayDay by remember(settings.birthdayDay) { mutableStateOf(if (settings.birthdayDay == 0) "" else settings.birthdayDay.toString()) }
     var birthdayYear by remember(settings.birthdayYear) { mutableStateOf(if (settings.birthdayYear == 0) "" else settings.birthdayYear.toString()) }
@@ -77,7 +79,7 @@ internal fun AppSettingsScreen(
         }
         Text("إدارة خدمات ثبات", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp, bottom = 14.dp))
 
-        SettingsCard("الموقع ومواقيت الصلاة") {
+        SettingsCard(title = "الموقع ومواقيت الصلاة", expanded = expandedSection == "الموقع ومواقيت الصلاة", onToggle = { expandedSection = if (expandedSection == "الموقع ومواقيت الصلاة") null else "الموقع ومواقيت الصلاة" }) {
             Text("طريقة الحساب: رابطة العالم الإسلامي — الحساب محلياً دون حاجة للإنترنت.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             Spacer(Modifier.height(8.dp))
             Text("الولاية", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
@@ -130,7 +132,7 @@ internal fun AppSettingsScreen(
             Text("يمكنك اختيار الولاية والمدينة أعلاه أو إدخال إحداثيات موقعك.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         }
 
-        SettingsCard("إعدادات الأذان") {
+        SettingsCard(title = "إعدادات الأذان", expanded = expandedSection == "إعدادات الأذان", onToggle = { expandedSection = if (expandedSection == "إعدادات الأذان") null else "إعدادات الأذان" }) {
             Text("الصوت الافتراضي: تسجيل أذان منسوب للحرم المكي، محفوظ داخل التطبيق ويعمل دون إنترنت.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             Button(onClick = { AdhanAudioPlayer.play(context) }, modifier = Modifier.fillMaxWidth()) { Text("معاينة صوت الأذان") }
             OutlinedButton(onClick = {
@@ -149,7 +151,7 @@ internal fun AppSettingsScreen(
             Text("المعاينة تشغّل الصوت، والتنبيه التلقائي مجدول عبر نظام Android دون خدمة مستمرة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         }
 
-        SettingsCard("الإشعارات") {
+        SettingsCard(title = "الإشعارات", expanded = expandedSection == "الإشعارات", onToggle = { expandedSection = if (expandedSection == "الإشعارات") null else "الإشعارات" }) {
             SettingsSwitch("تنبيهات دخول أوقات الصلاة", settings.prayerAlertsEnabled) {
                 onSettingsChanged(settings.copy(prayerAlertsEnabled = it))
             }
@@ -164,7 +166,7 @@ internal fun AppSettingsScreen(
             Text("اسمح بالإشعارات حتى تظهر التنبيهات في وقتها.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         }
 
-        SettingsCard("التقويم الهجري والمناسبات") {
+        SettingsCard(title = "التقويم الهجري والمناسبات", expanded = expandedSection == "التقويم الهجري والمناسبات", onToggle = { expandedSection = if (expandedSection == "التقويم الهجري والمناسبات") null else "التقويم الهجري والمناسبات" }) {
             Text("المرجع الأساسي: تقويم أم القرى عبر خدمة التقويم الهجري. قد تختلف بداية الشهر في السودان حسب إعلان رؤية الهلال.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             Text("التصحيح الحالي: ${westernDigits("${if (settings.hijriOffsetDays > 0) "+" else ""}${settings.hijriOffsetDays}")} يوم", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -180,7 +182,7 @@ internal fun AppSettingsScreen(
             OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://aladhan.com/islamic-calendar-api"))) }, modifier = Modifier.fillMaxWidth()) { Text("مصدر خدمة التحويل") }
         }
 
-        SettingsCard("عيد الميلاد") {
+        SettingsCard(title = "عيد الميلاد", expanded = expandedSection == "عيد الميلاد", onToggle = { expandedSection = if (expandedSection == "عيد الميلاد") null else "عيد الميلاد" }) {
             Text("اختياري ومحفوظ محلياً على الجهاز. لا يُرسل إلى أي خادم.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = birthdayDay, onValueChange = { birthdayDay = westernDigits(it).filter { ch -> ch in '0'..'9' }.take(2) }, label = { Text("اليوم") }, modifier = Modifier.weight(1f), singleLine = true)
@@ -203,7 +205,7 @@ internal fun AppSettingsScreen(
             }
         }
 
-        SettingsCard("المظهر") {
+        SettingsCard(title = "المظهر", expanded = expandedSection == "المظهر", onToggle = { expandedSection = if (expandedSection == "المظهر") null else "المظهر" }) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("SYSTEM" to "افتراضي", "LIGHT" to "فاتح", "DARK" to "داكن").forEach { (id, label) ->
                     OutlinedButton(onClick = { onSettingsChanged(settings.copy(themeMode = id)) }, modifier = Modifier.weight(1f)) {
@@ -212,7 +214,7 @@ internal fun AppSettingsScreen(
                 }
             }
         }
-        SettingsCard("الخط") {
+        SettingsCard(title = "الخط", expanded = expandedSection == "الخط", onToggle = { expandedSection = if (expandedSection == "الخط") null else "الخط" }) {
             Text("حجم الخط: ${westernDigits(settings.fontSizeSp.toString())}", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { onSettingsChanged(settings.copy(fontSizeSp = (settings.fontSizeSp - 1).coerceAtLeast(12))) }, modifier = Modifier.weight(1f)) { Text("تصغير −") }
@@ -242,7 +244,7 @@ internal fun AppSettingsScreen(
             }
             Text("الثلث للزخرفة والعناوين فقط، وليس خياراً للنصوص الطويلة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         }
-        SettingsCard("حول التطبيق") {
+        SettingsCard(title = "حول التطبيق", expanded = expandedSection == "حول التطبيق", onToggle = { expandedSection = if (expandedSection == "حول التطبيق") null else "حول التطبيق" }) {
             Text("ثبات — الإصدار 1.0.0", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
             Text("مواقيت الصلاة: مكتبة حساب الأذان وفق طريقة رابطة العالم الإسلامي. التقويم: أم القرى عبر خدمة التقويم الهجري. الموقع: دليل مدن السودان المدمج.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         }
@@ -251,24 +253,62 @@ internal fun AppSettingsScreen(
 }
 
 @Composable
-private fun SettingsCard(title: String, content: @Composable () -> Unit) {
-    var expanded by remember(title) { mutableStateOf(false) }
+private fun SettingsCard(
+    title: String,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    content: @Composable () -> Unit
+) {
     Card(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
-        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth().padding(bottom = 11.dp),
+        shape = RoundedCornerShape(18.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (expanded) 3.dp else 1.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp, vertical = 12.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             Row(
-                modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded },
-                verticalAlignment = Alignment.CenterVertically
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onToggle)
+                    .padding(horizontal = 16.dp, vertical = 15.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(title, color = MaterialTheme.colorScheme.primary, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                Text(if (expanded) "⌃" else "⌄", color = MaterialTheme.colorScheme.primary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    title,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+                androidx.compose.foundation.layout.Box(
+                    modifier = Modifier
+                        .padding(start = 2.dp)
+                        .then(Modifier),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        if (expanded) "−" else "+",
+                        color = MaterialTheme.colorScheme.primary,
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
             }
             if (expanded) {
-                Spacer(Modifier.height(12.dp))
-                content()
+                androidx.compose.material3.HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+                    thickness = 1.dp
+                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 15.dp, vertical = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    content()
+                }
             }
         }
     }
