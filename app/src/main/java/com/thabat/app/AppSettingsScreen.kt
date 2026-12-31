@@ -73,7 +73,7 @@ internal fun AppSettingsScreen(
         Text("إدارة خدمات ثبات", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp, bottom = 14.dp))
 
         SettingsCard("الموقع ومواقيت الصلاة") {
-            Text("طريقة الحساب: رابطة العالم الإسلامي (MWL) — الحساب محلياً دون حاجة للإنترنت.", color = SettingsMuted, fontSize = 12.sp)
+            Text("طريقة الحساب: رابطة العالم الإسلامي (MWL) — الحساب محلياً دون حاجة للإنترنت.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             Spacer(Modifier.height(8.dp))
             Text("الولاية", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
             androidx.compose.foundation.layout.Box {
@@ -87,7 +87,7 @@ internal fun AppSettingsScreen(
                     }
                 }
             }
-            Text("المدينة", color = SettingsDeep, fontWeight = FontWeight.SemiBold)
+            Text("المدينة", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
             androidx.compose.foundation.layout.Box {
                 OutlinedButton(onClick = { cityExpanded = true }, modifier = Modifier.fillMaxWidth()) { Text(selectedCity.cityName) }
                 DropdownMenu(expanded = cityExpanded, onDismissRequest = { cityExpanded = false }) {
@@ -96,7 +96,7 @@ internal fun AppSettingsScreen(
                     }
                 }
             }
-            Text("طريقة العصر", color = SettingsDeep, fontWeight = FontWeight.SemiBold)
+            Text("طريقة العصر", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
             androidx.compose.foundation.layout.Box {
                 OutlinedButton(onClick = { asrExpanded = true }, modifier = Modifier.fillMaxWidth()) {
                     Text(if (settings.asrRuleId == "HANAFI") "الحنفي" else "الشافعي")
@@ -113,7 +113,7 @@ internal fun AppSettingsScreen(
             SettingsSwitch("تحديد الموقع تلقائياً", settings.automaticLocationEnabled) {
                 onSettingsChanged(settings.copy(automaticLocationEnabled = it))
             }
-            Text("إدخال الإحداثيات يدوياً", color = SettingsDeep, fontWeight = FontWeight.SemiBold)
+            Text("إدخال الإحداثيات يدوياً", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = latitude, onValueChange = { latitude = it }, label = { Text("خط العرض") }, modifier = Modifier.weight(1f), singleLine = true)
                 OutlinedTextField(value = longitude, onValueChange = { longitude = it }, label = { Text("خط الطول") }, modifier = Modifier.weight(1f), singleLine = true)
@@ -125,11 +125,11 @@ internal fun AppSettingsScreen(
                     onSettingsChanged(settings.copy(manualLatitude = lat, manualLongitude = lon, automaticLocationEnabled = false))
                 }
             }, modifier = Modifier.fillMaxWidth()) { Text("حفظ الإحداثيات") }
-            Text("يمكنك اختيار الولاية والمدينة أعلاه أو إدخال إحداثيات موقعك.", color = SettingsMuted, fontSize = 11.sp)
+            Text("يمكنك اختيار الولاية والمدينة أعلاه أو إدخال إحداثيات موقعك.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         }
 
         SettingsCard("إعدادات الأذان") {
-            Text("الصوت الافتراضي: تسجيل أذان منسوب للحرم المكي، محفوظ داخل التطبيق ويعمل دون إنترنت.", color = SettingsMuted, fontSize = 12.sp)
+            Text("الصوت الافتراضي: تسجيل أذان منسوب للحرم المكي، محفوظ داخل التطبيق ويعمل دون إنترنت.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             Button(onClick = { AdhanAudioPlayer.play(context) }, modifier = Modifier.fillMaxWidth()) { Text("معاينة صوت الأذان") }
             OutlinedButton(onClick = {
                 context.startActivity(Intent(context, AdhanFullScreenActivity::class.java).apply {
@@ -144,7 +144,7 @@ internal fun AppSettingsScreen(
                     onSettingsChanged(settings.copy(enabledAdhanPrayerIds = next))
                 }
             }
-            Text("المعاينة تشغّل الصوت، والتنبيه التلقائي مجدول عبر نظام Android دون خدمة مستمرة.", color = SettingsMuted, fontSize = 11.sp)
+            Text("المعاينة تشغّل الصوت، والتنبيه التلقائي مجدول عبر نظام Android دون خدمة مستمرة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         }
 
         SettingsCard("الإشعارات") {
@@ -158,16 +158,16 @@ internal fun AppSettingsScreen(
                 onSettingsChanged(settings.copy(fullScreenAdhanEnabled = it))
             }
             SettingsSwitch("إظهار الإشعار الثابت", settings.persistentNotificationEnabled) { onSettingsChanged(settings.copy(persistentNotificationEnabled = it)) }
-            Text("الإشعار الثابت يعرض معلومات الصلاة أثناء تشغيل التطبيق، دون تشغيل خدمة خلفية مستمرة.", color = SettingsMuted, fontSize = 12.sp)
-            Text("اسمح بالإشعارات حتى تظهر التنبيهات في وقتها.", color = SettingsMuted, fontSize = 11.sp)
+            Text("الإشعار الثابت يعرض معلومات الصلاة أثناء تشغيل التطبيق، دون تشغيل خدمة خلفية مستمرة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+            Text("اسمح بالإشعارات حتى تظهر التنبيهات في وقتها.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
             OutlinedButton(onClick = {
                 context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
             }, modifier = Modifier.fillMaxWidth()) { Text("فتح إعدادات التطبيق والصلاحيات") }
         }
 
         SettingsCard("التقويم الهجري والمناسبات") {
-            Text("المرجع الأساسي: أم القرى عبر AlAdhan (UAQ). قد تختلف بداية الشهر في السودان حسب إعلان رؤية الهلال.", color = SettingsMuted, fontSize = 12.sp)
-            Text("التصحيح الحالي: ${if (settings.hijriOffsetDays > 0) "+" else ""}${settings.hijriOffsetDays} يوم", color = SettingsDeep, fontWeight = FontWeight.SemiBold)
+            Text("المرجع الأساسي: أم القرى عبر AlAdhan (UAQ). قد تختلف بداية الشهر في السودان حسب إعلان رؤية الهلال.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+            Text("التصحيح الحالي: ${if (settings.hijriOffsetDays > 0) "+" else ""}${settings.hijriOffsetDays} يوم", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedButton(onClick = { onSettingsChanged(settings.copy(hijriOffsetDays = (settings.hijriOffsetDays - 1).coerceAtLeast(-2))) }, modifier = Modifier.weight(1f)) { Text("تأخير") }
                 OutlinedButton(onClick = { onSettingsChanged(settings.copy(hijriOffsetDays = 0)) }, modifier = Modifier.weight(1f)) { Text("إعادة") }
@@ -176,13 +176,13 @@ internal fun AppSettingsScreen(
             SettingsSwitch("إظهار المناسبة القادمة", settings.islamicEventsEnabled) {
                 onSettingsChanged(settings.copy(islamicEventsEnabled = it))
             }
-            Text("مواعيد المناسبات تقديرية وفق تقويم أم القرى، وليست إعلاناً رسمياً سودانياً.", color = SettingsMuted, fontSize = 11.sp)
+            Text("مواعيد المناسبات تقديرية وفق تقويم أم القرى، وليست إعلاناً رسمياً سودانياً.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
             OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://ummulqura.org.sa/en/about-calendar"))) }, modifier = Modifier.fillMaxWidth()) { Text("مرجع تقويم أم القرى") }
             OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://aladhan.com/islamic-calendar-api"))) }, modifier = Modifier.fillMaxWidth()) { Text("مصدر خدمة التحويل") }
         }
 
         SettingsCard("عيد الميلاد") {
-            Text("اختياري ومحفوظ محلياً على الجهاز. لا يُرسل إلى أي خادم.", color = SettingsMuted, fontSize = 12.sp)
+            Text("اختياري ومحفوظ محلياً على الجهاز. لا يُرسل إلى أي خادم.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = birthdayDay, onValueChange = { birthdayDay = it.filter(Char::isDigit).take(2) }, label = { Text("اليوم") }, modifier = Modifier.weight(1f), singleLine = true)
                 OutlinedTextField(value = birthdayMonth, onValueChange = { birthdayMonth = it.filter(Char::isDigit).take(2) }, label = { Text("الشهر") }, modifier = Modifier.weight(1f), singleLine = true)
@@ -210,7 +210,7 @@ internal fun AppSettingsScreen(
             }
         }
         SettingsCard("الخط") {
-            Text("حجم الخط: ${settings.fontSizeSp}", color = SettingsDeep, fontWeight = FontWeight.SemiBold)
+            Text("حجم الخط: ${settings.fontSizeSp}", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { onSettingsChanged(settings.copy(fontSizeSp = (settings.fontSizeSp - 1).coerceAtLeast(12))) }, modifier = Modifier.weight(1f)) { Text("تصغير −") }
                 OutlinedButton(onClick = { onSettingsChanged(settings.copy(fontSizeSp = (settings.fontSizeSp + 1).coerceAtMost(24))) }, modifier = Modifier.weight(1f)) { Text("تكبير +") }
@@ -219,8 +219,8 @@ internal fun AppSettingsScreen(
             SettingsSwitch("خط الكوفي", settings.fontFamily == "KUFI") { onSettingsChanged(settings.copy(fontFamily = "KUFI")) }
         }
         SettingsCard("حول التطبيق") {
-            Text("ثبات — الإصدار 0.1.0", color = SettingsDeep, fontWeight = FontWeight.SemiBold)
-            Text("مواقيت الصلاة: مكتبة Adhan بطريقة رابطة العالم الإسلامي. التقويم: أم القرى عبر AlAdhan. الموقع: دليل مدن السودان المدمج.", color = SettingsMuted, fontSize = 12.sp)
+            Text("ثبات — الإصدار 0.1.0", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
+            Text("مواقيت الصلاة: مكتبة Adhan بطريقة رابطة العالم الإسلامي. التقويم: أم القرى عبر AlAdhan. الموقع: دليل مدن السودان المدمج.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         }
         Spacer(Modifier.height(12.dp))
     }
@@ -244,7 +244,7 @@ private fun SettingsCard(title: String, content: @Composable () -> Unit) {
 @Composable
 private fun SettingsSwitch(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, color = SettingsDeep, fontSize = 13.sp, modifier = Modifier.weight(1f))
+        Text(label, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, modifier = Modifier.weight(1f))
         Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
