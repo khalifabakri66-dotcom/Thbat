@@ -1,6 +1,14 @@
 package com.thabat.app
 
 import android.content.Intent
+import android.Manifest
+import android.app.NotificationManager
+import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.BorderStroke
@@ -59,6 +67,32 @@ internal fun AppSettingsScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            onSettingsChanged(settings.copy(persistentNotificationEnabled = true))
+        } else {
+            onSettingsChanged(settings.copy(persistentNotificationEnabled = false))
+        }
+    }
+    val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    val appNotificationsEnabled = androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()
+    val persistentChannelEnabled = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        notificationManager.getNotificationChannel(com.thabat.app.notifications.ThabatNotifications.PERSISTENT_CHANNEL)
+            ?.importance?.let { it != NotificationManager.IMPORTANCE_NONE } ?: true
+    } else true
+    fun openPersistentNotificationSettings() {
+        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                .putExtra(Settings.EXTRA_CHANNEL_ID, com.thabat.app.notifications.ThabatNotifications.PERSISTENT_CHANNEL)
+        } else {
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        }
+        runCatching { context.startActivity(intent) }.onFailure {
+            context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+        }
+    }
     var stateExpanded by remember { mutableStateOf(false) }
     var cityExpanded by remember { mutableStateOf(false) }
     var asrExpanded by remember { mutableStateOf(false) }
@@ -162,6 +196,36 @@ internal fun AppSettingsScreen(
         }
 
         SettingsCard(title = "الإشعارات", expanded = expandedSection == "الإشعارات", onToggle = { expandedSection = if (expandedSection == "الإشعارات") null else "الإشعارات" }) {
+            SettingsSwitch("الإشعار الدائم", settings.persistentNotificationEnabled) { enabled ->
+                if (!enabled) {
+                    onSettingsChanged(settings.copy(persistentNotificationEnabled = false))
+                    context.getSystemService(NotificationManager::class.java).cancel(
+                        com.thabat.app.notifications.PersistentStatusNotification.NOTIFICATION_ID
+                    )
+                } else if (Build.VERSION.SDK_INT >= 33 &&
+                    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                ) {
+                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    onSettingsChanged(settings.copy(persistentNotificationEnabled = true))
+                    if (!appNotificationsEnabled || !persistentChannelEnabled) openPersistentNotificationSettings()
+                }
+            }
+            Text(
+                when {
+                    !appNotificationsEnabled -> "إشعارات التطبيق معطّلة من إعدادات Android."
+                    !persistentChannelEnabled -> "قناة الإشعار الدائم معطّلة من إعدادات Android."
+                    settings.persistentNotificationEnabled -> "الإشعار الدائم مفعّل."
+                    else -> "الإشعار الدائم متوقف."
+                },
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 11.sp
+            )
+            if (!appNotificationsEnabled || !persistentChannelEnabled) {
+                OutlinedButton(onClick = { openPersistentNotificationSettings() }, modifier = Modifier.fillMaxWidth()) {
+                    Text("فتح إعدادات الإشعار الدائم")
+                }
+            }
             SettingsSwitch("تنبيهات دخول أوقات الصلاة", settings.prayerAlertsEnabled) {
                 onSettingsChanged(settings.copy(prayerAlertsEnabled = it))
             }
