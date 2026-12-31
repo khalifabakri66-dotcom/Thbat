@@ -5,6 +5,7 @@
     android:orientation="vertical"
     android:layoutDirection="rtl"
     android:textDirection="rtl"
+    android:fontFeatureSettings="tnum"
     android:paddingStart="12dp"
     android:paddingEnd="12dp"
     android:paddingTop="8dp"
@@ -26,6 +27,7 @@
             android:text="الأربعاء ٢٣ رجب ١٤٤٨ هـ"
             android:textColor="#FFF9E9"
             android:textSize="12sp"
+            android:textLocale="en"
             android:maxLines="1" />
 
     </LinearLayout>
@@ -46,6 +48,7 @@
             android:text="04:56"
             android:textColor="#FFFFFF"
             android:textSize="32sp"
+            android:textLocale="en"
             android:textStyle="bold"
             android:gravity="center_vertical" />
 
@@ -97,6 +100,7 @@
             android:text="09:37:11"
             android:textColor="#FFFFFF"
             android:textSize="17sp"
+            android:textLocale="en"
             android:textStyle="bold" />
 
         <TextView
