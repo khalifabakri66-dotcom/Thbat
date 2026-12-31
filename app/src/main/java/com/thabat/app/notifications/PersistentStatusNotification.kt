@@ -1,6 +1,8 @@
 package com.thabat.app.notifications
 
 import android.content.Context
+import android.content.Intent
+import android.app.PendingIntent
 import android.widget.RemoteViews
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
@@ -85,7 +87,19 @@ object PersistentStatusNotification {
             setProgressBar(R.id.notification_progress, 1000, progress, false)
         }
 
+        // The complete notification surface opens the app's home screen.
+        val homeIntent = Intent(context, com.thabat.app.MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+        val homePendingIntent = PendingIntent.getActivity(
+            context,
+            NOTIFICATION_ID,
+            homeIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
         val notification = NotificationCompat.Builder(context, ThabatNotifications.PERSISTENT_CHANNEL)
+            .setContentIntent(homePendingIntent)
             .setSmallIcon(R.drawable.ic_stat_thabat)
             .setContentTitle("ثبات")
             .setContentText("${nextPrayer?.prayer?.arabicName ?: "الصلاة القادمة"} • ${nextPrayer?.dateTime?.format(timeFormatter) ?: "--:--"}")
@@ -95,6 +109,7 @@ object PersistentStatusNotification {
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
+            .setAutoCancel(false)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
