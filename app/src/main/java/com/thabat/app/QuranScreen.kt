@@ -102,8 +102,10 @@ fun QuranScreen() {
     fun refreshOfflineCount() {
         val e = edition ?: return
         val s = surah ?: return
-        offlineCount = quranOfflineDir(context, e.identifier, s.number)
-            .listFiles()?.count { it.isFile && it.extension == "mp3" } ?: 0
+        val files = quranOfflineDir(context, e.identifier, s.number).listFiles()
+            ?.filter { it.isFile && it.extension == "mp3" }.orEmpty()
+        offlineCount = files.size
+        offlineSizeBytes = files.sumOf { it.length() }
     }
 
     fun sendPlayback(action: String) {
