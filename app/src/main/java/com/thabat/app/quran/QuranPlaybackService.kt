@@ -154,7 +154,7 @@ class QuranPlaybackService : Service() {
         val stop = actionPending(ACTION_STOP, 4)
         val verse = verseNumbers.getOrNull(index)?.let { "الآية $it" } ?: "تلاوة القرآن الكريم"
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher)
+            .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(surahName)
             .setContentText("$verse • $editionName")
             .setSubText("ثبات • القرآن الكريم")
