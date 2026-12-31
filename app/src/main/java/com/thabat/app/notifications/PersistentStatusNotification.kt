@@ -1,6 +1,7 @@
 package com.thabat.app.notifications
 
 import android.content.Context
+import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.thabat.app.R
@@ -61,34 +62,30 @@ object PersistentStatusNotification {
         val weekday = religiousDate.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale("ar"))
 
         val remaining = nextPrayer?.let { Duration.between(now, it.dateTime).coerceAtLeast(Duration.ZERO) }
-        val nextLine = nextPrayer?.let {
-            "الصلاة القادمة: ${it.prayer.arabicName} — ${it.dateTime.format(timeFormatter)}"
-        } ?: "تعذر تحديد الصلاة القادمة"
-        val remainingLabel = remaining?.let { formatRemaining(it) } ?: "--"
-        val prayerLines = todayTimes.joinToString("  •  ") {
-            "${it.prayer.arabicName}: ${it.dateTime.format(timeFormatter)}"
-        }
-        val details = buildString {
-            append("ثبات • مواقيت الصلاة")
-            append("\n")
-            append("$weekday، $hijriLabel")
-            append("\n")
-            append("${city.cityName}، ${city.stateName}")
-            append("\n")
-            append(nextLine)
-            append("\n")
-            append("متبقي: $remainingLabel")
-            append("\n")
-            append("مواقيت اليوم: ")
-            append(prayerLines)
+        val remainingLabel = remaining?.let { formatRemainingClock(it) } ?: "--:--:--"
+        val previousPrayer = todayTimes.lastOrNull { it.prayer != PrayerName.SUNRISE && !it.dateTime.isAfter(now) }
+        val intervalStart = previousPrayer?.dateTime ?: now
+        val totalSeconds = nextPrayer?.let { Duration.between(intervalStart, it.dateTime).seconds } ?: 0L
+        val elapsedSeconds = Duration.between(intervalStart, now).seconds.coerceAtLeast(0)
+        val progress = if (totalSeconds > 0) ((elapsedSeconds.toDouble() / totalSeconds) * 1000).toInt().coerceIn(0, 1000) else 0
+
+        val compact = RemoteViews(context.packageName, R.layout.notification_persistent).apply {
+            setTextViewText(R.id.notification_hijri, "$weekday $hijriLabel")
+            setTextViewText(R.id.notification_city, "${city.cityName}، ${city.stateName}")
+            setTextViewText(R.id.notification_prayer_name, "الصلاة القادمة")
+            setTextViewText(R.id.notification_prayer_value, nextPrayer?.prayer?.arabicName ?: "غير متاحة")
+            setTextViewText(R.id.notification_prayer_time, nextPrayer?.dateTime?.format(timeFormatter) ?: "--:--")
+            setTextViewText(R.id.notification_remaining, remainingLabel)
+            setProgressBar(R.id.notification_progress, 1000, progress, false)
         }
 
         val notification = NotificationCompat.Builder(context, ThabatNotifications.PERSISTENT_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_thabat)
-            .setContentTitle("ثبات • ${nextPrayer?.prayer?.arabicName ?: "الصلاة القادمة"}")
-            .setContentText("${nextPrayer?.dateTime?.format(timeFormatter) ?: "--:--"}  •  متبقي $remainingLabel")
-            .setSubText("$weekday • $hijriLabel • ${city.cityName}")
-            .setStyle(NotificationCompat.BigTextStyle().bigText(details).setBigContentTitle("ثبات • مواقيت الصلاة"))
+            .setContentTitle("ثبات")
+            .setContentText("${nextPrayer?.prayer?.arabicName ?: "الصلاة القادمة"} • ${nextPrayer?.dateTime?.format(timeFormatter) ?: "--:--"}")
+            .setCustomContentView(compact)
+            .setCustomBigContentView(compact)
+            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
@@ -99,7 +96,7 @@ object PersistentStatusNotification {
         runCatching { NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification) }
     }
 
-    private fun formatRemaining(duration: Duration): String {
+    private fun formatRemainingClock(duration: Duration): String {\n        val seconds = duration.seconds.coerceAtLeast(0)\n        val hours = seconds / 3600\n        val minutes = (seconds % 3600) / 60\n        val remainder = seconds % 60\n        return String.format(Locale.ROOT, "%02d:%02d:%02d", hours, minutes, remainder)\n    }\n\n    private fun formatRemaining(duration: Duration): String {
         val minutes = duration.toMinutes().coerceAtLeast(0)
         val hours = minutes / 60
         val remainder = minutes % 60
