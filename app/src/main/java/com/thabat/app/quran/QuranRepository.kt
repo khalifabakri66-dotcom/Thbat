@@ -35,7 +35,7 @@ object QuranRepository {
   val a=getJson("/edition/format/audio").getJSONArray("data")
   return (0 until a.length()).map { i -> a.getJSONObject(i).let {
    QuranAudioEdition(it.getString("identifier"),it.optString("englishName",it.getString("identifier")),it.optString("name",it.getString("identifier")))
-  } }.sortedBy{it.englishName.lowercase()}
+  } }.sortedBy{it.name.lowercase()}
  }
  fun ayahAudioUrl(edition:String,number:Int)="https://cdn.islamic.network/quran/audio/128/$edition/$number.mp3"
 }
