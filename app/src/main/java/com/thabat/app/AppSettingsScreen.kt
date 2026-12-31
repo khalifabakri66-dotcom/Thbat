@@ -23,6 +23,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -129,7 +130,13 @@ internal fun AppSettingsScreen(
 
         SettingsCard("إعدادات الأذان") {
             Text("الصوت الافتراضي: تسجيل أذان منسوب للحرم المكي، محفوظ داخل التطبيق ويعمل دون إنترنت.", color = SettingsMuted, fontSize = 12.sp)
-            Button(onClick = { AdhanAudioPlayer.play(context) }, modifier = Modifier.fillMaxWidth()) { Text("معاينة الأذان") }
+            Button(onClick = { AdhanAudioPlayer.play(context) }, modifier = Modifier.fillMaxWidth()) { Text("معاينة صوت الأذان") }
+            OutlinedButton(onClick = {
+                context.startActivity(Intent(context, AdhanFullScreenActivity::class.java).apply {
+                    putExtra("prayer_name", "الفجر")
+                    putExtra("play_adhan", true)
+                })
+            }, modifier = Modifier.fillMaxWidth()) { Text("معاينة شاشة الأذان") }
             OutlinedButton(onClick = { AdhanAudioPlayer.stop() }, modifier = Modifier.fillMaxWidth()) { Text("إيقاف الصوت") }
             listOf("FAJR" to "الفجر", "DHUHR" to "الظهر", "ASR" to "العصر", "MAGHRIB" to "المغرب", "ISHA" to "العشاء").forEach { (id, name) ->
                 SettingsSwitch(name, settings.enabledAdhanPrayerIds.contains(id)) { enabled ->
@@ -224,7 +231,7 @@ private fun SettingsCard(title: String, content: @Composable () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(15.dp)) {
             Text(title, color = SettingsEmerald, fontSize = 16.sp, fontWeight = FontWeight.Bold)
