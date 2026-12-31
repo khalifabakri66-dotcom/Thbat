@@ -19,7 +19,7 @@ data class ThabatPreferences(
     val hijriOffsetDays: Int = 0,
     val themeMode: String = "SYSTEM",
     val fontSizeSp: Int = 16,
-    val fontFamily: String = "NASKH",
+    val fontFamily: String = "KUFI",
     val automaticLocationEnabled: Boolean = false,
     val manualLatitude: Double? = null,
     val manualLongitude: Double? = null
@@ -50,7 +50,7 @@ object ThabatPreferencesStore {
             hijriOffsetDays = p.getInt("hijri_offset", 0).coerceIn(-2, 2),
             themeMode = p.getString("theme_mode", "SYSTEM") ?: "SYSTEM",
             fontSizeSp = p.getInt("font_size_sp", 16).coerceIn(12, 24),
-            fontFamily = p.getString("font_family", "NASKH") ?: "NASKH",
+            fontFamily = p.getString("font_family", "KUFI") ?: "KUFI",
             automaticLocationEnabled = p.getBoolean("automatic_location", false),
             manualLatitude = if (p.contains("manual_latitude")) p.getString("manual_latitude", null)?.toDoubleOrNull() else null,
             manualLongitude = if (p.contains("manual_longitude")) p.getString("manual_longitude", null)?.toDoubleOrNull() else null
