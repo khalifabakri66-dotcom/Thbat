@@ -134,18 +134,12 @@ private fun ThabatApp() {
         BirthdayReminderScheduler.schedule(context)
         ThabatNotifications.createChannels(context)
         if (appSettings.persistentNotificationEnabled) {
-            val notification = NotificationCompat.Builder(context, ThabatNotifications.PERSISTENT_CHANNEL)
-                .setSmallIcon(R.drawable.ic_stat_thabat)
-                .setContentTitle("ثبات")
-                .setContentText("مواقيت الصلاة والتاريخ الشرعي في متناولك")
-                .setCategory(NotificationCompat.CATEGORY_STATUS)
-                .setOngoing(true)
-                .setOnlyAlertOnce(true)
-                .setPriority(NotificationCompat.PRIORITY_LOW)
-                .build()
-            runCatching { NotificationManagerCompat.from(context).notify(5200, notification) }
+            while (true) {
+                PersistentStatusNotification.show(context, selectedCityId, appSettings)
+                delay(60_000)
+            }
         } else {
-            NotificationManagerCompat.from(context).cancel(5200)
+            NotificationManagerCompat.from(context).cancel(PersistentStatusNotification.NOTIFICATION_ID)
         }
     }
 
