@@ -154,7 +154,7 @@ fun QuranScreen() {
         runCatching { QuranRepository.getSurah(n) }
             .onSuccess {
                 ayahs = it
-                current = -1
+                current = prefs.getInt("last_ayah_index_${n}", -1).takeIf { saved -> saved in it.indices } ?: -1
             }
             .onFailure { error = it.message ?: "تعذر تحميل السورة" }
         prefs.edit().putInt("last_surah", n).apply()
@@ -165,9 +165,11 @@ fun QuranScreen() {
 
     LaunchedEffect(Unit) {
         while (true) {
-            current = playbackPrefs.getInt("current_index", -1)
-                .takeIf { playbackPrefs.getString("current_surah", null) == surah?.name } ?: -1
-            playing = playbackPrefs.getBoolean("is_playing", false)
+            hasPlaybackQueue = playbackPrefs.getBoolean("has_queue", false) &&
+                playbackPrefs.getString("current_surah", null) == surah?.name
+            current = if (hasPlaybackQueue) playbackPrefs.getInt("current_index", -1)
+                else prefs.getInt("last_ayah_index_${surah?.number ?: 1}", -1)
+            playing = hasPlaybackQueue && playbackPrefs.getBoolean("is_playing", false)
             delay(500)
         }
     }
@@ -199,7 +201,7 @@ fun QuranScreen() {
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Text(if (current in ayahs.indices) "الآية الجاري تشغيلها" else "موضع التلاوة",
+                    Text(if (playing) "الآية الجاري تشغيلها" else if (current in ayahs.indices) "آخر موضع قراءة" else "موضع التلاوة",
                         color = gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Text(ayahs.getOrNull(current)?.text ?: "اختر سورة ثم اضغط على آية لبدء التلاوة",
                         color = ivory, fontSize = 19.sp, lineHeight = 30.sp, textAlign = TextAlign.Center, maxLines = 3)
