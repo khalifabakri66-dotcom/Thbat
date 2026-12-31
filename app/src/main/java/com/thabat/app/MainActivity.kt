@@ -117,6 +117,11 @@ class MainActivity : ComponentActivity() {
         getSystemService(NotificationManager::class.java).cancel(4207)
         stopService(Intent(this, com.thabat.app.quran.QuranPlaybackService::class.java))
         ThabatNotifications.createChannels(this)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager = getSystemService(NotificationManager::class.java)
+            manager.deleteNotificationChannel("thabat_persistent_status_v2")
+            manager.deleteNotificationChannel("quran_playback")
+        }
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 9001)
         }
