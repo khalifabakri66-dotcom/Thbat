@@ -123,6 +123,24 @@ class MainActivity : ComponentActivity() {
         setContent { ThabatApp() }
     }
 
+    override fun onResume() {
+        super.onResume()
+        val settings = ThabatPreferencesStore.load(this)
+        if (!settings.persistentNotificationEnabled) return
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return
+        lifecycleScope.launch {
+            runCatching {
+                PersistentStatusNotification.show(
+                    this@MainActivity,
+                    ThabatPreferencesStore.selectedCityId(this@MainActivity),
+                    settings
+                )
+            }.onFailure { android.util.Log.e("ThabatNotification", "Failed to publish persistent notification on resume", it) }
+        }
+    }
+
     // Re-publish the persistent notification immediately after runtime permission is granted.
     override fun onRequestPermissionsResult(
         requestCode: Int,
@@ -178,7 +196,9 @@ private fun ThabatApp() {
         ThabatNotifications.createChannels(context)
         if (appSettings.persistentNotificationEnabled) {
             while (true) {
-                PersistentStatusNotification.show(context, selectedCityId, appSettings)
+                runCatching {
+                    PersistentStatusNotification.show(context, selectedCityId, appSettings)
+                }.onFailure { android.util.Log.e("ThabatNotification", "Persistent notification update failed", it) }
                 delay(60_000)
             }
         } else {
