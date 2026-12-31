@@ -360,11 +360,7 @@ fun QuranScreen() {
                 items(ayahs, key = { it.number }) { a ->
                     val index = ayahs.indexOf(a)
                     Card(
-                        Modifier.fillMaxWidth().pointerInput(surah?.number) {
-                            detectTransformGestures { _, _, zoom, _ ->
-                                ayahFontSize = (ayahFontSize * zoom).coerceIn(16f, 42f)
-                            }
-                        }.clickable { startSurah(index) },
+                        Modifier.fillMaxWidth().clickable { startSurah(index) },
                         colors = CardDefaults.cardColors(containerColor = if (index == current) MaterialTheme.colorScheme.primaryContainer else card),
                         shape = RoundedCornerShape(14.dp),
                         border = BorderStroke(1.dp, if (index == current) gold else gold.copy(alpha = .16f))
