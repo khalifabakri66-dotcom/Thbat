@@ -54,6 +54,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
@@ -147,14 +149,22 @@ private fun ThabatApp() {
         }
     }
 
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+    val currentDensity = LocalDensity.current
+    val adjustedDensity = Density(
+        density = currentDensity.density,
+        fontScale = currentDensity.fontScale * (appSettings.fontSizeSp / 16f)
+    )
+    CompositionLocalProvider(
+        LocalLayoutDirection provides LayoutDirection.Rtl,
+        LocalDensity provides adjustedDensity
+    ) {
         val family = if (appSettings.fontFamily == "KUFI") ThabatKufi else ThabatNaskh
         val typography = ThabatTypography.copy(
-            bodyLarge = ThabatTypography.bodyLarge.copy(fontFamily = family, fontSize = appSettings.fontSizeSp.sp),
-            bodyMedium = ThabatTypography.bodyMedium.copy(fontFamily = family, fontSize = (appSettings.fontSizeSp - 2).coerceAtLeast(10).sp),
-            bodySmall = ThabatTypography.bodySmall.copy(fontFamily = family, fontSize = (appSettings.fontSizeSp - 4).coerceAtLeast(9).sp),
-            titleLarge = ThabatTypography.titleLarge.copy(fontFamily = family, fontSize = (appSettings.fontSizeSp + 6).sp),
-            titleMedium = ThabatTypography.titleMedium.copy(fontFamily = family, fontSize = (appSettings.fontSizeSp + 2).sp)
+            bodyLarge = ThabatTypography.bodyLarge.copy(fontFamily = family),
+            bodyMedium = ThabatTypography.bodyMedium.copy(fontFamily = family),
+            bodySmall = ThabatTypography.bodySmall.copy(fontFamily = family),
+            titleLarge = ThabatTypography.titleLarge.copy(fontFamily = family),
+            titleMedium = ThabatTypography.titleMedium.copy(fontFamily = family)
         )
         val darkMode = when (appSettings.themeMode) {
             "DARK" -> true
