@@ -180,6 +180,7 @@ private fun ThabatApp() {
         if (lat != null && lon != null && lat in -90.0..90.0 && lon in -180.0..180.0) selectedCity.copy(latitude = lat, longitude = lon) else selectedCity
     }
     var showSettings by remember { mutableStateOf(false) }
+    var selectedTab by remember { mutableStateOf("HOME") }
 
     fun saveCity(city: CityLocation) {
         selectedCityId = city.id
@@ -259,12 +260,26 @@ private fun ThabatApp() {
                         onBack = { showSettings = false }
                     )
                 } else {
-                    HomeScreen(
-                        selectedCity = effectiveCity,
-                        settings = appSettings,
-                        onOpenSettings = { showSettings = true },
-                        onSettingsChanged = ::saveSettings
-                    )
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                            if (selectedTab == "QURAN") QuranScreen()
+                            else HomeScreen(
+                                selectedCity = effectiveCity,
+                                settings = appSettings,
+                                onOpenSettings = { showSettings = true },
+                                onSettingsChanged = ::saveSettings
+                            )
+                        }
+                        androidx.compose.material3.NavigationBar(containerColor = MaterialTheme.colorScheme.surface,
+                            contentColor = MaterialTheme.colorScheme.primary) {
+                            androidx.compose.material3.NavigationBarItem(selected = selectedTab == "HOME",
+                                onClick = { selectedTab = "HOME" }, icon = { Text("⌂", fontSize = 21.sp) },
+                                label = { Text("الرئيسية", fontSize = 11.sp) })
+                            androidx.compose.material3.NavigationBarItem(selected = selectedTab == "QURAN",
+                                onClick = { selectedTab = "QURAN" }, icon = { Text("۞", fontSize = 20.sp) },
+                                label = { Text("القرآن", fontSize = 11.sp) })
+                        }
+                    }
                 }
             }
         }
