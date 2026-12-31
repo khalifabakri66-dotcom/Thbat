@@ -73,9 +73,19 @@ internal fun AppSettingsScreen(
     val cityOptions = SudanCityCatalog.citiesForState(selectedCity.stateId)
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp)) {
-        androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Text("الإعدادات", color = MaterialTheme.colorScheme.primary, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-            OutlinedButton(onClick = onBack, shape = RoundedCornerShape(12.dp), modifier = Modifier.align(Alignment.CenterEnd)) { Text("رجوع") }
+        androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                "الإعدادات",
+                color = MaterialTheme.colorScheme.primary,
+                fontSize = 25.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.align(Alignment.CenterStart)
+            )
+            OutlinedButton(
+                onClick = onBack,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.align(Alignment.CenterEnd)
+            ) { Text("رجوع") }
         }
         Text("إدارة خدمات ثبات", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp, bottom = 14.dp))
 
