@@ -8,6 +8,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.lifecycle.lifecycleScope
 import androidx.activity.compose.setContent
 import androidx.core.content.ContextCompat
 import androidx.core.app.NotificationCompat
@@ -92,6 +93,7 @@ import com.thabat.app.notifications.ThabatNotifications
 import com.thabat.app.notifications.PersistentStatusNotification
 import com.thabat.app.notifications.BirthdayReminderScheduler
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.Duration
@@ -119,6 +121,26 @@ class MainActivity : ComponentActivity() {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 9001)
         }
         setContent { ThabatApp() }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 9001 && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+            val settings = ThabatPreferencesStore.load(this)
+            if (settings.persistentNotificationEnabled) {
+                lifecycleScope.launch {
+                    PersistentStatusNotification.show(
+                        this@MainActivity,
+                        ThabatPreferencesStore.selectedCityId(this@MainActivity),
+                        settings
+                    )
+                }
+            }
+        }
     }
 }
 
