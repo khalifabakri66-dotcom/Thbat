@@ -49,7 +49,7 @@
             android:layout_weight="1"
             android:text="04:56"
             android:textColor="#FFFFFF"
-            android:textSize="32sp"
+            android:textSize="28sp"
             android:textLocale="en"
             android:textStyle="bold"
             android:gravity="center_vertical" />
@@ -78,7 +78,7 @@
                 android:layout_height="wrap_content"
                 android:text="الفجر"
                 android:textColor="#FFFFFF"
-                android:textSize="25sp"
+                android:textSize="21sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -105,11 +105,12 @@
             android:layout_height="wrap_content"
             android:text="09:37:11"
             android:textColor="#FFFFFF"
-            android:textSize="17sp"
+            android:textSize="15sp"
             android:textLocale="en"
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/notification_remaining_label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:paddingStart="8dp"
