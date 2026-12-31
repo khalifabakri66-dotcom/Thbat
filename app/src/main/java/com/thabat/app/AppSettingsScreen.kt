@@ -135,6 +135,12 @@ internal fun AppSettingsScreen(
             SettingsSwitch("تنبيهات دخول أوقات الصلاة", settings.prayerAlertsEnabled) {
                 onSettingsChanged(settings.copy(prayerAlertsEnabled = it))
             }
+            SettingsSwitch("تشغيل الأذان كاملاً", settings.fullAdhanEnabled) {
+                onSettingsChanged(settings.copy(fullAdhanEnabled = it))
+            }
+            SettingsSwitch("السماح بشاشة الأذان الكاملة عند القفل", settings.fullScreenAdhanEnabled) {
+                onSettingsChanged(settings.copy(fullScreenAdhanEnabled = it))
+            }
             SettingsSwitch("الإشعار الدائم", settings.persistentNotificationEnabled) {
                 onSettingsChanged(settings.copy(persistentNotificationEnabled = it))
             }

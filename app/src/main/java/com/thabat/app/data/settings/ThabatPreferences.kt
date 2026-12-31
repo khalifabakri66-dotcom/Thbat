@@ -7,6 +7,8 @@ data class ThabatPreferences(
     val prayerAdjustments: Map<String, Int> = emptyMap(),
     val enabledAdhanPrayerIds: Set<String> = setOf("FAJR", "DHUHR", "ASR", "MAGHRIB", "ISHA"),
     val prayerAlertsEnabled: Boolean = true,
+    val fullAdhanEnabled: Boolean = true,
+    val fullScreenAdhanEnabled: Boolean = true,
     val persistentNotificationEnabled: Boolean = true,
     val islamicEventsEnabled: Boolean = true,
     val birthdayMonth: Int = 0,
@@ -30,6 +32,8 @@ object ThabatPreferencesStore {
             prayerAdjustments = adjustments,
             enabledAdhanPrayerIds = enabled,
             prayerAlertsEnabled = p.getBoolean("prayer_alerts", true),
+            fullAdhanEnabled = p.getBoolean("full_adhan", true),
+            fullScreenAdhanEnabled = p.getBoolean("full_screen_adhan", true),
             persistentNotificationEnabled = p.getBoolean("persistent_notification", true),
             islamicEventsEnabled = p.getBoolean("islamic_events", true),
             birthdayMonth = p.getInt("birthday_month", 0),
@@ -44,6 +48,8 @@ object ThabatPreferencesStore {
             .putString("asr_rule", value.asrRuleId)
             .putStringSet("adhan_enabled", value.enabledAdhanPrayerIds)
             .putBoolean("prayer_alerts", value.prayerAlertsEnabled)
+            .putBoolean("full_adhan", value.fullAdhanEnabled)
+            .putBoolean("full_screen_adhan", value.fullScreenAdhanEnabled)
             .putBoolean("persistent_notification", value.persistentNotificationEnabled)
             .putBoolean("islamic_events", value.islamicEventsEnabled)
             .putInt("birthday_month", value.birthdayMonth)

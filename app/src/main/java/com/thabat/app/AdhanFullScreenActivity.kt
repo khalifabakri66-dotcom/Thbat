@@ -31,7 +31,7 @@ class AdhanFullScreenActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val prayer = intent.getStringExtra(PrayerAlarmScheduler.EXTRA_PRAYER_NAME) ?: "الصلاة"
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        AdhanAudioPlayer.play(this)
+        if (intent.getBooleanExtra("play_adhan", true)) AdhanAudioPlayer.play(this)
         setContent { AdhanScreen(prayer, onStop = { AdhanAudioPlayer.stop(); finish() }) }
     }
 

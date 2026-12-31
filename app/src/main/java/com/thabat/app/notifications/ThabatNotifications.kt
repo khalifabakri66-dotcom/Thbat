@@ -9,6 +9,7 @@ import android.os.Build
 
 object ThabatNotifications {
     const val PRAYER_CHANNEL = "thabat_prayer_alerts"
+    const val SHORT_ALERT_CHANNEL = "thabat_short_alerts"
     const val PERSISTENT_CHANNEL = "thabat_persistent_status"
 
     fun createChannels(context: Context) {
@@ -21,12 +22,17 @@ object ThabatNotifications {
             val attributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()
             setSound(sound, attributes)
         }
+        val shortAlert = NotificationChannel(SHORT_ALERT_CHANNEL, "تنبيه صوتي مختصر للصلاة", NotificationManager.IMPORTANCE_HIGH).apply {
+            description = "تنبيه مختصر عند دخول وقت الصلاة"
+            lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+        }
         val persistent = NotificationChannel(PERSISTENT_CHANNEL, "إشعار ثبات الدائم", NotificationManager.IMPORTANCE_LOW).apply {
             description = "الصلاة القادمة والتاريخ والمناسبة"
             setSound(null, null)
             lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
         }
         manager.createNotificationChannel(prayer)
+        manager.createNotificationChannel(shortAlert)
         manager.createNotificationChannel(persistent)
     }
 }
