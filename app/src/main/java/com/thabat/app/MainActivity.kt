@@ -651,90 +651,103 @@ private fun MainPrayerHeroCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
+            modifier = Modifier.fillMaxWidth()
                 .background(Brush.linearGradient(heroGradient))
-                .padding(horizontal = 16.dp, vertical = 16.dp)
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.Top
             ) {
                 Text(
                     "$religiousDay $hijriDate",
                     color = ivory,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
-                    maxLines = 2,
                     modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.End
+                    textAlign = TextAlign.End,
+                    softWrap = true
                 )
-                Spacer(Modifier.width(8.dp))
                 Text(
                     "⌖ $city",
                     color = ivory,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
+                    modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Start,
-                    maxLines = 2,
-                    modifier = Modifier.weight(1f)
+                    softWrap = true
                 )
             }
-            Spacer(Modifier.height(16.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text(
+                        "الصلاة القادمة",
+                        color = gold,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.End,
+                        softWrap = true
+                    )
+                    Text(
+                        nextPrayerName,
+                        color = ivory,
+                        fontSize = 25.sp,
+                        lineHeight = 31.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.End,
+                        softWrap = true
+                    )
+                }
                 Text(
                     nextPrayerTime,
                     color = ivory,
-                    fontSize = 38.sp,
+                    fontSize = 32.sp,
+                    lineHeight = 38.sp,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    softWrap = false,
-                    textAlign = TextAlign.End,
-                    modifier = Modifier.weight(1f)
-                )
-                Spacer(Modifier.width(6.dp))
-                Row(
                     modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(horizontalAlignment = Alignment.Start) {
-                        Text("الصلاة القادمة", color = gold, fontSize = 13.sp, maxLines = 1)
-                        Text(
-                            nextPrayerName,
-                            color = ivory,
-                            fontSize = 27.sp,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                    }
-                    Spacer(Modifier.width(6.dp))
-                    Text("☾", color = gold, fontSize = 32.sp)
-                }
+                    textAlign = TextAlign.Start,
+                    softWrap = true
+                )
             }
-            Spacer(Modifier.height(12.dp))
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("متبقي", color = gold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), textAlign = TextAlign.Start)
-                Text("$countdown  ⌛", color = gold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text("الوقت المتبقي للصلاة", color = gold, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                Text(
+                    countdown,
+                    color = ivory,
+                    fontSize = 17.sp,
+                    lineHeight = 23.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Start,
+                    softWrap = true
+                )
             }
-            Spacer(Modifier.height(16.dp))
             Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(8.dp)
+                modifier = Modifier.fillMaxWidth().height(8.dp)
                     .background(if (isDark) Color(0xFF153F35) else Color(0xFFD9E4D9), RoundedCornerShape(8.dp))
             ) {
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth(progress.coerceIn(0f, 1f))
-                        .height(8.dp)
-                        .background(Brush.horizontalGradient(if (isDark) listOf(Color(0xFFC99C3E), Color(0xFFFFE28A)) else listOf(Color(0xFF9B762F), Color(0xFFD0AD62))), RoundedCornerShape(8.dp))
+                    modifier = Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(8.dp)
+                        .background(
+                            Brush.horizontalGradient(if (isDark) listOf(Color(0xFFC99C3E), Color(0xFFFFE28A)) else listOf(Color(0xFF9B762F), Color(0xFFD0AD62))),
+                            RoundedCornerShape(8.dp)
+                        )
                 )
             }
         }
@@ -815,13 +828,13 @@ private fun PrayerScheduleCard(
                                 Text(
                                     item.dateTime.format(DateTimeFormatter.ofPattern("hh:mm a", Locale.US)),
                                     color = textColor,
-                                    fontSize = 14.sp,
-                                    lineHeight = 18.sp,
+                                    fontSize = 12.sp,
+                                    lineHeight = 16.sp,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.fillMaxWidth(),
                                     textAlign = TextAlign.End,
-                                    maxLines = 1,
-                                    softWrap = false
+                                    maxLines = 2,
+                                    softWrap = true
                                 )
                                 if (isNext) {
                                     Text("الصلاة القادمة", color = if (isDark) Color(0xFFFFE3A0) else Color(0xFF79551C), fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start, maxLines = 1)
