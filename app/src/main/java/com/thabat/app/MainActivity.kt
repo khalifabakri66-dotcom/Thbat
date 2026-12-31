@@ -322,13 +322,13 @@ private fun HomeScreen(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(modifier = Modifier.fillMaxWidth().height(58.dp)) {
+        Box(modifier = Modifier.fillMaxWidth().height(72.dp)) {
             Column(
                 modifier = Modifier.align(Alignment.CenterEnd),
                 horizontalAlignment = Alignment.End
             ) {
                 Text("ثبات", color = MaterialTheme.colorScheme.primary, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-                Text("على طاعة الله .. دوماً", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                Text("على طاعة الله .. دوماً", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, lineHeight = 15.sp, maxLines = 1)
             }
             IconButton(
                 onClick = onOpenSettings,
@@ -337,7 +337,7 @@ private fun HomeScreen(
                 Text("⚙", color = MaterialTheme.colorScheme.secondary, fontSize = 27.sp)
             }
         }
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(14.dp))
         val previousPrayerTime = effectiveTimes?.lastOrNull { it.prayer != PrayerName.SUNRISE && !it.dateTime.isAfter(now) }
         val countdown = nextPrayer?.let { Duration.between(now, it.dateTime).coerceAtLeast(Duration.ZERO) }
         val totalInterval = if (previousPrayerTime != null && nextPrayer != null) Duration.between(previousPrayerTime.dateTime, nextPrayer.dateTime).seconds else 0L
