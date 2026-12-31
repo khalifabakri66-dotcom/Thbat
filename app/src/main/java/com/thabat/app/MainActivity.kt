@@ -200,7 +200,7 @@ private fun ThabatApp() {
                 runCatching {
                     PersistentStatusNotification.show(context, selectedCityId, appSettings)
                 }.onFailure { android.util.Log.e("ThabatNotification", "Persistent notification update failed", it) }
-                delay(60_000)
+                delay(15_000)
             }
         } else {
             NotificationManagerCompat.from(context).cancel(PersistentStatusNotification.NOTIFICATION_ID)
