@@ -106,6 +106,11 @@ private fun ThabatApp() {
     val selectedCity = remember(selectedCityId) {
         SudanCityCatalog.cities.firstOrNull { it.id == selectedCityId } ?: DefaultLocation.alHasahisa
     }
+    val effectiveCity = remember(selectedCity, appSettings.manualLatitude, appSettings.manualLongitude) {
+        val lat = appSettings.manualLatitude
+        val lon = appSettings.manualLongitude
+        if (lat != null && lon != null && lat in -90.0..90.0 && lon in -180.0..180.0) selectedCity.copy(latitude = lat, longitude = lon) else selectedCity
+    }
     var appSettings by remember { mutableStateOf(ThabatPreferencesStore.load(context)) }
     var showSettings by remember { mutableStateOf(false) }
 
@@ -136,7 +141,7 @@ private fun ThabatApp() {
                     )
                 } else {
                     HomeScreen(
-                        selectedCity = selectedCity,
+                        selectedCity = effectiveCity,
                         settings = appSettings,
                         onOpenSettings = { showSettings = true },
                         onSettingsChanged = ::saveSettings
