@@ -101,6 +101,10 @@ private val DeepEmerald = Color(0xFF0B2C24)
 private val Gold = Color(0xFFD8B86A)
 private val Cream = Color(0xFFF7F3E8)
 private val Muted = Color(0xFF64756D)
+
+private fun westernDigits(value: String): String = value
+    .replace(Regex("[\\u0660-\\u0669]")) { (it.value[0].code - 0x0660).toString() }
+    .replace(Regex("[\\u06F0-\\u06F9]")) { (it.value[0].code - 0x06F0).toString() }
 private const val PREFS_NAME = "thabat_local_settings"
 private const val SELECTED_CITY_KEY = "selected_city_id"
 
@@ -317,7 +321,7 @@ private fun HomeScreen(
         MainPrayerHeroCard(
             city = "${selectedCity.cityName}، ${selectedCity.stateName}",
             religiousDay = religiousDate.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale("ar")),
-            hijriDate = hijriDate?.formattedArabic ?: "جارٍ تحميل التاريخ الهجري…",
+            hijriDate = westernDigits(hijriDate?.formattedArabic ?: "جارٍ تحميل التاريخ الهجري…"),
             nextPrayerName = nextPrayer?.prayer?.arabicName ?: "غير متاحة",
             nextPrayerTime = nextPrayer?.dateTime?.format(timeFormatter) ?: "--:--",
             countdown = countdown?.let { formatCountdown(it) } ?: "--:--:--",
@@ -384,13 +388,13 @@ private fun BirthdayFeatureCard(
                 }
                 Spacer(Modifier.height(12.dp))
                 if (hasBirthday && birthday != null) {
-                    Text(BirthdayCalculator.hijriLabel(birthday.nextDate), color = ivory, fontSize = 29.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End, softWrap = true)
+                    Text(westernDigits(BirthdayCalculator.hijriLabel(birthday.nextDate)), color = ivory, fontSize = 29.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End, softWrap = true)
                     Spacer(Modifier.height(8.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         val age = java.time.Period.between(LocalDate.of(birthYear, birthMonth, birthDay), now.toLocalDate()).years.coerceAtLeast(0)
-                        BirthdayInfoPill("العمر", "$age سنة", Modifier.weight(0.8f))
+                        BirthdayInfoPill("العمر", "${westernDigits(age.toString())} سنة", Modifier.weight(0.8f))
                         BirthdayInfoPill("الميلادي", String.format(Locale.ROOT, "%02d-%02d-%04d", birthDay, birthMonth, birthYear), Modifier.weight(1.2f))
-                        BirthdayInfoPill("باقي", "${birthday.daysRemaining} يوم", Modifier.weight(0.8f))
+                        BirthdayInfoPill("باقي", "${westernDigits(birthday.daysRemaining.toString())} يوم", Modifier.weight(0.8f))
                     }
                     Spacer(Modifier.height(13.dp))
                     val remaining = Duration.between(now, birthday.nextDate.atStartOfDay()).coerceAtLeast(Duration.ZERO)
@@ -400,10 +404,10 @@ private fun BirthdayFeatureCard(
                     val seconds = totalSeconds % 60
                     Text("متبقي لعيد ميلادك", color = gold, fontSize = 13.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        BirthdayCountdownUnit(seconds.toString().padStart(2, '0'), "ثانية", Modifier.weight(1f))
-                        BirthdayCountdownUnit(minutes.toString().padStart(2, '0'), "دقيقة", Modifier.weight(1f))
-                        BirthdayCountdownUnit(hours.toString().padStart(2, '0'), "ساعة", Modifier.weight(1f))
-                        BirthdayCountdownUnit(remaining.toDays().toString(), "يوم", Modifier.weight(1f))
+                        BirthdayCountdownUnit(westernDigits(seconds.toString().padStart(2, '0')), "ثانية", Modifier.weight(1f))
+                        BirthdayCountdownUnit(westernDigits(minutes.toString().padStart(2, '0')), "دقيقة", Modifier.weight(1f))
+                        BirthdayCountdownUnit(westernDigits(hours.toString().padStart(2, '0')), "ساعة", Modifier.weight(1f))
+                        BirthdayCountdownUnit(westernDigits(remaining.toDays().toString()), "يوم", Modifier.weight(1f))
                     }
                 } else {
                     Text("أدخل تاريخ الميلاد الميلادي ليُحوّل تلقائياً إلى التاريخ الهجري", color = ivory.copy(alpha = 0.9f), fontSize = 14.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
@@ -652,14 +656,14 @@ private fun UpcomingIslamicEventCard(event: UpcomingIslamicEvent?) {
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                         BirthdayInfoPill("الميلادي", event.date.format(DateTimeFormatter.ofPattern("dd-MM-yyyy", Locale.US)), Modifier.weight(1f))
-                        BirthdayInfoPill("الهجري", event.hijriLabel, Modifier.weight(1f))
+                        BirthdayInfoPill("الهجري", westernDigits(event.hijriLabel), Modifier.weight(1f))
                     }
                     Spacer(Modifier.height(10.dp))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("قابل للاختلاف برؤية الهلال", color = cream.copy(alpha = 0.85f), fontSize = 11.sp)
                         Spacer(Modifier.weight(1f))
                         val days = java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(), event.date).coerceAtLeast(0)
-                        Text("متبقي $days أيام", color = green, fontSize = 15.sp, fontWeight = FontWeight.Bold, softWrap = true, textAlign = TextAlign.Center,
+                        Text("متبقي ${westernDigits(days.toString())} أيام", color = green, fontSize = 15.sp, fontWeight = FontWeight.Bold, softWrap = true, textAlign = TextAlign.Center,
                             modifier = Modifier.background(gold, RoundedCornerShape(24.dp)).padding(horizontal = 13.dp, vertical = 7.dp))
                     }
                 } else {
@@ -703,7 +707,7 @@ private fun formatCountdown(duration: Duration): String {
     val minutes = (seconds % 3_600) / 60
     val remainingSeconds = seconds % 60
     return buildString {
-        if (days > 0) append("$days يوم ")
+        if (days > 0) append("${westernDigits(days.toString())} يوم ")
         append(String.format(Locale.ROOT, "%02d:%02d:%02d", hours, minutes, remainingSeconds))
     }
 }
