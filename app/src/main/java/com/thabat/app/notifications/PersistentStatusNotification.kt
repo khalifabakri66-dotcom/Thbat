@@ -5,6 +5,7 @@ import android.content.Intent
 import android.app.PendingIntent
 import android.widget.RemoteViews
 import android.os.SystemClock
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.thabat.app.R
@@ -45,6 +46,40 @@ object PersistentStatusNotification {
                 context, android.Manifest.permission.POST_NOTIFICATIONS
             ) != android.content.pm.PackageManager.PERMISSION_GRANTED
         ) return
+
+        ThabatNotifications.createChannels(context)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            val channel = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+            val persistentChannel = channel.getNotificationChannel(ThabatNotifications.PERSISTENT_CHANNEL)
+            if (persistentChannel == null || persistentChannel.importance == android.app.NotificationManager.IMPORTANCE_NONE) {
+                Log.e("ThabatNotification", "Persistent notification channel is missing or disabled")
+                return
+            }
+        }
+
+        // Post a minimal ongoing notification first. If prayer/date calculation or custom RemoteViews
+        // fails on a device, the user still gets a visible persistent notification.
+        val fallbackIntent = Intent(context, com.thabat.app.MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+        val fallbackPendingIntent = PendingIntent.getActivity(
+            context, NOTIFICATION_ID, fallbackIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val fallback = NotificationCompat.Builder(context, ThabatNotifications.PERSISTENT_CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_thabat)
+            .setContentTitle("ثبات")
+            .setContentText("الإشعار الدائم نشط")
+            .setContentIntent(fallbackPendingIntent)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setOngoing(true)
+            .setAutoCancel(false)
+            .setOnlyAlertOnce(true)
+            .setShowWhen(false)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .build()
+        notificationManager.notify(NOTIFICATION_ID, fallback)
 
         val baseCity = SudanCityCatalog.cities.firstOrNull { it.id == cityId } ?: DefaultLocation.alHasahisa
         val city = if (settings.manualLatitude != null && settings.manualLongitude != null) {
@@ -124,18 +159,8 @@ object PersistentStatusNotification {
         }
 
         // The complete notification surface opens the app's home screen.
-        val homeIntent = Intent(context, com.thabat.app.MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-        }
-        val homePendingIntent = PendingIntent.getActivity(
-            context,
-            NOTIFICATION_ID,
-            homeIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
         val notification = NotificationCompat.Builder(context, ThabatNotifications.PERSISTENT_CHANNEL)
-            .setContentIntent(homePendingIntent)
+            .setContentIntent(fallbackPendingIntent)
             .setSmallIcon(R.drawable.ic_stat_thabat)
             .setContentTitle("ثبات")
             .setContentText("${nextPrayer?.prayer?.arabicName ?: "الصلاة القادمة"} • ${nextPrayer?.dateTime?.format(timeFormatter) ?: "--:--"}")
