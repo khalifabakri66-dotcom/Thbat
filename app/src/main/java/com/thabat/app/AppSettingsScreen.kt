@@ -74,7 +74,7 @@ internal fun AppSettingsScreen(
         Text("إدارة خدمات ثبات", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp, bottom = 14.dp))
 
         SettingsCard("الموقع ومواقيت الصلاة") {
-            Text("طريقة الحساب: رابطة العالم الإسلامي (MWL) — الحساب محلياً دون حاجة للإنترنت.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+            Text("طريقة الحساب: رابطة العالم الإسلامي — الحساب محلياً دون حاجة للإنترنت.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             Spacer(Modifier.height(8.dp))
             Text("الولاية", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
             androidx.compose.foundation.layout.Box {
@@ -161,7 +161,7 @@ internal fun AppSettingsScreen(
         }
 
         SettingsCard("التقويم الهجري والمناسبات") {
-            Text("المرجع الأساسي: أم القرى عبر AlAdhan (UAQ). قد تختلف بداية الشهر في السودان حسب إعلان رؤية الهلال.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+            Text("المرجع الأساسي: تقويم أم القرى عبر خدمة التقويم الهجري. قد تختلف بداية الشهر في السودان حسب إعلان رؤية الهلال.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             Text("التصحيح الحالي: ${if (settings.hijriOffsetDays > 0) "+" else ""}${settings.hijriOffsetDays} يوم", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedButton(onClick = { onSettingsChanged(settings.copy(hijriOffsetDays = (settings.hijriOffsetDays - 1).coerceAtLeast(-2))) }, modifier = Modifier.weight(1f)) { Text("تأخير") }
@@ -240,7 +240,7 @@ internal fun AppSettingsScreen(
         }
         SettingsCard("حول التطبيق") {
             Text("ثبات — الإصدار 1.0.0", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
-            Text("مواقيت الصلاة: مكتبة Adhan بطريقة رابطة العالم الإسلامي. التقويم: أم القرى عبر AlAdhan. الموقع: دليل مدن السودان المدمج.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+            Text("مواقيت الصلاة: مكتبة حساب الأذان وفق طريقة رابطة العالم الإسلامي. التقويم: أم القرى عبر خدمة التقويم الهجري. الموقع: دليل مدن السودان المدمج.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         }
         Spacer(Modifier.height(12.dp))
     }
