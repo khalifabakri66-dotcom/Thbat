@@ -45,6 +45,10 @@ private val SettingsEmerald = Color(0xFF123F32)
 private val SettingsDeep = Color(0xFF0B2C24)
 private val SettingsMuted = Color(0xFF64756D)
 
+private fun westernDigits(value: String): String = value
+    .replace(Regex("[\\u0660-\\u0669]")) { (it.value[0].code - 0x0660).toString() }
+    .replace(Regex("[\\u06F0-\\u06F9]")) { (it.value[0].code - 0x06F0).toString() }
+
 @Composable
 internal fun AppSettingsScreen(
     selectedCity: CityLocation,
@@ -113,8 +117,8 @@ internal fun AppSettingsScreen(
             }
             Text("إدخال الإحداثيات يدوياً", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = latitude, onValueChange = { latitude = it }, label = { Text("خط العرض") }, modifier = Modifier.weight(1f), singleLine = true)
-                OutlinedTextField(value = longitude, onValueChange = { longitude = it }, label = { Text("خط الطول") }, modifier = Modifier.weight(1f), singleLine = true)
+                OutlinedTextField(value = latitude, onValueChange = { latitude = westernDigits(it) }, label = { Text("خط العرض") }, modifier = Modifier.weight(1f), singleLine = true)
+                OutlinedTextField(value = longitude, onValueChange = { longitude = westernDigits(it) }, label = { Text("خط الطول") }, modifier = Modifier.weight(1f), singleLine = true)
             }
             OutlinedButton(onClick = {
                 val lat = latitude.toDoubleOrNull()
@@ -162,7 +166,7 @@ internal fun AppSettingsScreen(
 
         SettingsCard("التقويم الهجري والمناسبات") {
             Text("المرجع الأساسي: تقويم أم القرى عبر خدمة التقويم الهجري. قد تختلف بداية الشهر في السودان حسب إعلان رؤية الهلال.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
-            Text("التصحيح الحالي: ${if (settings.hijriOffsetDays > 0) "+" else ""}${settings.hijriOffsetDays} يوم", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
+            Text("التصحيح الحالي: ${westernDigits("${if (settings.hijriOffsetDays > 0) "+" else ""}${settings.hijriOffsetDays}")} يوم", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedButton(onClick = { onSettingsChanged(settings.copy(hijriOffsetDays = (settings.hijriOffsetDays - 1).coerceAtLeast(-2))) }, modifier = Modifier.weight(1f)) { Text("تأخير") }
                 OutlinedButton(onClick = { onSettingsChanged(settings.copy(hijriOffsetDays = 0)) }, modifier = Modifier.weight(1f)) { Text("إعادة") }
@@ -179,9 +183,9 @@ internal fun AppSettingsScreen(
         SettingsCard("عيد الميلاد") {
             Text("اختياري ومحفوظ محلياً على الجهاز. لا يُرسل إلى أي خادم.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = birthdayDay, onValueChange = { birthdayDay = it.filter(Char::isDigit).take(2) }, label = { Text("اليوم") }, modifier = Modifier.weight(1f), singleLine = true)
-                OutlinedTextField(value = birthdayMonth, onValueChange = { birthdayMonth = it.filter(Char::isDigit).take(2) }, label = { Text("الشهر") }, modifier = Modifier.weight(1f), singleLine = true)
-                OutlinedTextField(value = birthdayYear, onValueChange = { birthdayYear = it.filter(Char::isDigit).take(4) }, label = { Text("السنة") }, modifier = Modifier.weight(1.3f), singleLine = true)
+                OutlinedTextField(value = birthdayDay, onValueChange = { birthdayDay = westernDigits(it).filter { ch -> ch in '0'..'9' }.take(2) }, label = { Text("اليوم") }, modifier = Modifier.weight(1f), singleLine = true)
+                OutlinedTextField(value = birthdayMonth, onValueChange = { birthdayMonth = westernDigits(it).filter { ch -> ch in '0'..'9' }.take(2) }, label = { Text("الشهر") }, modifier = Modifier.weight(1f), singleLine = true)
+                OutlinedTextField(value = birthdayYear, onValueChange = { birthdayYear = westernDigits(it).filter { ch -> ch in '0'..'9' }.take(4) }, label = { Text("السنة") }, modifier = Modifier.weight(1.3f), singleLine = true)
             }
             Button(onClick = {
                 val day = birthdayDay.toIntOrNull() ?: 0
@@ -209,7 +213,7 @@ internal fun AppSettingsScreen(
             }
         }
         SettingsCard("الخط") {
-            Text("حجم الخط: ${settings.fontSizeSp}", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
+            Text("حجم الخط: ${westernDigits(settings.fontSizeSp.toString())}", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { onSettingsChanged(settings.copy(fontSizeSp = (settings.fontSizeSp - 1).coerceAtLeast(12))) }, modifier = Modifier.weight(1f)) { Text("تصغير −") }
                 OutlinedButton(onClick = { onSettingsChanged(settings.copy(fontSizeSp = (settings.fontSizeSp + 1).coerceAtMost(24))) }, modifier = Modifier.weight(1f)) { Text("تكبير +") }
