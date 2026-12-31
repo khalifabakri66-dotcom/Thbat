@@ -133,6 +133,7 @@ object PersistentStatusNotification {
                 R.id.notification_prayer_time,
                 R.id.notification_prayer_name,
                 R.id.notification_prayer_value,
+                R.id.notification_prayer_icon,
                 R.id.notification_remaining,
                 R.id.notification_remaining_label
             )
@@ -142,11 +143,20 @@ object PersistentStatusNotification {
             setTextViewTextSize(R.id.notification_prayer_time, android.util.TypedValue.COMPLEX_UNIT_SP, (28f * scale).coerceIn(23f, 36f))
             setTextViewTextSize(R.id.notification_prayer_name, android.util.TypedValue.COMPLEX_UNIT_SP, (12f * scale).coerceIn(11f, 16f))
             setTextViewTextSize(R.id.notification_prayer_value, android.util.TypedValue.COMPLEX_UNIT_SP, (21f * scale).coerceIn(18f, 27f))
-            setTextViewTextSize(R.id.notification_remaining, android.util.TypedValue.COMPLEX_UNIT_SP, (15f * scale).coerceIn(13f, 20f))
+            setTextViewTextSize(R.id.notification_remaining, android.util.TypedValue.COMPLEX_UNIT_SP, (20f * scale).coerceIn(17f, 25f))
             setTextViewTextSize(R.id.notification_remaining_label, android.util.TypedValue.COMPLEX_UNIT_SP, (12f * scale).coerceIn(11f, 16f))
             setTextViewText(R.id.notification_hijri, "$weekday • $hijriLabel")
             setTextViewText(R.id.notification_prayer_name, "الصلاة القادمة")
-            setTextViewText(R.id.notification_prayer_value, nextPrayer?.prayer?.arabicName ?: "غير متاحة")
+            setTextViewText(R.id.notification_prayer_value, nextPrayer?.prayer?.arabicName?.let { "صلاة $it" } ?: "غير متاحة")
+            setTextViewText(R.id.notification_prayer_icon, when (nextPrayer?.prayer) {
+                PrayerName.FAJR -> "☀"
+                PrayerName.DHUHR -> "☼"
+                PrayerName.ASR -> "◷"
+                PrayerName.MAGHRIB -> "◒"
+                PrayerName.ISHA -> "☾"
+                PrayerName.SUNRISE -> "☀"
+                null -> "۞"
+            })
             setTextViewText(R.id.notification_prayer_time, nextPrayer?.dateTime?.format(timeFormatter) ?: "--:--")
             if (remaining != null) {
                 val base = SystemClock.elapsedRealtime() + remaining.toMillis()
