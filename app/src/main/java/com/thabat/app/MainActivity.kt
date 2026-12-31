@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.CompositionLocalProvider
+import com.thabat.app.ui.theme.ThabatTypography
 import com.thabat.app.data.location.SudanCityCatalog
 import com.thabat.app.data.prayer.PrayerTimesCalculator
 import com.thabat.app.domain.model.CityLocation
@@ -95,7 +96,7 @@ private fun ThabatApp() {
 
     var showSettings by remember { mutableStateOf(false) }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        MaterialTheme {
+        MaterialTheme(typography = ThabatTypography) {
             Surface(modifier = Modifier.fillMaxSize(), color = Cream) {
                 if (showSettings) {
                     SettingsScreen(
