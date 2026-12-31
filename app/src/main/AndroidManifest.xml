@@ -16,6 +16,7 @@
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-enabled persistent prayer countdown and date notification" />
         </service>
         <receiver android:name=".notifications.PrayerAlarmReceiver" android:exported="false" />
+        <receiver android:name=".notifications.BirthdayReminderReceiver" android:exported="false" />
         <receiver android:name=".notifications.BootCompletedReceiver" android:enabled="true" android:exported="false">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter>
         </receiver>

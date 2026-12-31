@@ -66,6 +66,7 @@ import com.thabat.app.audio.AdhanAudioPlayer
 import com.thabat.app.notifications.PrayerAlarmScheduler
 import com.thabat.app.notifications.PersistentPrayerService
 import com.thabat.app.notifications.ThabatNotifications
+import com.thabat.app.notifications.BirthdayReminderScheduler
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -117,6 +118,7 @@ private fun ThabatApp() {
 
     LaunchedEffect(selectedCityId, appSettings) {
         PrayerAlarmScheduler.scheduleNext(context, selectedCityId, appSettings)
+        BirthdayReminderScheduler.schedule(context)
         if (appSettings.persistentNotificationEnabled) PersistentPrayerService.start(context) else PersistentPrayerService.stop(context)
     }
 
