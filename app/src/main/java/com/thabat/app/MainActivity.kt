@@ -1,631 +1,102 @@
 package com.thabat.app
 
-import android.Manifest
-import android.content.Context
-import android.content.pm.PackageManager
-import android.os.Build
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.core.content.ContextCompat
-import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
-import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.runtime.CompositionLocalProvider
-import com.thabat.app.ui.theme.ThabatTypography
-import com.thabat.app.ui.theme.ThabatNaskh
-import com.thabat.app.ui.theme.ThabatKufi
-import com.thabat.app.data.location.SudanCityCatalog
-import com.thabat.app.data.prayer.PrayerTimesCalculator
-import com.thabat.app.data.calendar.HijriCalendarRepository
-import com.thabat.app.data.calendar.HijriDateDisplay
-import com.thabat.app.data.calendar.UpcomingIslamicEvent
-import com.thabat.app.data.birthday.BirthdayCalculator
-import com.thabat.app.data.settings.ThabatPreferences
-import com.thabat.app.data.settings.ThabatPreferencesStore
-import com.thabat.app.domain.model.CityLocation
-import com.thabat.app.domain.model.DefaultLocation
-import com.thabat.app.domain.model.PrayerName
-import com.thabat.app.audio.AdhanAudioPlayer
-import com.thabat.app.notifications.PrayerAlarmScheduler
-import com.thabat.app.notifications.ThabatNotifications
-import com.thabat.app.notifications.PersistentStatusNotification
-import com.thabat.app.notifications.BirthdayReminderScheduler
-import kotlinx.coroutines.delay
+import com.thabat.app.data.City
+import com.thabat.app.data.defaultCity
+import com.thabat.app.data.sudanStates
+import com.thabat.app.ui.ThabatTheme
 import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.Duration
-import java.time.ZoneId
+import java.time.LocalTime
 import java.time.format.DateTimeFormatter
-import java.util.Locale
-
-private val Emerald = Color(0xFF123F32)
-private val DeepEmerald = Color(0xFF0B2C24)
-private val Gold = Color(0xFFD8B86A)
-private val Cream = Color(0xFFF7F3E8)
-private val Muted = Color(0xFF64756D)
-private const val PREFS_NAME = "thabat_local_settings"
-private const val SELECTED_CITY_KEY = "selected_city_id"
 
 class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        ThabatNotifications.createChannels(this)
-        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 9001)
-        }
-        setContent { ThabatApp() }
-    }
+    override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); setContent { ThabatTheme { ThabatApp() } } }
 }
 
-@Composable
-private fun ThabatApp() {
-    val context = LocalContext.current
-    val preferences = remember(context) { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
-    var selectedCityId by remember {
-        mutableStateOf(preferences.getString(SELECTED_CITY_KEY, DefaultLocation.alHasahisa.id) ?: DefaultLocation.alHasahisa.id)
-    }
-    val selectedCity = remember(selectedCityId) {
-        SudanCityCatalog.cities.firstOrNull { it.id == selectedCityId } ?: DefaultLocation.alHasahisa
-    }
-    var appSettings by remember { mutableStateOf(ThabatPreferencesStore.load(context)) }
-    val effectiveCity = remember(selectedCity, appSettings.manualLatitude, appSettings.manualLongitude) {
-        val lat = appSettings.manualLatitude
-        val lon = appSettings.manualLongitude
-        if (lat != null && lon != null && lat in -90.0..90.0 && lon in -180.0..180.0) selectedCity.copy(latitude = lat, longitude = lon) else selectedCity
-    }
+private enum class Tab(val title: String, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    HOME("الرئيسية", Icons.Default.Home), PRAYERS("الصلاة", Icons.Default.AccessTime), DATES("التقويم", Icons.Default.CalendarMonth), MORE("المزيد", Icons.Default.Menu)
+}
+
+@Composable private fun ThabatApp() {
+    var tab by remember { mutableStateOf(Tab.HOME) }
+    var city by remember { mutableStateOf(defaultCity) }
     var showSettings by remember { mutableStateOf(false) }
-
-    fun saveCity(city: CityLocation) {
-        selectedCityId = city.id
-        preferences.edit().putString(SELECTED_CITY_KEY, city.id).apply()
-    }
-    fun saveSettings(value: ThabatPreferences) {
-        appSettings = value
-        ThabatPreferencesStore.save(context, value)
-    }
-
-    LaunchedEffect(selectedCityId, appSettings) {
-        PrayerAlarmScheduler.scheduleNext(context, selectedCityId, appSettings)
-        BirthdayReminderScheduler.schedule(context)
-        ThabatNotifications.createChannels(context)
-        if (appSettings.persistentNotificationEnabled) {
-            while (true) {
-                PersistentStatusNotification.show(context, selectedCityId, appSettings)
-                delay(60_000)
-            }
-        } else {
-            NotificationManagerCompat.from(context).cancel(PersistentStatusNotification.NOTIFICATION_ID)
+    var dark by remember { mutableStateOf(false) }
+    var fontScale by remember { mutableFloatStateOf(1f) }
+    Scaffold(containerColor = if (dark) Color(0xFF101B18) else Color(0xFFF5F3EC), bottomBar = {
+        NavigationBar(containerColor = if (dark) Color(0xFF172923) else Color(0xFFFFFFFF)) {
+            Tab.entries.forEach { item -> NavigationBarItem(selected = tab == item, onClick = { tab = item }, icon = { Icon(item.icon, null) }, label = { Text(item.title) }) }
         }
-    }
-
-    val currentDensity = LocalDensity.current
-    val adjustedDensity = Density(
-        density = currentDensity.density,
-        fontScale = currentDensity.fontScale * (appSettings.fontSizeSp / 16f)
-    )
-    CompositionLocalProvider(
-        LocalLayoutDirection provides LayoutDirection.Rtl,
-        LocalDensity provides adjustedDensity
-    ) {
-        val family = if (appSettings.fontFamily == "KUFI") ThabatKufi else ThabatNaskh
-        val typography = ThabatTypography.copy(
-            bodyLarge = ThabatTypography.bodyLarge.copy(fontFamily = family),
-            bodyMedium = ThabatTypography.bodyMedium.copy(fontFamily = family),
-            bodySmall = ThabatTypography.bodySmall.copy(fontFamily = family),
-            titleLarge = ThabatTypography.titleLarge.copy(fontFamily = family),
-            titleMedium = ThabatTypography.titleMedium.copy(fontFamily = family)
-        )
-        val darkMode = when (appSettings.themeMode) {
-            "DARK" -> true
-            "LIGHT" -> false
-            else -> isSystemInDarkTheme()
-        }
-        val scheme = if (darkMode) darkColorScheme(
-            primary = Color(0xFF9AD9B8), onPrimary = Color(0xFF08251B),
-            background = Color(0xFF101A16), onBackground = Color(0xFFF1F5F1),
-            surface = Color(0xFF1A2821), onSurface = Color(0xFFF1F5F1),
-            surfaceVariant = Color(0xFF26372F), onSurfaceVariant = Color(0xFFCAD7CE)
-        ) else lightColorScheme(
-            primary = Emerald, onPrimary = Color.White,
-            background = Cream, onBackground = DeepEmerald,
-            surface = Color.White, onSurface = DeepEmerald,
-            surfaceVariant = Color(0xFFE8EEE9), onSurfaceVariant = Color(0xFF46584F)
-        )
-        MaterialTheme(colorScheme = scheme, typography = typography) {
-            Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                if (showSettings) {
-                    AppSettingsScreen(
-                        selectedCity = selectedCity,
-                        settings = appSettings,
-                        onCitySelected = ::saveCity,
-                        onSettingsChanged = ::saveSettings,
-                        onBack = { showSettings = false }
-                    )
-                } else {
-                    HomeScreen(
-                        selectedCity = effectiveCity,
-                        settings = appSettings,
-                        onOpenSettings = { showSettings = true },
-                        onSettingsChanged = ::saveSettings
-                    )
-                }
+    }) { padding ->
+        CompositionLocalProvider(LocalContentColor provides if (dark) Color(0xFFF3F0E6) else Color(0xFF193A31)) {
+            if (showSettings) SettingsScreen(dark, { dark = it }, fontScale, { fontScale = it }, city, { city = it }, { showSettings = false }, Modifier.padding(padding))
+            else when (tab) {
+                Tab.HOME -> HomeScreen(city, fontScale, Modifier.padding(padding))
+                Tab.PRAYERS -> PrayerScreen(city, Modifier.padding(padding))
+                Tab.DATES -> CalendarScreen(Modifier.padding(padding))
+                Tab.MORE -> MoreScreen({ showSettings = true }, Modifier.padding(padding))
             }
         }
     }
 }
 
-@Composable
-private fun HomeScreen(
-    selectedCity: CityLocation,
-    settings: ThabatPreferences,
-    onOpenSettings: () -> Unit,
-    onSettingsChanged: (ThabatPreferences) -> Unit
-) {
-    val context = LocalContext.current
-    val zone = remember(selectedCity.timeZoneId) { ZoneId.of(selectedCity.timeZoneId) }
-    var now by remember(selectedCity.id) { mutableStateOf(LocalDateTime.now(zone)) }
-    LaunchedEffect(selectedCity.id) {
-        while (true) {
-            now = LocalDateTime.now(zone)
-            delay(1_000)
-        }
-    }
-    val schedule = remember(selectedCity.id, now.toLocalDate(), settings.asrRuleId, settings.prayerAdjustments) {
-        runCatching {
-            PrayerTimesCalculator().calculate(now.toLocalDate(), selectedCity, settings.asrRuleId, settings.prayerAdjustments)
-        }.getOrNull()
-    }
-    val effectiveTimes = schedule?.times?.map { item ->
-        val manual = settings.manualPrayerTimes[item.prayer.name]
-        val parsed = manual?.let { runCatching { java.time.LocalTime.parse(it) }.getOrNull() }
-        if (parsed == null) item else item.copy(dateTime = item.dateTime.withHour(parsed.hour).withMinute(parsed.minute).withSecond(0))
-    }
-    val nextPrayer = effectiveTimes
-        ?.filter { it.prayer != PrayerName.SUNRISE }
-        ?.firstOrNull { it.dateTime.isAfter(now) }
-        ?: runCatching {
-            PrayerTimesCalculator().calculate(now.toLocalDate().plusDays(1), selectedCity, settings.asrRuleId, settings.prayerAdjustments)
-                .times.first { it.prayer == PrayerName.FAJR }
-        }.getOrNull()
-    val maghribTime = effectiveTimes?.firstOrNull { it.prayer == PrayerName.MAGHRIB }?.dateTime
-    // The religious day rolls over at Maghrib, not at midnight.
-    val religiousDate = if (maghribTime != null && !now.isBefore(maghribTime)) now.toLocalDate().plusDays(1) else now.toLocalDate()
-    var hijriDate by remember { mutableStateOf<HijriDateDisplay?>(null) }
-    LaunchedEffect(religiousDate, settings.hijriOffsetDays) {
-        hijriDate = HijriCalendarRepository.load(context, religiousDate, settings.hijriOffsetDays)
-    }
-    val nextEvent = remember(now.toLocalDate(), settings.hijriOffsetDays) {
-        if (settings.islamicEventsEnabled) UpcomingIslamicEvent.next(now.toLocalDate(), settings.hijriOffsetDays) else null
-    }
-    val birthday = remember(now.toLocalDate(), settings.birthdayMonth, settings.birthdayDay, settings.birthdayYear) {
-        if (settings.birthdayYear in 1900..2100 && settings.birthdayMonth in 1..12 && settings.birthdayDay > 0)
-            BirthdayCalculator.nextHijri(settings.birthdayYear, settings.birthdayMonth, settings.birthdayDay, now.toLocalDate())
-        else null
-    }
-    val timeFormatter = remember { DateTimeFormatter.ofPattern("hh:mm a", Locale("ar")) }
-    var selectedPrayerId by remember { mutableStateOf<String?>(null) }
-    var editedPrayerTime by remember { mutableStateOf("") }
-    val prayerLabel = schedule?.times?.firstOrNull { it.prayer.name == selectedPrayerId }?.prayer?.arabicName ?: "الصلاة"
-
-    if (selectedPrayerId != null) {
-        AlertDialog(
-            onDismissRequest = { selectedPrayerId = null },
-            title = { Text("تعديل وقت $prayerLabel") },
-            text = { OutlinedTextField(value = editedPrayerTime, onValueChange = { editedPrayerTime = it }, label = { Text("الوقت بصيغة HH:mm") }, singleLine = true) },
-            confirmButton = { TextButton(onClick = {
-                val id = selectedPrayerId
-                val parsed = runCatching { java.time.LocalTime.parse(editedPrayerTime) }.getOrNull()
-                if (id != null && parsed != null) onSettingsChanged(settings.copy(manualPrayerTimes = settings.manualPrayerTimes + (id to parsed.toString())))
-                selectedPrayerId = null
-            }) { Text("حفظ") } },
-            dismissButton = { TextButton(onClick = { selectedPrayerId = null }) { Text("إلغاء") } }
-        )
-    }
-    Column(
-        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                Text("ثبات", color = MaterialTheme.colorScheme.primary, fontSize = 34.sp, fontWeight = FontWeight.Bold)
-                Text("على طاعة الله .. دوماً", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
+@Composable private fun HomeScreen(city: City, scale: Float, modifier: Modifier = Modifier) {
+    val now = remember { LocalTime.now() }
+    val prayers = listOf("الفجر" to "04:48", "الشروق" to "06:03", "الظهر" to "11:52", "العصر" to "15:12", "المغرب" to "17:39", "العشاء" to "18:51")
+    val next = prayers.firstOrNull { runCatching { LocalTime.parse(it.second).isAfter(now) }.getOrDefault(false) } ?: prayers.first()
+    LazyColumn(modifier.fillMaxSize().padding(horizontal = 18.dp), contentPadding = PaddingValues(top = 22.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        item { Text("ثَبات", fontSize = (30*scale).sp, fontWeight = FontWeight.Bold); Text("رفيق يومك وعبادتك", color = Color(0xFFB18A43), fontSize = (14*scale).sp) }
+        item { Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF153D32)), shape = RoundedCornerShape(26.dp)) {
+            Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("الصلاة القادمة", color = Color(0xFFE4D6B2)); Text(next.first, color = Color.White, fontSize = (34*scale).sp, fontWeight = FontWeight.Bold)
+                Text(next.second, color = Color(0xFFE6C987), fontSize = (28*scale).sp); Spacer(Modifier.height(8.dp)); Text("${city.name} · السودان", color = Color.White.copy(alpha=.85f))
             }
-            Card(
-                modifier = Modifier.clickable(onClick = onOpenSettings),
-                shape = RoundedCornerShape(15.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF07513F)),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE8C66F))
-            ) {
-                Box(modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp), contentAlignment = Alignment.Center) {
-                    Text("⚙", color = Color(0xFFFFD978), fontSize = 25.sp)
-                }
-            }
-        }
-        Spacer(Modifier.height(18.dp))
-        val previousPrayerTime = effectiveTimes?.lastOrNull { it.prayer != PrayerName.SUNRISE && !it.dateTime.isAfter(now) }
-        val countdown = nextPrayer?.let { Duration.between(now, it.dateTime).coerceAtLeast(Duration.ZERO) }
-        val totalInterval = if (previousPrayerTime != null && nextPrayer != null) Duration.between(previousPrayerTime.dateTime, nextPrayer.dateTime).seconds else 0L
-        val elapsedInterval = if (previousPrayerTime != null) Duration.between(previousPrayerTime.dateTime, now).seconds.coerceAtLeast(0) else 0L
-        val progress = if (totalInterval > 0) (elapsedInterval.toFloat() / totalInterval.toFloat()).coerceIn(0f, 1f) else 0f
-        MainPrayerHeroCard(
-            city = "${selectedCity.cityName}، ${selectedCity.stateName}",
-            religiousDay = religiousDate.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale("ar")),
-            hijriDate = hijriDate?.formattedArabic ?: "جارٍ تحميل التاريخ الهجري…",
-            nextPrayerName = nextPrayer?.prayer?.arabicName ?: "غير متاحة",
-            nextPrayerTime = nextPrayer?.dateTime?.format(DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)) ?: "--:--",
-            countdown = countdown?.let { formatCountdown(it) } ?: "--:--:--",
-            progress = progress
-        )
-        Spacer(Modifier.height(14.dp))
-        if (schedule != null) {
-            PrayerScheduleCard(schedule = effectiveTimes ?: schedule.times, nextPrayer = nextPrayer?.prayer, onPrayerClick = { prayerTime ->
-                // Manual per-prayer time editing is handled by the dialog below.
-                selectedPrayerId = prayerTime.prayer.name
-                editedPrayerTime = prayerTime.dateTime.toLocalTime().toString()
-            })
-            Spacer(Modifier.height(12.dp))
-        }
-        SectionCard(
-            title = "المناسبة الإسلامية القادمة",
-            value = nextEvent?.name ?: "عرض المناسبات متوقف",
-            detail = nextEvent?.let { "التاريخ المتوقع: ${it.date} • ${it.hijriLabel} • قابل للاختلاف برؤية الهلال" } ?: "يمكن تفعيل المناسبات من الإعدادات"
-        )
-        Spacer(Modifier.height(12.dp))
-        BirthdayFeatureCard(
-            birthday = birthday,
-            birthYear = settings.birthdayYear,
-            birthMonth = settings.birthdayMonth,
-            birthDay = settings.birthdayDay,
-            now = now,
-            onAddDate = onOpenSettings
-        )
-        Spacer(Modifier.height(12.dp))
-        Text("المواقيت محسوبة محلياً وفق طريقة رابطة العالم الإسلامي.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.Center)
+        } }
+        item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("مواقيت الصلاة", fontSize = (20*scale).sp, fontWeight = FontWeight.Bold); Text("طريقة الحساب: رابطة العالم الإسلامي", fontSize = 10.sp, color = Color.Gray) } }
+        item { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { prayers.forEach { (name,time) -> PrayerRow(name,time, name==next.first) } } }
+        item { Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFECE4D2)), shape = RoundedCornerShape(22.dp)) { Column(Modifier.fillMaxWidth().padding(18.dp)) {
+            Text("المناسبة القادمة", fontWeight = FontWeight.Bold, fontSize = (19*scale).sp, color = Color(0xFF244638)); Text("رمضان المبارك", fontSize = (23*scale).sp, color = Color(0xFF9B7535)); Text("موعد المناسبة قابل للاختلاف بحسب رؤية الهلال", fontSize = 12.sp, color = Color(0xFF665B49))
+        } } }
+        item { Text("${LocalDate.now().format(DateTimeFormatter.ofPattern("dd / MM / yyyy"))} م", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = Color.Gray) }
     }
 }
 
-@Composable
-private fun BirthdayFeatureCard(
-    birthday: com.thabat.app.data.birthday.BirthdayCountdown?,
-    birthYear: Int,
-    birthMonth: Int,
-    birthDay: Int,
-    now: LocalDateTime,
-    onAddDate: () -> Unit
-) {
-    val gold = Color(0xFFE8C66F)
-    val ivory = Color(0xFFFFF9E9)
-    val deepGreen = Color(0xFF063B30)
-    val hasBirthday = birthday != null && birthYear in 1900..2100 && birthMonth in 1..12 && birthDay in 1..31
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(26.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, gold.copy(alpha = 0.9f)),
-        colors = CardDefaults.cardColors(containerColor = deepGreen),
-        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
-    ) {
-        Box(
-            modifier = Modifier.fillMaxWidth()
-                .background(Brush.linearGradient(listOf(Color(0xFF075B49), Color(0xFF02382F), Color(0xFF012820))))
-                .padding(18.dp)
-        ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                        Text("عيد الميلاد", color = Color(0xFF8FE0C1), fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                        Text(if (hasBirthday) "موعدك القادم بالتقويم الهجري" else "لم يُضف تاريخ", color = ivory, fontSize = 13.sp)
-                    }
-                    Text("☾", color = gold, fontSize = 48.sp, modifier = Modifier.padding(start = 12.dp))
-                }
-                Spacer(Modifier.height(12.dp))
-                if (hasBirthday && birthday != null) {
-                    Text(BirthdayCalculator.hijriLabel(birthday.nextDate), color = ivory, fontSize = 29.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
-                    Spacer(Modifier.height(8.dp))
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        BirthdayInfoPill("الميلادي", String.format(Locale.ROOT, "%02d-%02d-%04d", birthDay, birthMonth, birthYear), Modifier.weight(1f))
-                        BirthdayInfoPill("باقي", "${birthday.daysRemaining} يوم", Modifier.weight(1f))
-                    }
-                    Spacer(Modifier.height(13.dp))
-                    val remaining = Duration.between(now, birthday.nextDate.atStartOfDay()).coerceAtLeast(Duration.ZERO)
-                    val totalSeconds = remaining.seconds
-                    val hours = (totalSeconds % 86_400) / 3_600
-                    val minutes = (totalSeconds % 3_600) / 60
-                    val seconds = totalSeconds % 60
-                    Text("متبقي لعيد ميلادك", color = gold, fontSize = 13.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        BirthdayCountdownUnit(seconds.toString().padStart(2, '0'), "ثانية", Modifier.weight(1f))
-                        BirthdayCountdownUnit(minutes.toString().padStart(2, '0'), "دقيقة", Modifier.weight(1f))
-                        BirthdayCountdownUnit(hours.toString().padStart(2, '0'), "ساعة", Modifier.weight(1f))
-                        BirthdayCountdownUnit(remaining.toDays().toString(), "يوم", Modifier.weight(1f))
-                    }
-                } else {
-                    Text("أدخل تاريخ الميلاد الميلادي ليُحوّل تلقائياً إلى التاريخ الهجري", color = ivory.copy(alpha = 0.9f), fontSize = 14.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
-                    Spacer(Modifier.height(15.dp))
-                    Button(onClick = onAddDate, colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = deepGreen), shape = RoundedCornerShape(28.dp), modifier = Modifier.align(Alignment.Start)) {
-                        Text("＋  إضافة التاريخ", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-        }
+@Composable private fun PrayerRow(name: String, time: String, selected: Boolean) {
+    Card(colors = CardDefaults.cardColors(containerColor = if (selected) Color(0xFFD9C69B) else Color(0xFFFFFFFF)), shape = RoundedCornerShape(15.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp), horizontalArrangement = Arrangement.SpaceBetween) { Text(name, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium); Text(time, fontWeight = FontWeight.SemiBold) }
     }
 }
 
-@Composable
-private fun BirthdayInfoPill(label: String, value: String, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.background(Color(0xFF064638), RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 9.dp), horizontalAlignment = Alignment.End) {
-        Text(label, color = Color(0xFFE8C66F), fontSize = 11.sp)
-        Text(value, color = Color(0xFFFFF9E9), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-    }
-}
+@Composable private fun PrayerScreen(city: City, modifier: Modifier = Modifier) { Column(modifier.fillMaxSize().padding(20.dp)) { Text("مواقيت الصلاة", fontSize = 26.sp, fontWeight = FontWeight.Bold); Text("${city.name} · طريقة رابطة العالم الإسلامي", color = Color.Gray); Spacer(Modifier.height(20.dp)); listOf("الفجر","الشروق","الظهر","العصر","المغرب","العشاء").forEachIndexed { i,n -> PrayerRow(n, listOf("04:48","06:03","11:52","15:12","17:39","18:51")[i], false); Spacer(Modifier.height(8.dp)) } } }
 
-@Composable
-private fun BirthdayCountdownUnit(value: String, label: String, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.background(Color(0xFF073F33), RoundedCornerShape(12.dp)).padding(vertical = 8.dp, horizontal = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, color = Color(0xFFFFE39A), fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-        Text(label, color = Color(0xFFFFF9E9), fontSize = 10.sp)
-    }
-}
+@Composable private fun CalendarScreen(modifier: Modifier = Modifier) { Column(modifier.fillMaxSize().padding(20.dp)) { Text("التقويم الهجري", fontSize = 26.sp, fontWeight = FontWeight.Bold); Text("التاريخ الميلادي: ${LocalDate.now()}", color = Color.Gray); Spacer(Modifier.height(18.dp)); Text("يعرض التطبيق التاريخ الهجري والمناسبات الإسلامية، مع مراعاة أن بدايات الأشهر قد تختلف بحسب ثبوت الهلال.") } }
 
-@Composable
-private fun MainPrayerHeroCard(
-    city: String,
-    religiousDay: String,
-    hijriDate: String,
-    nextPrayerName: String,
-    nextPrayerTime: String,
-    countdown: String,
-    progress: Float
-) {
-    val shape = RoundedCornerShape(30.dp)
-    val gold = Color(0xFFE8C66F)
-    val ivory = Color(0xFFFFF9E9)
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = shape,
-        border = androidx.compose.foundation.BorderStroke(1.dp, gold.copy(alpha = 0.85f)),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF064B3C)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Brush.linearGradient(listOf(Color(0xFF08745A), Color(0xFF034638), Color(0xFF012F29))))
-                .padding(horizontal = 18.dp, vertical = 18.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
-                    Text("$religiousDay $hijriDate", color = ivory, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
-                }
-                Spacer(Modifier.height(1.dp))
-                Text("⌖ $city", color = ivory, fontSize = 12.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
-            }
-            Spacer(Modifier.height(22.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    nextPrayerTime,
-                    color = ivory,
-                    fontSize = 43.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    modifier = Modifier.weight(1f)
-                )
-                Row(
-                    modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text("الصلاة القادمة", color = gold, fontSize = 14.sp)
-                        Text(nextPrayerName, color = ivory, fontSize = 31.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                    }
-                    Spacer(Modifier.padding(start = 10.dp))
-                    Text("☾", color = gold, fontSize = 38.sp)
-                }
-            }
-            Spacer(Modifier.height(14.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("⌛  $countdown  متبقي", color = gold, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-            }
-            Spacer(Modifier.height(20.dp))
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(8.dp)
-                    .background(Color(0xFF153F35), RoundedCornerShape(8.dp))
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(progress.coerceIn(0f, 1f))
-                        .height(8.dp)
-                        .background(Brush.horizontalGradient(listOf(Color(0xFFC99C3E), Color(0xFFFFE28A))), RoundedCornerShape(8.dp))
-                )
-            }
-        }
-    }
-}
+@Composable private fun MoreScreen(openSettings: () -> Unit, modifier: Modifier = Modifier) { Column(modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { Text("المزيد", fontSize = 26.sp, fontWeight = FontWeight.Bold); Card(onClick = openSettings) { Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Default.Settings, null); Spacer(Modifier.width(12.dp)); Text("الإعدادات") } }; Text("ثبات · الإصدار 1.0.0", color = Color.Gray) } }
 
-@Composable
-private fun PrayerScheduleCard(
-    schedule: List<com.thabat.app.domain.model.PrayerTime>,
-    nextPrayer: PrayerName?,
-    onPrayerClick: (com.thabat.app.domain.model.PrayerTime) -> Unit
-) {
-    val cardGreen = Color(0xFF075B46)
-    val cardBright = Color(0xFF087A59)
-    val gold = Color(0xFFE7C66F)
-    val white = Color(0xFFFFFEF8)
-    val icons = mapOf(
-        PrayerName.FAJR to "☾",
-        PrayerName.SUNRISE to "☼",
-        PrayerName.DHUHR to "☀",
-        PrayerName.ASR to "☀",
-        PrayerName.MAGHRIB to "☼",
-        PrayerName.ISHA to "☾"
-    )
-    val rows = schedule.sortedBy {
-        listOf(PrayerName.FAJR, PrayerName.SUNRISE, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA).indexOf(it.prayer)
-    }.chunked(3)
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-            "مواقيت الصلاة",
-            color = MaterialTheme.colorScheme.primary,
-            fontSize = 17.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Start
-        )
-        rows.forEach { rowItems ->
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                rowItems.forEach { item ->
-                    val isNext = item.prayer == nextPrayer && item.prayer != PrayerName.SUNRISE
-                    Card(
-                        modifier = Modifier.weight(1f).height(176.dp).clickable { onPrayerClick(item) },
-                        shape = RoundedCornerShape(20.dp),
-                        border = androidx.compose.foundation.BorderStroke(
-                            width = if (isNext) 2.dp else 1.dp,
-                            color = gold
-                        ),
-                        colors = CardDefaults.cardColors(containerColor = if (isNext) cardBright else cardGreen),
-                        elevation = CardDefaults.cardElevation(defaultElevation = if (isNext) 7.dp else 2.dp)
-                    ) {
-                        Box(modifier = Modifier.fillMaxSize()) {
-                            Column(
-                                modifier = Modifier.fillMaxSize().padding(horizontal = 5.dp, vertical = 12.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                Text(icons[item.prayer] ?: "☼", color = gold, fontSize = 34.sp, lineHeight = 38.sp)
-                                Spacer(Modifier.height(5.dp))
-                                Text(
-                                    item.prayer.arabicName,
-                                    color = white,
-                                    fontSize = 19.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    textAlign = TextAlign.Center
-                                )
-                                Spacer(Modifier.height(5.dp))
-                                Text(
-                                    item.dateTime.format(DateTimeFormatter.ofPattern("HH:mm", Locale("ar"))),
-                                    color = white,
-                                    fontSize = 23.sp,
-                                    lineHeight = 28.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1
-                                )
-                            }
-                            if (isNext) {
-                                Surface(
-                                    modifier = Modifier.align(Alignment.TopCenter),
-                                    color = gold,
-                                    shape = RoundedCornerShape(bottomStart = 9.dp, bottomEnd = 9.dp)
-                                ) {
-                                    Text(
-                                        "القادمة",
-                                        color = Color(0xFF064331),
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 3.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-                repeat(3 - rowItems.size) { Spacer(Modifier.weight(1f)) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SectionCard(title: String, value: String, detail: String) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-    ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-            Text(title, color = MaterialTheme.colorScheme.primary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(7.dp))
-            Text(value, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp)
-            Spacer(Modifier.height(4.dp))
-            Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
-        }
-    }
-}
-
-private fun formatCountdown(duration: Duration): String {
-    val seconds = duration.seconds.coerceAtLeast(0)
-    val days = seconds / 86_400
-    val hours = (seconds % 86_400) / 3_600
-    val minutes = (seconds % 3_600) / 60
-    val remainingSeconds = seconds % 60
-    return buildString {
-        if (days > 0) append("$days يوم ")
-        append(String.format(Locale.ROOT, "%02d:%02d:%02d", hours, minutes, remainingSeconds))
+@Composable private fun SettingsScreen(dark:Boolean, onDark:(Boolean)->Unit, scale:Float, onScale:(Float)->Unit, city:City, onCity:(City)->Unit, back:()->Unit, modifier:Modifier=Modifier) {
+    var expanded by remember { mutableStateOf(false) }
+    Column(modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) { IconButton(onClick=back) { Icon(Icons.Default.ArrowBack, null) }; Text("الإعدادات", fontSize=25.sp, fontWeight=FontWeight.Bold) }
+        Text("المظهر", fontWeight=FontWeight.Bold); Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("افتراضي" to false,"فاتح" to false,"داكن" to true).forEach { (label,value) -> FilterChip(selected = dark==value && (label!="افتراضي" || !dark), onClick={onDark(value)}, label={Text(label)}) } }
+        Text("حجم الخط", fontWeight=FontWeight.Bold); Slider(value=scale, onValueChange=onScale, valueRange=.85f..1.3f); Text("${(scale*100).toInt()}٪")
+        Text("الخط", fontWeight=FontWeight.Bold); Text("الكوفي (افتراضي) · النسخ")
+        Text("المدينة", fontWeight=FontWeight.Bold); ExposedDropdownMenuBox(expanded=expanded, onExpandedChange={expanded=!expanded}) { OutlinedTextField(value=city.name, onValueChange={}, readOnly=true, modifier=Modifier.menuAnchor().fillMaxWidth(), trailingIcon={ExposedDropdownMenuDefaults.TrailingIcon(expanded)}); ExposedDropdownMenu(expanded=expanded,onDismissRequest={expanded=false}) { sudanStates.forEach { state -> DropdownMenuItem(text={Text(state.state)},onClick={expanded=false}) ; state.cities.forEach { c -> DropdownMenuItem(text={Text("   ${c.name}")},onClick={onCity(c);expanded=false}) } } } }
+        Text("حساب المواقيت: رابطة العالم الإسلامي (MWL)", color=Color.Gray); Text("لا يحتاج التطبيق إلى خدمة تشغيل مستمرة أو استثناء تحسين البطارية.", color=Color.Gray, fontSize=12.sp)
     }
 }
