@@ -75,8 +75,8 @@ object ThabatPreferencesStore {
             .putInt("font_size_sp", value.fontSizeSp.coerceIn(12, 24))
             .putString("font_family", value.fontFamily)
             .putBoolean("automatic_location", value.automaticLocationEnabled)
-        value.manualLatitude?.let { editor.putString("manual_latitude", it.toString()) } ?: editor.remove("manual_latitude")
-        value.manualLongitude?.let { editor.putString("manual_longitude", it.toString()) } ?: editor.remove("manual_longitude")
+        if (value.manualLatitude == null) editor.remove("manual_latitude") else editor.putString("manual_latitude", value.manualLatitude.toString())
+        if (value.manualLongitude == null) editor.remove("manual_longitude") else editor.putString("manual_longitude", value.manualLongitude.toString())
         listOf("FAJR", "DHUHR", "ASR", "MAGHRIB", "ISHA").forEach { id ->
             value.manualPrayerTimes[id]?.let { editor.putString("manual_time_$id", it) }
                 ?: editor.remove("manual_time_$id")
