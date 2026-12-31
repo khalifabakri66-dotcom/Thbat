@@ -51,6 +51,7 @@ import com.thabat.app.domain.model.DefaultLocation
 import com.thabat.app.domain.model.PrayerName
 import kotlinx.coroutines.delay
 import java.time.LocalDateTime
+import java.time.Duration
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -123,7 +124,7 @@ private fun HomeScreen(
     LaunchedEffect(selectedCity.id) {
         while (true) {
             now = LocalDateTime.now(zone)
-            delay(60_000)
+            delay(1_000)
         }
     }
 
@@ -193,7 +194,7 @@ private fun HomeScreen(
             value = nextPrayer?.let {
                 "${it.prayer.arabicName} — ${it.dateTime.format(timeFormatter)}"
             } ?: "تعذر حساب موعد الصلاة",
-            detail = "طريقة الحساب: رابطة العالم الإسلامي"
+            detail = nextPrayer?.let { "المتبقي: ${formatCountdown(Duration.between(now, it.dateTime))}" } ?: "طريقة الحساب: رابطة العالم الإسلامي"
         )
         Spacer(Modifier.height(12.dp))
 
@@ -393,5 +394,18 @@ private fun SettingsScreen(
                 }
             }
         }
+    }
+}
+
+
+private fun formatCountdown(duration: Duration): String {
+    val seconds = duration.seconds.coerceAtLeast(0)
+    val days = seconds / 86_400
+    val hours = (seconds % 86_400) / 3_600
+    val minutes = (seconds % 3_600) / 60
+    val remainingSeconds = seconds % 60
+    return buildString {
+        if (days > 0) append("$days يوم ")
+        append(String.format(Locale.ROOT, "%02d:%02d:%02d", hours, minutes, remainingSeconds))
     }
 }
