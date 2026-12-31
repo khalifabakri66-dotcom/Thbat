@@ -69,6 +69,7 @@ object PersistentStatusNotification {
         )
         val fallbackCompact = RemoteViews(context.packageName, R.layout.notification_persistent).apply {
             setTextViewText(R.id.notification_hijri, "ثبات • جارٍ تحديث التاريخ")
+            setTextViewText(R.id.notification_hijri_day, "--")
             setTextViewText(R.id.notification_prayer_name, "الصلاة القادمة")
             setTextViewText(R.id.notification_prayer_value, "جارٍ تحديث بيانات الصلاة")
             setTextViewText(R.id.notification_prayer_icon, "۞")
@@ -176,6 +177,7 @@ object PersistentStatusNotification {
             }
             val textIds = intArrayOf(
                 R.id.notification_hijri,
+                R.id.notification_hijri_day,
                 R.id.notification_prayer_time,
                 R.id.notification_prayer_name,
                 R.id.notification_prayer_value,
@@ -191,7 +193,8 @@ object PersistentStatusNotification {
             setTextViewTextSize(R.id.notification_prayer_value, android.util.TypedValue.COMPLEX_UNIT_SP, (21f * scale).coerceIn(18f, 27f))
             setTextViewTextSize(R.id.notification_remaining, android.util.TypedValue.COMPLEX_UNIT_SP, (20f * scale).coerceIn(17f, 25f))
             setTextViewTextSize(R.id.notification_remaining_label, android.util.TypedValue.COMPLEX_UNIT_SP, (12f * scale).coerceIn(11f, 16f))
-            setTextViewText(R.id.notification_hijri, "$weekday • $hijriLabel")
+            setTextViewText(R.id.notification_hijri, "$weekday • ${hijriMonths.getOrElse(hijriDate.month - 1) { "الشهر" }}")
+            setTextViewText(R.id.notification_hijri_day, westernDigits(hijriDate.day.toString()))
             setTextViewText(R.id.notification_prayer_name, "الصلاة القادمة")
             setTextViewText(R.id.notification_prayer_value, nextPrayer?.prayer?.arabicName?.let { "صلاة $it" } ?: "غير متاحة")
             setTextViewText(R.id.notification_prayer_icon, when (nextPrayer?.prayer) {
@@ -225,6 +228,7 @@ object PersistentStatusNotification {
             }
             intArrayOf(
                 R.id.notification_hijri,
+                R.id.notification_hijri_day,
                 R.id.notification_prayer_time,
                 R.id.notification_prayer_name,
                 R.id.notification_prayer_value,
