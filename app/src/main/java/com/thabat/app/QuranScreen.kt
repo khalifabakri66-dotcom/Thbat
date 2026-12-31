@@ -183,8 +183,8 @@ fun QuranScreen() {
         }
     }
 
-    LaunchedEffect(current, surah?.number, ayahs.size, surahs.size) {
-        if (current in ayahs.indices) listState.animateScrollToItem((surahs.size + 2 + current).coerceAtLeast(0))
+    LaunchedEffect(current, surah?.number, ayahs.size) {
+        if (current in ayahs.indices) listState.animateScrollToItem(current)
     }
 
     Column(
