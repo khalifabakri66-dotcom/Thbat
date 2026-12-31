@@ -713,11 +713,11 @@ private fun MainPrayerHeroCard(
                 Text(
                     nextPrayerTime,
                     color = ivory,
-                    fontSize = 32.sp,
-                    lineHeight = 38.sp,
+                    fontSize = 24.sp,
+                    lineHeight = 30.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.Start,
+                    textAlign = TextAlign.End,
                     softWrap = true
                 )
             }
@@ -734,7 +734,7 @@ private fun MainPrayerHeroCard(
                     lineHeight = 23.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Start,
+                    textAlign = TextAlign.End,
                     softWrap = true
                 )
             }
