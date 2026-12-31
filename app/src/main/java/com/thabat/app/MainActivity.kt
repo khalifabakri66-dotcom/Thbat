@@ -8,11 +8,9 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.lifecycle.lifecycleScope
 import androidx.activity.compose.setContent
 import androidx.core.content.ContextCompat
-import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
+import android.app.NotificationManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -90,10 +88,8 @@ import com.thabat.app.domain.model.PrayerName
 import com.thabat.app.audio.AdhanAudioPlayer
 import com.thabat.app.notifications.PrayerAlarmScheduler
 import com.thabat.app.notifications.ThabatNotifications
-import com.thabat.app.notifications.PersistentStatusNotification
 import com.thabat.app.notifications.BirthdayReminderScheduler
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.Duration
@@ -116,6 +112,10 @@ private const val SELECTED_CITY_KEY = "selected_city_id"
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Remove legacy persistent-prayer and Quran playback notifications from prior installs.
+        getSystemService(NotificationManager::class.java).cancel(5200)
+        getSystemService(NotificationManager::class.java).cancel(4207)
+        stopService(Intent(this, com.thabat.app.quran.QuranPlaybackService::class.java))
         ThabatNotifications.createChannels(this)
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 9001)
@@ -123,44 +123,7 @@ class MainActivity : ComponentActivity() {
         setContent { ThabatApp() }
     }
 
-    override fun onResume() {
-        super.onResume()
-        val settings = ThabatPreferencesStore.load(this)
-        if (!settings.persistentNotificationEnabled) return
-        if (Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) return
-        lifecycleScope.launch {
-            runCatching {
-                PersistentStatusNotification.show(
-                    this@MainActivity,
-                    ThabatPreferencesStore.selectedCityId(this@MainActivity),
-                    settings
-                )
-            }.onFailure { android.util.Log.e("ThabatNotification", "Failed to publish persistent notification on resume", it) }
-        }
-    }
 
-    // Re-publish the persistent notification immediately after runtime permission is granted.
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<String>,
-        grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == 9001 && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
-            val settings = ThabatPreferencesStore.load(this)
-            if (settings.persistentNotificationEnabled) {
-                lifecycleScope.launch {
-                    PersistentStatusNotification.show(
-                        this@MainActivity,
-                        ThabatPreferencesStore.selectedCityId(this@MainActivity),
-                        settings
-                    )
-                }
-            }
-        }
-    }
 }
 
 @Composable
@@ -180,7 +143,6 @@ private fun ThabatApp() {
         if (lat != null && lon != null && lat in -90.0..90.0 && lon in -180.0..180.0) selectedCity.copy(latitude = lat, longitude = lon) else selectedCity
     }
     var showSettings by remember { mutableStateOf(false) }
-    var selectedTab by remember { mutableStateOf("HOME") }
 
     fun saveCity(city: CityLocation) {
         selectedCityId = city.id
@@ -195,16 +157,6 @@ private fun ThabatApp() {
         PrayerAlarmScheduler.scheduleNext(context, selectedCityId, appSettings)
         BirthdayReminderScheduler.schedule(context)
         ThabatNotifications.createChannels(context)
-        if (appSettings.persistentNotificationEnabled) {
-            while (true) {
-                runCatching {
-                    PersistentStatusNotification.show(context, selectedCityId, appSettings)
-                }.onFailure { android.util.Log.e("ThabatNotification", "Persistent notification update failed", it) }
-                delay(15_000)
-            }
-        } else {
-            NotificationManagerCompat.from(context).cancel(PersistentStatusNotification.NOTIFICATION_ID)
-        }
     }
 
     val currentDensity = LocalDensity.current
@@ -262,8 +214,7 @@ private fun ThabatApp() {
                 } else {
                     Column(modifier = Modifier.fillMaxSize()) {
                         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                            if (selectedTab == "QURAN") QuranScreen()
-                            else HomeScreen(
+                            HomeScreen(
                                 selectedCity = effectiveCity,
                                 settings = appSettings,
                                 onOpenSettings = { showSettings = true },
@@ -272,17 +223,10 @@ private fun ThabatApp() {
                         }
                         Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 3.dp) {
                             Row(modifier = Modifier.fillMaxWidth().height(58.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Column(modifier = Modifier.weight(1f).fillMaxSize().clickable { selectedTab = "HOME" }
-                                    .background(if (selectedTab == "HOME") MaterialTheme.colorScheme.primary.copy(alpha = 0.10f) else Color.Transparent),
+                                Column(modifier = Modifier.fillMaxSize(),
                                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                     Text("⌂", fontSize = 21.sp, color = MaterialTheme.colorScheme.primary)
                                     Text("الرئيسية", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface)
-                                }
-                                Column(modifier = Modifier.weight(1f).fillMaxSize().clickable { selectedTab = "QURAN" }
-                                    .background(if (selectedTab == "QURAN") MaterialTheme.colorScheme.primary.copy(alpha = 0.10f) else Color.Transparent),
-                                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                                    Text("۞", fontSize = 20.sp, color = MaterialTheme.colorScheme.primary)
-                                    Text("القرآن", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface)
                                 }
                             }
                         }
