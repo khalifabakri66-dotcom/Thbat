@@ -368,7 +368,8 @@ private fun BirthdayFeatureCard(
     val ivory = if (isDark) Color(0xFFFFF9E9) else Color(0xFF173D31)
     val deepGreen = if (isDark) Color(0xFF063B30) else Color(0xFFF6F0E2)
     val cardGradient = if (isDark) listOf(Color(0xFF075B49), Color(0xFF02382F), Color(0xFF012820)) else listOf(Color(0xFFFFFDF7), Color(0xFFF6F0E2), Color(0xFFEDE4D1))
-    val hasBirthday = birthday != null && birthYear in 1900..2100 && birthMonth in 1..12 && birthDay in 1..31
+    val birthDate = runCatching { LocalDate.of(birthYear, birthMonth, birthDay) }.getOrNull()
+    val hasBirthday = birthday != null && birthDate != null
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
@@ -437,28 +438,20 @@ private fun BirthdayFeatureCard(
                     )
                 }
                 val age = java.time.Period.between(
-                    LocalDate.of(birthYear, birthMonth, birthDay),
+                    birthDate!!,
                     now.toLocalDate()
                 ).years.coerceAtLeast(0)
+                BirthdayInfoPill(
+                    "تاريخ الميلاد",
+                    String.format(Locale.ROOT, "%02d-%02d-%04d", birthDay, birthMonth, birthYear),
+                    Modifier.fillMaxWidth()
+                )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
-                    BirthdayInfoPill(
-                        "العمر",
-                        "${westernDigits(age.toString())} سنة",
-                        Modifier.weight(1f)
-                    )
-                    BirthdayInfoPill(
-                        "تاريخ الميلاد",
-                        String.format(Locale.ROOT, "%02d-%02d-%04d", birthDay, birthMonth, birthYear),
-                        Modifier.weight(1.35f)
-                    )
-                    BirthdayInfoPill(
-                        "المتبقي",
-                        "${westernDigits(birthday.daysRemaining.toString())} يوم",
-                        Modifier.weight(1f)
-                    )
+                    BirthdayInfoPill("العمر", "${westernDigits(age.toString())} سنة", Modifier.weight(1f))
+                    BirthdayInfoPill("المتبقي", "${westernDigits(birthday.daysRemaining.toString())} يوم", Modifier.weight(1f))
                 }
                 val remaining = Duration.between(now, birthday.nextDate.atStartOfDay())
                     .coerceAtLeast(Duration.ZERO)
@@ -715,85 +708,86 @@ private fun PrayerScheduleCard(
     val cardGreen = if (isDark) Color(0xFF1B3229) else Color(0xFFFFFCF5)
     val cardBright = if (isDark) Color(0xFF315E4D) else Color(0xFFE5EFE5)
     val gold = MaterialTheme.colorScheme.secondary
-    val white = MaterialTheme.colorScheme.onSurface
+    val textColor = MaterialTheme.colorScheme.onSurface
+    val orderedPrayers = listOf(PrayerName.FAJR, PrayerName.SUNRISE, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA)
     val icons = mapOf(
-        PrayerName.FAJR to "☾",
-        PrayerName.SUNRISE to "☼",
-        PrayerName.DHUHR to "☀",
-        PrayerName.ASR to "☀",
-        PrayerName.MAGHRIB to "☼",
-        PrayerName.ISHA to "☾"
+        PrayerName.FAJR to "☾", PrayerName.SUNRISE to "☼", PrayerName.DHUHR to "☀",
+        PrayerName.ASR to "☀", PrayerName.MAGHRIB to "☼", PrayerName.ISHA to "☾"
     )
-    val rows = schedule.sortedBy {
-        listOf(PrayerName.FAJR, PrayerName.SUNRISE, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA).indexOf(it.prayer)
-    }.chunked(3)
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-            "مواقيت الصلاة",
-            color = MaterialTheme.colorScheme.primary,
-            fontSize = 17.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Start
-        )
-        rows.forEach { rowItems ->
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                rowItems.forEach { item ->
-                    val isNext = item.prayer == nextPrayer && item.prayer != PrayerName.SUNRISE
-                    Card(
-                        modifier = Modifier.weight(1f).defaultMinSize(minHeight = 88.dp).wrapContentHeight().clickable { onPrayerClick(item) },
-                        shape = RoundedCornerShape(20.dp),
-                        border = androidx.compose.foundation.BorderStroke(
-                            width = if (isNext) 2.dp else 1.dp,
-                            color = gold
-                        ),
-                        colors = CardDefaults.cardColors(containerColor = if (isNext) cardBright else cardGreen),
-                        elevation = CardDefaults.cardElevation(defaultElevation = if (isNext) 7.dp else 2.dp)
-                    ) {
-                        Box(modifier = Modifier.fillMaxWidth().wrapContentHeight()) {
+    val orderedSchedule = schedule.sortedBy {
+        orderedPrayers.indexOf(it.prayer).let { index -> if (index < 0) Int.MAX_VALUE else index }
+    }
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, gold.copy(alpha = 0.75f)),
+        colors = CardDefaults.cardColors(containerColor = cardGreen),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                "مواقيت الصلاة",
+                color = MaterialTheme.colorScheme.primary,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Start
+            )
+            orderedSchedule.chunked(3).forEach { rowItems ->
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    rowItems.forEach { item ->
+                        val isNext = item.prayer == nextPrayer && item.prayer != PrayerName.SUNRISE
+                        val isSunrise = item.prayer == PrayerName.SUNRISE
+                        Card(
+                            modifier = Modifier.weight(1f).defaultMinSize(minHeight = 82.dp).clickable { onPrayerClick(item) },
+                            shape = RoundedCornerShape(15.dp),
+                            border = androidx.compose.foundation.BorderStroke(
+                                width = if (isNext) 2.dp else 1.dp,
+                                color = if (isNext) gold else gold.copy(alpha = 0.22f)
+                            ),
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (isNext) cardBright else cardGreen.copy(alpha = if (isDark) 0.92f else 0.78f)
+                            ),
+                            elevation = CardDefaults.cardElevation(defaultElevation = if (isNext) 4.dp else 0.dp)
+                        ) {
                             Column(
-                                modifier = Modifier.fillMaxWidth().wrapContentHeight().padding(horizontal = 4.dp, vertical = 8.dp),
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 3.dp, vertical = 9.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
+                                verticalArrangement = Arrangement.spacedBy(3.dp)
                             ) {
-                                Text(icons[item.prayer] ?: "☼", color = gold, fontSize = 20.sp, lineHeight = 22.sp)
-                                Spacer(Modifier.height(1.dp))
+                                Text(icons[item.prayer] ?: "☼", color = gold, fontSize = 17.sp, lineHeight = 20.sp)
                                 Text(
                                     item.prayer.arabicName,
-                                    color = white,
-                                    fontSize = 14.sp,
+                                    color = textColor,
+                                    fontSize = 13.sp,
+                                    lineHeight = 17.sp,
                                     fontWeight = FontWeight.Bold,
-                                    textAlign = TextAlign.Center
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 2
                                 )
-                                Spacer(Modifier.height(1.dp))
                                 Text(
                                     item.dateTime.format(DateTimeFormatter.ofPattern("hh:mm a", Locale.US)),
-                                    color = white,
-                                    fontSize = 16.sp,
-                                    lineHeight = 19.sp,
+                                    color = textColor,
+                                    fontSize = 14.sp,
+                                    lineHeight = 18.sp,
                                     fontWeight = FontWeight.Bold,
-                                    maxLines = 1
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 1,
+                                    softWrap = false
                                 )
-                            }
-                            if (isNext) {
-                                Surface(
-                                    modifier = Modifier.align(Alignment.TopCenter),
-                                    color = gold,
-                                    shape = RoundedCornerShape(bottomStart = 9.dp, bottomEnd = 9.dp)
-                                ) {
-                                    Text(
-                                        "القادمة",
-                                        color = Color(0xFF064331),
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 3.dp)
-                                    )
+                                if (isNext) {
+                                    Text("الصلاة القادمة", color = if (isDark) Color(0xFFFFE3A0) else Color(0xFF79551C), fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                } else if (isSunrise) {
+                                    Text("شروق الشمس", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, maxLines = 1)
                                 }
                             }
                         }
                     }
+                    repeat((3 - rowItems.size).coerceAtLeast(0)) { Spacer(Modifier.weight(1f)) }
                 }
-                repeat(3 - rowItems.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
@@ -805,49 +799,53 @@ private fun UpcomingIslamicEventCard(event: UpcomingIslamicEvent?) {
     val gold = MaterialTheme.colorScheme.secondary
     val cream = if (isDark) Color(0xFFFFF9E9) else Color(0xFF173D31)
     val green = if (isDark) Color(0xFF064B3C) else Color(0xFFF6F0E2)
-    val eventGradient = if (isDark) listOf(Color(0xFF08745A), Color(0xFF034638), Color(0xFF012F29)) else listOf(Color(0xFFFFFDF7), Color(0xFFF6F0E2), Color(0xFFEDE4D1))
+    val eventGradient = if (isDark) listOf(Color(0xFF08745A), Color(0xFF034638), Color(0xFF012F29))
+        else listOf(Color(0xFFFFFDF7), Color(0xFFF6F0E2), Color(0xFFEDE4D1))
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, gold),
+        shape = RoundedCornerShape(22.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, gold.copy(alpha = 0.8f)),
         colors = CardDefaults.cardColors(containerColor = green),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth()
-                .background(Brush.linearGradient(eventGradient))
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        Column(
+            modifier = Modifier.fillMaxWidth().background(Brush.linearGradient(eventGradient))
+                .padding(horizontal = 15.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp)
         ) {
-            Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                Text("المناسبة القادمة", color = if (isDark) Color(0xFF8FE0C1) else Color(0xFF17624C), fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                Text(event?.name ?: "لا توجد مناسبة متاحة", color = cream, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-                if (event != null) {
-                    Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        BirthdayInfoPill("الميلادي", event.date.format(DateTimeFormatter.ofPattern("dd-MM-yyyy", Locale.US)), Modifier.weight(1f))
-                        BirthdayInfoPill("الهجري", westernDigits(event.hijriLabel), Modifier.weight(1f))
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("قابل للاختلاف برؤية الهلال", color = cream.copy(alpha = 0.85f), fontSize = 11.sp)
-                        Spacer(Modifier.weight(1f))
-                        val days = java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(), event.date).coerceAtLeast(0)
-                        Text("متبقي ${westernDigits(days.toString())} أيام", color = green, fontSize = 15.sp, fontWeight = FontWeight.Bold, softWrap = true, textAlign = TextAlign.Center,
-                            modifier = Modifier.background(gold, RoundedCornerShape(24.dp)).padding(horizontal = 13.dp, vertical = 7.dp))
-                    }
-                } else {
-                    Text("يمكن تفعيل المناسبات من الإعدادات", color = cream, fontSize = 12.sp)
-                }
-            }
-            Box(
-                modifier = Modifier.weight(0.72f).height(150.dp)
-                    .background(Color(0xFF07513F), RoundedCornerShape(90.dp))
-                    .padding(8.dp),
-                contentAlignment = Alignment.Center
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("☾\n۞", color = gold, fontSize = 47.sp, textAlign = TextAlign.Center, lineHeight = 55.sp)
+                Text("المناسبة القادمة", color = if (isDark) Color(0xFF8FE0C1) else Color(0xFF17624C), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text("☾", color = gold, fontSize = 27.sp, lineHeight = 31.sp)
+            }
+            if (event != null) {
+                Text(
+                    event.name, color = cream, fontSize = 22.sp, lineHeight = 29.sp,
+                    fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End
+                )
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    BirthdayInfoPill("التاريخ الهجري", westernDigits(event.hijriLabel), Modifier.weight(1f))
+                    BirthdayInfoPill("التاريخ الميلادي", event.date.format(DateTimeFormatter.ofPattern("dd-MM-yyyy", Locale.US)), Modifier.weight(1f))
+                }
+                val days = java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(), event.date).coerceAtLeast(0)
+                Text(
+                    "قابل للاختلاف بحسب رؤية الهلال", color = cream.copy(alpha = 0.88f),
+                    fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End
+                )
+                Surface(modifier = Modifier.align(Alignment.End), color = gold, shape = RoundedCornerShape(18.dp)) {
+                    Text(
+                        "متبقي ${westernDigits(days.toString())} أيام",
+                        color = if (isDark) Color(0xFF063B30) else Color(0xFF173D31),
+                        fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp), maxLines = 1, softWrap = false
+                    )
+                }
+            } else {
+                Text("لا توجد مناسبة متاحة حالياً", color = cream, fontSize = 16.sp, lineHeight = 23.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                Text("يمكن تفعيل المناسبات من الإعدادات", color = cream.copy(alpha = 0.85f), fontSize = 12.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
             }
         }
     }
