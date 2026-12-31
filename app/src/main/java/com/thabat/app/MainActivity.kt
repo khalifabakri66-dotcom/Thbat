@@ -33,6 +33,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -135,7 +138,8 @@ private fun ThabatApp() {
                     HomeScreen(
                         selectedCity = selectedCity,
                         settings = appSettings,
-                        onOpenSettings = { showSettings = true }
+                        onOpenSettings = { showSettings = true },
+                        onSettingsChanged = ::saveSettings
                     )
                 }
             }
@@ -147,7 +151,8 @@ private fun ThabatApp() {
 private fun HomeScreen(
     selectedCity: CityLocation,
     settings: ThabatPreferences,
-    onOpenSettings: () -> Unit
+    onOpenSettings: () -> Unit,
+    onSettingsChanged: (ThabatPreferences) -> Unit
 ) {
     val context = LocalContext.current
     val zone = remember(selectedCity.timeZoneId) { ZoneId.of(selectedCity.timeZoneId) }
@@ -163,7 +168,12 @@ private fun HomeScreen(
             PrayerTimesCalculator().calculate(now.toLocalDate(), selectedCity, settings.asrRuleId, settings.prayerAdjustments)
         }.getOrNull()
     }
-    val nextPrayer = schedule?.times
+    val effectiveTimes = schedule?.times?.map { item ->
+        val manual = settings.manualPrayerTimes[item.prayer.name]
+        val parsed = manual?.let { runCatching { java.time.LocalTime.parse(it) }.getOrNull() }
+        if (parsed == null) item else item.copy(dateTime = item.dateTime.withHour(parsed.hour).withMinute(parsed.minute).withSecond(0))
+    }
+    val nextPrayer = effectiveTimes
         ?.filter { it.prayer != PrayerName.SUNRISE }
         ?.firstOrNull { it.dateTime.isAfter(now) }
         ?: runCatching {
@@ -183,7 +193,24 @@ private fun HomeScreen(
         else null
     }
     val timeFormatter = remember { DateTimeFormatter.ofPattern("hh:mm a", Locale("ar")) }
+    var selectedPrayerId by remember { mutableStateOf<String?>(null) }
+    var editedPrayerTime by remember { mutableStateOf("") }
+    val prayerLabel = schedule?.times?.firstOrNull { it.prayer.name == selectedPrayerId }?.prayer?.arabicName ?: "الصلاة"
 
+    if (selectedPrayerId != null) {
+        AlertDialog(
+            onDismissRequest = { selectedPrayerId = null },
+            title = { Text("تعديل وقت $prayerLabel") },
+            text = { OutlinedTextField(value = editedPrayerTime, onValueChange = { editedPrayerTime = it }, label = { Text("الوقت بصيغة HH:mm") }, singleLine = true) },
+            confirmButton = { TextButton(onClick = {
+                val id = selectedPrayerId
+                val parsed = runCatching { java.time.LocalTime.parse(editedPrayerTime) }.getOrNull()
+                if (id != null && parsed != null) onSettingsChanged(settings.copy(manualPrayerTimes = settings.manualPrayerTimes + (id to parsed.toString())))
+                selectedPrayerId = null
+            }) { Text("حفظ") } },
+            dismissButton = { TextButton(onClick = { selectedPrayerId = null }) { Text("إلغاء") } }
+        )
+    }
     Column(
         modifier = Modifier.fillMaxSize().background(Cream).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -199,10 +226,10 @@ private fun HomeScreen(
             Column(modifier = Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("يومك عامر بذكر الله", color = Gold, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(12.dp))
-                Text("موقعك المختار", color = Gold, fontSize = 12.sp)
+                Text("الموقع", color = Gold, fontSize = 12.sp)
                 Text("${selectedCity.cityName}، ${selectedCity.stateName}", color = Color.White, fontSize = 15.sp)
                 Spacer(Modifier.height(12.dp))
-                Text("التاريخ الهجري", color = Gold, fontSize = 12.sp)
+                Text("اليوم الشرعي", color = Gold, fontSize = 12.sp)
                 Text(hijriDate?.formattedArabic ?: "جارٍ تحميل التاريخ الهجري…", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                 Text(hijriDate?.sourceLabel ?: "مرجع أم القرى", color = Gold, fontSize = 10.sp)
             }
@@ -215,7 +242,11 @@ private fun HomeScreen(
         )
         Spacer(Modifier.height(12.dp))
         if (schedule != null) {
-            PrayerScheduleCard(schedule = schedule.times, formatter = timeFormatter)
+            PrayerScheduleCard(schedule = effectiveTimes ?: schedule.times, formatter = timeFormatter, onPrayerClick = { prayerTime ->
+                // Manual per-prayer time editing is handled by the dialog below.
+                selectedPrayerId = prayerTime.prayer.name
+                editedPrayerTime = prayerTime.dateTime.toLocalTime().toString()
+            })
             Spacer(Modifier.height(12.dp))
         }
         SectionCard(
@@ -242,7 +273,7 @@ private fun HomeScreen(
 }
 
 @Composable
-private fun PrayerScheduleCard(schedule: List<com.thabat.app.domain.model.PrayerTime>, formatter: DateTimeFormatter) {
+private fun PrayerScheduleCard(schedule: List<com.thabat.app.domain.model.PrayerTime>, formatter: DateTimeFormatter, onPrayerClick: (com.thabat.app.domain.model.PrayerTime) -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
@@ -255,7 +286,7 @@ private fun PrayerScheduleCard(schedule: List<com.thabat.app.domain.model.Prayer
             schedule.forEach { item ->
                 Row(modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(item.prayer.arabicName, color = DeepEmerald, fontSize = 13.sp)
-                    Text(item.dateTime.format(formatter), color = Emerald, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    TextButton(onClick = { onPrayerClick(item) }) { Text(item.dateTime.format(formatter), color = Emerald, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
                 }
             }
         }
