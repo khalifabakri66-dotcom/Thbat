@@ -80,7 +80,7 @@ fun QuranScreen() {
   Spacer(Modifier.height(9.dp))
   Card(Modifier.fillMaxWidth().height(164.dp),shape=RoundedCornerShape(22.dp),colors=CardDefaults.cardColors(containerColor=card),
    border=androidx.compose.foundation.BorderStroke(1.dp,gold.copy(alpha=.75f))) {
-   Box(Modifier.fillMaxSize().background(Brush.linearGradient(if(dark)listOf(Color(0xFF075B49),Color(0xFF02382F)) else listOf(Color(0xFFFFFDF7),Color(0xFFEDE4D1))).padding(13.dp),contentAlignment=Alignment.Center) {
+   Box(modifier=Modifier.fillMaxSize().background(Brush.linearGradient(if(dark) listOf(Color(0xFF075B49),Color(0xFF02382F)) else listOf(Color(0xFFFFFDF7),Color(0xFFEDE4D1)))).padding(13.dp),contentAlignment=Alignment.Center) {
     Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(7.dp)) {
      Text(if(current in ayahs.indices)"الآية الجاري تشغيلها" else "موضع التلاوة",color=gold,fontSize=12.sp,fontWeight=FontWeight.Bold)
      Text(ayahs.getOrNull(current)?.text?:"اختر سورة ثم اضغط على آية لبدء التلاوة",color=ivory,fontSize=19.sp,lineHeight=30.sp,textAlign=TextAlign.Center,maxLines=3)
