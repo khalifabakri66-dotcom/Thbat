@@ -6,24 +6,35 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
-import android.media.AudioAttributes
-import android.media.MediaPlayer
+import android.net.Uri
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
-import android.os.PowerManager
+import android.os.Looper
 import androidx.core.app.NotificationCompat
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
 import com.thabat.app.MainActivity
 import com.thabat.app.R
+import java.io.File
 
 class QuranPlaybackService : Service() {
-    private var player: MediaPlayer? = null
+    private var player: ExoPlayer? = null
     private var queue: ArrayList<String> = arrayListOf()
     private var verseNumbers: IntArray = intArrayOf()
     private var surahName = "القرآن الكريم"
     private var surahNumber = 1
     private var editionName = ""
-    private var index = 0
     private var isPlaying = false
+    private var repeatSurah = false
+    private val handler = Handler(Looper.getMainLooper())
+    private val progressTask = object : Runnable {
+        override fun run() {
+            saveState()
+            handler.postDelayed(this, 500)
+        }
+    }
 
     companion object {
         const val ACTION_PLAY = "com.thabat.app.quran.PLAY"
@@ -32,6 +43,8 @@ class QuranPlaybackService : Service() {
         const val ACTION_NEXT = "com.thabat.app.quran.NEXT"
         const val ACTION_PREVIOUS = "com.thabat.app.quran.PREVIOUS"
         const val ACTION_STOP = "com.thabat.app.quran.STOP"
+        const val ACTION_SEEK = "com.thabat.app.quran.SEEK"
+        const val ACTION_REPEAT = "com.thabat.app.quran.REPEAT"
         const val PREFS = "thabat_quran_playback"
         const val NOTIFICATION_ID = 4207
         private const val CHANNEL_ID = "quran_playback"
@@ -42,6 +55,25 @@ class QuranPlaybackService : Service() {
     override fun onCreate() {
         super.onCreate()
         createChannel()
+        handler.post(progressTask)
+        player = ExoPlayer.Builder(this).build().apply {
+            addListener(object : Player.Listener {
+                override fun onIsPlayingChanged(playing: Boolean) {
+                    isPlaying = playing
+                    saveState()
+                    updateNotification()
+                }
+                override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                    saveState()
+                    updateNotification()
+                }
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    saveState()
+                    updateNotification()
+                    if (playbackState == Player.STATE_ENDED && !repeatSurah) stopPlayback()
+                }
+            })
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -52,102 +84,74 @@ class QuranPlaybackService : Service() {
                 surahName = intent.getStringExtra("surah") ?: "القرآن الكريم"
                 surahNumber = intent.getIntExtra("surah_number", 1)
                 editionName = intent.getStringExtra("edition") ?: ""
-                index = intent.getIntExtra("index", 0).coerceIn(0, (queue.size - 1).coerceAtLeast(0))
+                val startIndex = intent.getIntExtra("index", 0).coerceIn(0, (queue.size - 1).coerceAtLeast(0))
                 if (queue.isNotEmpty()) {
                     startForeground(NOTIFICATION_ID, buildNotification())
-                    playCurrent()
+                    val items = queue.map { source ->
+                        val uri = if (source.startsWith("https://") || source.startsWith("http://")) Uri.parse(source)
+                            else Uri.fromFile(File(source))
+                        MediaItem.fromUri(uri)
+                    }
+                    player?.apply {
+                        setMediaItems(items, startIndex, 0L)
+                        prepare()
+                        playWhenReady = true
+                    }
+                    saveState()
                 } else stopSelf()
             }
-            ACTION_PAUSE -> pausePlayback()
-            ACTION_RESUME -> resumePlayback()
-            ACTION_NEXT -> { if (index + 1 < queue.size) { index++; playCurrent() } else stopPlayback() }
-            ACTION_PREVIOUS -> { if (index > 0) { index--; playCurrent() } else playCurrent() }
+            ACTION_PAUSE -> player?.pause()
+            ACTION_RESUME -> {
+                if (player?.mediaItemCount ?: 0 > 0) player?.play()
+            }
+            ACTION_NEXT -> player?.seekToNextMediaItem()
+            ACTION_PREVIOUS -> player?.seekToPreviousMediaItem()
+            ACTION_SEEK -> {
+                val target = intent.getLongExtra("position_ms", 0L).coerceAtLeast(0L)
+                player?.seekTo(target)
+                saveState()
+            }
+            ACTION_REPEAT -> {
+                repeatSurah = intent.getBooleanExtra("enabled", !repeatSurah)
+                player?.repeatMode = if (repeatSurah) Player.REPEAT_MODE_ALL else Player.REPEAT_MODE_OFF
+                saveState()
+                updateNotification()
+            }
             ACTION_STOP -> stopPlayback()
-            else -> if (queue.isNotEmpty()) startForeground(NOTIFICATION_ID, buildNotification())
+            else -> if (player?.mediaItemCount ?: 0 > 0) startForeground(NOTIFICATION_ID, buildNotification())
         }
         return START_NOT_STICKY
     }
 
-    private fun playCurrent() {
-        if (index !in queue.indices) { stopPlayback(); return }
-        releasePlayer()
-        saveState()
-        player = MediaPlayer().apply {
-            setWakeMode(this@QuranPlaybackService, PowerManager.PARTIAL_WAKE_LOCK)
-            setAudioAttributes(AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_MEDIA)
-                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                .build())
-            setOnPreparedListener { mp ->
-                mp.start()
-                this@QuranPlaybackService.isPlaying = true
-                saveState()
-                updateNotification()
-            }
-            setOnCompletionListener {
-                if (index + 1 < queue.size) { index++; playCurrent() } else stopPlayback()
-            }
-            setOnErrorListener { _, _, _ ->
-                this@QuranPlaybackService.isPlaying = false
-                saveState()
-                updateNotification()
-                true
-            }
-            try {
-                val source = queue[index]
-                if (source.startsWith("https://") || source.startsWith("http://")) setDataSource(source)
-                else setDataSource(source)
-                prepareAsync()
-            } catch (_: Exception) {
-                this@QuranPlaybackService.isPlaying = false
-                saveState()
-                updateNotification()
-            }
-        }
-    }
-
-    private fun pausePlayback() {
-        runCatching { if (player?.isPlaying == true) player?.pause() }
-        isPlaying = false
-        saveState()
-        updateNotification()
-    }
-
-    private fun resumePlayback() {
+    private fun saveState() {
         val p = player
-        if (p == null) { playCurrent(); return }
-        runCatching { p.start(); isPlaying = true }
-        saveState()
-        updateNotification()
-    }
-
-    private fun stopPlayback() {
-        isPlaying = false
-        saveState(hasQueue = false)
-        releasePlayer()
-        getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID)
-        stopForeground(STOP_FOREGROUND_REMOVE)
-        stopSelf()
-    }
-
-    private fun releasePlayer() {
-        runCatching { player?.stop() }
-        runCatching { player?.release() }
-        player = null
-    }
-
-    private fun saveState(hasQueue: Boolean = true) {
-        getSharedPreferences("thabat_quran", MODE_PRIVATE).edit()
-            .putInt("last_ayah_index_$surahNumber", index)
-            .apply()
-        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+        val index = p?.currentMediaItemIndex ?: 0
+        val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
+        prefs.edit()
             .putInt("current_index", index)
             .putInt("current_verse", verseNumbers.getOrNull(index) ?: 0)
             .putString("current_surah", surahName)
             .putString("current_edition", editionName)
-            .putBoolean("is_playing", isPlaying)
-            .putBoolean("has_queue", hasQueue && queue.isNotEmpty())
+            .putBoolean("is_playing", p?.isPlaying == true)
+            .putBoolean("has_queue", (p?.mediaItemCount ?: 0) > 0)
+            .putBoolean("repeat_surah", repeatSurah)
+            .putLong("position_ms", p?.currentPosition?.coerceAtLeast(0L) ?: 0L)
+            .putLong("duration_ms", p?.duration?.takeIf { it > 0L } ?: 0L)
+            .putLong("total_duration_ms", p?.duration?.takeIf { it > 0L } ?: 0L)
             .apply()
+        getSharedPreferences("thabat_quran", MODE_PRIVATE).edit()
+            .putInt("last_ayah_index_$surahNumber", index).apply()
+    }
+
+    private fun stopPlayback() {
+        isPlaying = false
+        player?.stop()
+        player?.clearMediaItems()
+        saveState()
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean("has_queue", false).apply()
+        getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID)
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
     }
 
     private fun buildNotification(): Notification {
@@ -159,7 +163,7 @@ class QuranPlaybackService : Service() {
         val toggle = actionPending(if (isPlaying) ACTION_PAUSE else ACTION_RESUME, 2)
         val next = actionPending(ACTION_NEXT, 3)
         val stop = actionPending(ACTION_STOP, 4)
-        val verse = verseNumbers.getOrNull(index)?.let { "الآية $it" } ?: "تلاوة القرآن الكريم"
+        val verse = verseNumbers.getOrNull(player?.currentMediaItemIndex ?: 0)?.let { "الآية $it" } ?: "تلاوة القرآن الكريم"
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(surahName)
@@ -184,7 +188,8 @@ class QuranPlaybackService : Service() {
     }
 
     private fun updateNotification() {
-        getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, buildNotification())
+        if (player?.mediaItemCount ?: 0 > 0)
+            getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, buildNotification())
     }
 
     private fun createChannel() {
@@ -198,7 +203,9 @@ class QuranPlaybackService : Service() {
     }
 
     override fun onDestroy() {
-        releasePlayer()
+        handler.removeCallbacks(progressTask)
+        player?.release()
+        player = null
         super.onDestroy()
     }
 }
