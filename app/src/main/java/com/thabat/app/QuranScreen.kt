@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -88,7 +90,7 @@ fun QuranScreen() {
     var hasPlaybackQueue by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
-    var menu by remember { mutableStateOf(false) }
+    var menu by remember { mutableStateOf(false) }\n    var surahMenu by remember { mutableStateOf(false) }\n    var ayahFontSize by remember { mutableFloatStateOf(20f) }
     var showDownloads by remember { mutableStateOf(false) }
     var downloading by remember { mutableStateOf(false) }
     var downloadJob by remember { mutableStateOf<Job?>(null) }
@@ -195,7 +197,43 @@ fun QuranScreen() {
             }
             Text("۞", color = gold, fontSize = 30.sp)
         }
-        Spacer(Modifier.height(9.dp))
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) {
+                OutlinedButton(onClick = { surahMenu = true }, modifier = Modifier.fillMaxWidth().height(40.dp)) {
+                    Text(surah?.name ?: "اختيار السورة", maxLines = 1, fontSize = 12.sp)
+                }
+                DropdownMenu(expanded = surahMenu, onDismissRequest = { surahMenu = false }) {
+                    surahs.forEach { item ->
+                        DropdownMenuItem(text = { Text(item.name, fontSize = 14.sp) }, onClick = {
+                            if (surah?.number != item.number) {
+                                sendPlayback(QuranPlaybackService.ACTION_STOP)
+                                current = -1
+                                playing = false
+                                surah = item
+                            }
+                            surahMenu = false
+                        })
+                    }
+                }
+            }
+            Box(Modifier.weight(1f)) {
+                OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth().height(40.dp)) {
+                    Text(edition?.name?.takeIf { it.isNotBlank() } ?: "اختيار القارئ", maxLines = 1, fontSize = 12.sp)
+                }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    editions.forEach { e ->
+                        DropdownMenuItem(text = { Text(e.name.ifBlank { e.englishName }, fontSize = 13.sp) }, onClick = {
+                            edition = e
+                            prefs.edit().putString("audio_edition", e.identifier).apply()
+                            menu = false
+                            refreshOfflineCount()
+                        })
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(7.dp))
         Card(
             Modifier.fillMaxWidth().height(164.dp),
             shape = RoundedCornerShape(22.dp),
@@ -213,7 +251,7 @@ fun QuranScreen() {
                     Text(if (playing) "الآية الجاري تشغيلها" else if (current in ayahs.indices) "آخر موضع قراءة" else "موضع التلاوة",
                         color = gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Text(ayahs.getOrNull(current)?.text ?: "اختر سورة ثم اضغط على آية لبدء التلاوة",
-                        color = ivory, fontSize = 19.sp, lineHeight = 30.sp, textAlign = TextAlign.Center, maxLines = 3)
+                        color = ivory, fontSize = 22.sp, lineHeight = 34.sp, textAlign = TextAlign.Center, maxLines = 3)
                     if (current in ayahs.indices) Text(
                         (surah?.name ?: "") + " • الآية " + ayahs[current].numberInSurah,
                         color = gold, fontSize = 11.sp
@@ -221,37 +259,20 @@ fun QuranScreen() {
                 }
             }
         }
-        Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box {
-                OutlinedButton(onClick = { menu = true }, modifier = Modifier.height(42.dp)) {
-                    Text(edition?.name?.takeIf { it.isNotBlank() } ?: "القارئ", maxLines = 1, fontSize = 10.sp)
-                }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    editions.forEach { e ->
-                        DropdownMenuItem(
-                            text = { Text(e.name.ifBlank { e.englishName }, fontSize = 13.sp) },
-                            onClick = {
-                                edition = e
-                                prefs.edit().putString("audio_edition", e.identifier).apply()
-                                menu = false
-                                refreshOfflineCount()
-                            }
-                        )
-                    }
-                }
-            }
+        Spacer(Modifier.height(6.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { if (hasPlaybackQueue) sendPlayback(QuranPlaybackService.ACTION_PREVIOUS) else startSurah((current - 1).coerceAtLeast(0)) }, enabled = current > 0) {
                 Text("⏮", color = gold, fontSize = 19.sp)
             }
             Button(
                 onClick = { startSurah(if (current >= 0) current else 0) },
                 enabled = ayahs.isNotEmpty() && edition != null,
-                modifier = Modifier.weight(1f).height(42.dp),
+                modifier = Modifier.weight(1f).height(40.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = Color(0xFF123F32))
             ) { Text(if (playing) "جارٍ التشغيل" else "تشغيل", fontWeight = FontWeight.Bold, fontSize = 12.sp) }
-            IconButton(onClick = { sendPlayback(if (playing) QuranPlaybackService.ACTION_PAUSE else QuranPlaybackService.ACTION_RESUME) },
-                enabled = current >= 0) { Text(if (playing) "Ⅱ" else "▶", color = gold, fontSize = 20.sp) }
+            IconButton(onClick = { sendPlayback(if (playing) QuranPlaybackService.ACTION_PAUSE else QuranPlaybackService.ACTION_RESUME) }, enabled = current >= 0) {
+                Text(if (playing) "Ⅱ" else "▶", color = gold, fontSize = 20.sp)
+            }
             IconButton(onClick = { if (hasPlaybackQueue) sendPlayback(QuranPlaybackService.ACTION_NEXT) else startSurah((current + 1).coerceAtMost(ayahs.lastIndex)) }, enabled = current >= 0 && current < ayahs.lastIndex) {
                 Text("⏭", color = gold, fontSize = 19.sp)
             }
@@ -278,9 +299,7 @@ fun QuranScreen() {
                             try {
                                 ayahs.forEach { a ->
                                     val target = File(folder, "ayah_${a.number}.mp3")
-                                    if (!target.exists() || target.length() == 0L) {
-                                        downloadAyah(QuranRepository.ayahAudioUrl(e.identifier, a.number), target)
-                                    }
+                                    if (!target.exists() || target.length() == 0L) downloadAyah(QuranRepository.ayahAudioUrl(e.identifier, a.number), target)
                                     done++
                                     downloadProgress = if (total == 0) 100 else done * 100 / total
                                     offlineSizeBytes = folder.listFiles()?.filter { it.isFile && it.extension == "mp3" }?.sumOf { it.length() } ?: 0L
@@ -289,9 +308,7 @@ fun QuranScreen() {
                                 refreshOfflineCount()
                             } catch (t: Throwable) {
                                 downloadError = t.message ?: "تعذر إكمال التنزيل"
-                            } finally {
-                                downloading = false
-                            }
+                            } finally { downloading = false }
                         }
                     }
                 },
@@ -299,6 +316,51 @@ fun QuranScreen() {
                 modifier = Modifier.weight(1f)
             ) { Text(if (downloading) "جارٍ التنزيل" else "تنزيل السورة", fontSize = 11.sp) }
         }
+        if (showDownloads) {
+            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = card)) {
+                Row(Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("$offlineCount ملف محفوظ • ${String.format(java.util.Locale.US, "%.1f", offlineSizeBytes / 1048576.0)} MB", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface)
+                    TextButton(onClick = {
+                        edition?.let { e -> surah?.let { selected -> quranOfflineDir(context, e.identifier, selected.number).deleteRecursively(); refreshOfflineCount() } }
+                    }, enabled = offlineCount > 0) { Text("حذف المحفوظات", color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
+                }
+            }
+        }
+        if (downloading) {
+            LinearProgressIndicator(progress = { downloadProgress / 100f }, modifier = Modifier.fillMaxWidth())
+            Text("تم تنزيل $downloadProgress% من السورة", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (downloadError != null) Text(downloadError!!, color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
+        Spacer(Modifier.height(3.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text("آيات سورة ${surah?.name ?: ""}", color = MaterialTheme.colorScheme.primary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text("كبّر أو صغّر بإصبعين", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+        }
+        if (loading) CircularProgressIndicator(color = gold)
+        else if (ayahs.isNotEmpty()) {
+            LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                items(ayahs, key = { it.number }) { a ->
+                    val index = ayahs.indexOf(a)
+                    Card(
+                        Modifier.fillMaxWidth().pointerInput(surah?.number) {
+                            detectTransformGestures { _, _, zoom, _ ->
+                                ayahFontSize = (ayahFontSize * zoom).coerceIn(16f, 42f)
+                            }
+                        }.clickable { startSurah(index) },
+                        colors = CardDefaults.cardColors(containerColor = if (index == current) MaterialTheme.colorScheme.primaryContainer else card),
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.dp, if (index == current) gold else gold.copy(alpha = .16f))
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp)) {
+                            Text(a.text, color = MaterialTheme.colorScheme.onSurface, fontSize = ayahFontSize.sp,
+                                lineHeight = (ayahFontSize * 1.85f).sp, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth())
+                            Text("۞ ${a.numberInSurah}", color = gold, fontSize = 11.sp,
+                                modifier = Modifier.align(Alignment.Start))
+                        }
+                    }
+                }
+            }
+        } else if (error != null) Text(error!!, color = MaterialTheme.colorScheme.error)
         if (downloading) {
             LinearProgressIndicator(progress = { downloadProgress / 100f }, modifier = Modifier.fillMaxWidth())
             Text("تم تنزيل $downloadProgress% من السورة", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -321,67 +383,6 @@ fun QuranScreen() {
             }
         }
         Spacer(Modifier.height(6.dp))
-        if (loading) CircularProgressIndicator(color = gold)
-        else if (surahs.isNotEmpty()) {
-            LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                item {
-                    Text("السور", color = MaterialTheme.colorScheme.primary, fontSize = 17.sp, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp), textAlign = TextAlign.End)
-                }
-                items(surahs, key = { it.number }) { s ->
-                    Card(
-                        Modifier.fillMaxWidth().clickable {
-                            if (surah?.number != s.number) {
-                                sendPlayback(QuranPlaybackService.ACTION_STOP)
-                                current = -1
-                                playing = false
-                                surah = s
-                            }
-                        },
-                        shape = RoundedCornerShape(13.dp),
-                        colors = CardDefaults.cardColors(containerColor =
-                            if (surah?.number == s.number) MaterialTheme.colorScheme.primaryContainer else card),
-                        border = BorderStroke(1.dp, if (surah?.number == s.number) gold else gold.copy(alpha = .18f))
-                    ) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text(s.number.toString(), color = gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text(s.name, color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                                Text(s.englishName + " • " + s.numberOfAyahs + " آية",
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
-                            }
-                        }
-                    }
-                }
-                if (ayahs.isNotEmpty()) {
-                    item {
-                        Text("آيات " + (surah?.name ?: ""), color = MaterialTheme.colorScheme.primary,
-                            fontSize = 17.sp, fontWeight = FontWeight.Bold,
-                            modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp), textAlign = TextAlign.End)
-                    }
-                    items(ayahs, key = { it.number }) { a ->
-                        val index = ayahs.indexOf(a)
-                        Card(
-                            Modifier.fillMaxWidth().clickable { startSurah(index) },
-                            colors = CardDefaults.cardColors(containerColor =
-                                if (index == current) MaterialTheme.colorScheme.primaryContainer else card),
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, if (index == current) gold else gold.copy(alpha = .16f))
-                        ) {
-                            Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                verticalAlignment = Alignment.CenterVertically) {
-                                Text("▶", color = gold, fontSize = 13.sp)
-                                Text(a.text, color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp,
-                                    lineHeight = 32.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
-                                Text(a.numberInSurah.toString(), color = gold, fontSize = 12.sp)
-                            }
-                        }
-                    }
-                }
-            }
-        } else Text(error ?: "تعذر تحميل القرآن حالياً", color = MaterialTheme.colorScheme.error)
-        if (error != null && !loading) Text(error!!, color = MaterialTheme.colorScheme.error,
-            fontSize = 11.sp, modifier = Modifier.fillMaxWidth().padding(top = 3.dp), textAlign = TextAlign.Center)
+
     }
 }
