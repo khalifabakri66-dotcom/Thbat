@@ -21,6 +21,8 @@
 
         <TextView
             android:id="@+id/notification_hijri"
+            android:gravity="right|center_vertical"
+            android:textAlignment="gravity"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -55,11 +57,13 @@
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:gravity="end|center_vertical"
+            android:gravity="right|center_vertical"
             android:orientation="vertical">
 
             <TextView
                 android:id="@+id/notification_prayer_name"
+                android:gravity="right|center_vertical"
+                android:textAlignment="gravity"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="الصلاة القادمة"
@@ -68,6 +72,8 @@
 
             <TextView
                 android:id="@+id/notification_prayer_value"
+                android:gravity="right|center_vertical"
+                android:textAlignment="gravity"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="الفجر"
@@ -88,7 +94,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical|end"
+        android:gravity="center_vertical|right"
         android:orientation="horizontal"
         android:layoutDirection="rtl"
         android:paddingTop="2dp">
@@ -107,6 +113,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:paddingStart="8dp"
+            android:gravity="right|center_vertical"
+            android:textAlignment="gravity"
             android:text="متبقي"
             android:textColor="#FFF9E9"
             android:textSize="13sp" />
