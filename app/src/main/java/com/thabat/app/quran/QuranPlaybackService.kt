@@ -59,7 +59,7 @@ class QuranPlaybackService : Service() {
         player = ExoPlayer.Builder(this).build().apply {
             addListener(object : Player.Listener {
                 override fun onIsPlayingChanged(playing: Boolean) {
-                    isPlaying = playing
+                    this@QuranPlaybackService.isPlaying = playing
                     saveState()
                     updateNotification()
                 }
