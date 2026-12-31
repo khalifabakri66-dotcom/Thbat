@@ -71,9 +71,12 @@ class PersistentPrayerService : Service() {
         val hijriText = "${hijri.get(java.time.temporal.ChronoField.DAY_OF_MONTH)}/${hijri.get(java.time.temporal.ChronoField.MONTH_OF_YEAR)}/${hijri.get(java.time.temporal.ChronoField.YEAR)} هـ"
         val event = UpcomingIslamicEvent.next(now.toLocalDate(), prefs.hijriOffsetDays)
         val birthday = if (prefs.birthdayMonth in 1..12 && prefs.birthdayDay > 0) BirthdayCalculator.next(prefs.birthdayMonth, prefs.birthdayDay, now.toLocalDate()) else null
+        val weekday = now.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale("ar"))
+        val remaining = next?.let { java.time.Duration.between(now, it.dateTime).seconds.coerceAtLeast(0) } ?: 0L
+        val countdown = String.format(Locale.ROOT, "%02d:%02d:%02d", remaining / 3600, (remaining % 3600) / 60, remaining % 60)
         val expanded = buildString {
-            append("اليوم الشرعي • التاريخ الهجري: ").append(hijriText)
-            append("\nالصلاة القادمة: ").append(next?.prayer?.arabicName ?: "غير متاحة").append(" — ").append(time)
+            append("اليوم الشرعي: ").append(weekday).append(" • التاريخ الهجري: ").append(hijriText)
+            append("\nالصلاة القادمة: ").append(next?.prayer?.arabicName ?: "غير متاحة").append(" — ").append(time).append(" • ").append(countdown)
             append("\nالمناسبة: ").append(if (prefs.islamicEventsEnabled) event?.name ?: "لا توجد" else "متوقفة")
             append("\nعيد الميلاد: ").append(birthday?.let { "باقي ${it.daysRemaining} يوم" } ?: "غير محدد")
         }
