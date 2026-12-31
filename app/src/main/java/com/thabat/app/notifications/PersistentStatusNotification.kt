@@ -93,7 +93,7 @@ object PersistentStatusNotification {
                 R.id.notification_remaining,
                 R.id.notification_remaining_label
             )
-            textIds.forEach { setTextViewTextAppearance(it, fontStyle) }
+            textIds.forEach { setInt(it, "setTextAppearance", fontStyle) }
             val scale = (settings.fontSizeSp.coerceIn(12, 24) / 14f).coerceIn(0.86f, 1.36f)
             setTextViewTextSize(R.id.notification_hijri, android.util.TypedValue.COMPLEX_UNIT_SP, (12f * scale).coerceIn(11f, 16f))
             setTextViewTextSize(R.id.notification_prayer_time, android.util.TypedValue.COMPLEX_UNIT_SP, (28f * scale).coerceIn(23f, 36f))
