@@ -269,7 +269,7 @@ private fun HomeScreen(
             BirthdayCalculator.nextHijri(settings.birthdayYear, settings.birthdayMonth, settings.birthdayDay, now.toLocalDate())
         else null
     }
-    val timeFormatter = remember { DateTimeFormatter.ofPattern("hh:mm a", Locale("ar")) }
+    val timeFormatter = remember { DateTimeFormatter.ofPattern("HH:mm", Locale("ar")) }
     var selectedPrayerId by remember { mutableStateOf<String?>(null) }
     var editedPrayerTime by remember { mutableStateOf("") }
     val prayerLabel = schedule?.times?.firstOrNull { it.prayer.name == selectedPrayerId }?.prayer?.arabicName ?: "الصلاة"
@@ -278,7 +278,7 @@ private fun HomeScreen(
         AlertDialog(
             onDismissRequest = { selectedPrayerId = null },
             title = { Text("تعديل وقت $prayerLabel") },
-            text = { OutlinedTextField(value = editedPrayerTime, onValueChange = { editedPrayerTime = it }, label = { Text("الوقت بصيغة HH:mm") }, singleLine = true) },
+            text = { OutlinedTextField(value = editedPrayerTime, onValueChange = { editedPrayerTime = it }, label = { Text("الوقت بنظام ٢٤ ساعة (ساعة:دقيقة)") }, singleLine = true) },
             confirmButton = { TextButton(onClick = {
                 val id = selectedPrayerId
                 val parsed = runCatching { java.time.LocalTime.parse(editedPrayerTime) }.getOrNull()
