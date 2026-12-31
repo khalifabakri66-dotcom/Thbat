@@ -1,6 +1,8 @@
 package com.thabat.app
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -47,6 +49,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import com.thabat.app.ui.theme.ThabatTypography
 import com.thabat.app.data.location.SudanCityCatalog
 import com.thabat.app.data.prayer.PrayerTimesCalculator
+import com.thabat.app.data.calendar.HijriCalendarRepository
+import com.thabat.app.data.calendar.HijriDateDisplay
 import com.thabat.app.domain.model.CityLocation
 import com.thabat.app.domain.model.DefaultLocation
 import com.thabat.app.domain.model.PrayerName
@@ -64,6 +68,7 @@ private val Cream = Color(0xFFF7F3E8)
 private val Muted = Color(0xFF64756D)
 private const val PREFS_NAME = "thabat_local_settings"
 private const val SELECTED_CITY_KEY = "selected_city_id"
+private const val HIJRI_OFFSET_KEY = "hijri_date_offset_days"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -94,6 +99,8 @@ private fun ThabatApp() {
         preferences.edit().putString(SELECTED_CITY_KEY, city.id).apply()
     }
 
+    var hijriOffset by remember { mutableStateOf(preferences.getInt(HIJRI_OFFSET_KEY, 0).coerceIn(-2, 2)) }
+    fun saveHijriOffset(value: Int) { hijriOffset = value.coerceIn(-2, 2); preferences.edit().putInt(HIJRI_OFFSET_KEY, hijriOffset).apply() }
     var showSettings by remember { mutableStateOf(false) }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         MaterialTheme(typography = ThabatTypography) {
@@ -101,12 +108,15 @@ private fun ThabatApp() {
                 if (showSettings) {
                     SettingsScreen(
                         selectedCity = selectedCity,
+                        hijriOffset = hijriOffset,
                         onCitySelected = ::saveSelectedCity,
+                        onHijriOffsetChange = ::saveHijriOffset,
                         onBack = { showSettings = false }
                     )
                 } else {
                     HomeScreen(
                         selectedCity = selectedCity,
+                        hijriOffset = hijriOffset,
                         onOpenSettings = { showSettings = true }
                     )
                 }
@@ -118,8 +128,10 @@ private fun ThabatApp() {
 @Composable
 private fun HomeScreen(
     selectedCity: CityLocation,
+    hijriOffset: Int,
     onOpenSettings: () -> Unit
 ) {
+    val context = LocalContext.current
     val zone = remember(selectedCity.timeZoneId) { ZoneId.of(selectedCity.timeZoneId) }
     var now by remember(selectedCity.id) { mutableStateOf(LocalDateTime.now(zone)) }
     LaunchedEffect(selectedCity.id) {
@@ -142,6 +154,10 @@ private fun HomeScreen(
                 .calculate(now.toLocalDate().plusDays(1), selectedCity)
                 .times.first { it.prayer == PrayerName.FAJR }
         }.getOrNull()
+    var hijriDate by remember { mutableStateOf<HijriDateDisplay?>(null) }
+    LaunchedEffect(now.toLocalDate(), hijriOffset) {
+        hijriDate = HijriCalendarRepository.load(context, now.toLocalDate(), hijriOffset)
+    }
     val timeFormatter = remember {
         DateTimeFormatter.ofPattern("hh:mm a", Locale("ar"))
     }
@@ -185,7 +201,8 @@ private fun HomeScreen(
                 )
                 Spacer(Modifier.height(12.dp))
                 Text("التاريخ الهجري", color = Gold, fontSize = 13.sp)
-                Text("سيظهر بعد ربط مصدر التقويم الهجري", color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center)
+                Text(hijriDate?.formattedArabic ?: "جارٍ تحميل التاريخ الهجري…", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                Text(hijriDate?.sourceLabel ?: "مرجع أم القرى", color = Gold, fontSize = 10.sp, textAlign = TextAlign.Center)
             }
         }
 
@@ -282,9 +299,12 @@ private fun SectionCard(title: String, value: String, detail: String) {
 @Composable
 private fun SettingsScreen(
     selectedCity: CityLocation,
+    hijriOffset: Int,
     onCitySelected: (CityLocation) -> Unit,
+    onHijriOffsetChange: (Int) -> Unit,
     onBack: () -> Unit
 ) {
+    val context = LocalContext.current
     var stateMenuExpanded by remember { mutableStateOf(false) }
     var cityMenuExpanded by remember { mutableStateOf(false) }
     val selectedState = SudanCityCatalog.states.first { it.first == selectedCity.stateId }
@@ -293,9 +313,9 @@ private fun SettingsScreen(
     val sections = listOf(
         "إعدادات الأذان" to "الصوت الافتراضي المحدد: أذان المسجد الحرام، مع إعدادات التفعيل والمعاينة والتنبيه.",
         "الإشعارات" to "الإشعار الدائم، تنبيهات الصلاة، شاشة القفل والصلاحيات.",
-        "التاريخ والمناسبات" to "التقويم الهجري، تصحيح اليوم وإظهار المناسبات الإسلامية.",
+        "التاريخ والمناسبات" to "إدارة المناسبات الإسلامية بعد استكمال ربط بياناتها.",
         "عيد الميلاد" to "إضافة اليوم والشهر والتحكم في العداد والتذكير.",
-        "المظهر والخطوط" to "المظهر التلقائي وتوزيع الحجازي والكوفي والنسخ حسب الوظيفة.",
+        "المظهر والخطوط" to "المظهر التلقائي وتوزيع خطي النسخ والكوفي حسب الوظيفة.",
         "إعدادات الجهاز" to "حالة صلاحيات الموقع والإشعارات والتنبيهات الدقيقة.",
         "حول التطبيق" to "معلومات ثبات والإصدار ومصادر البيانات."
     )
@@ -379,6 +399,33 @@ private fun SettingsScreen(
                     color = Muted,
                     fontSize = 11.sp
                 )
+            }
+        }
+
+
+        Card(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White)
+        ) {
+            Column(modifier = Modifier.fillMaxWidth().padding(15.dp)) {
+                Text("التقويم الهجري", color = Emerald, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(6.dp))
+                Text("المرجع الأساسي: تقويم أم القرى — عبر خدمة AlAdhan للتحويل الهجري (UAQ).", color = Muted, fontSize = 12.sp)
+                Spacer(Modifier.height(5.dp))
+                Text("في السودان، قد تختلف بداية بعض الأشهر حسب ثبوت رؤية الهلال وإعلان مجمع الفقه الإسلامي. صحّح التاريخ هنا عند صدور الإعلان الرسمي.", color = Muted, fontSize = 11.sp)
+                Spacer(Modifier.height(12.dp))
+                Text("تصحيح التاريخ: ${if (hijriOffset > 0) "+" else ""}$hijriOffset يوم", color = DeepEmerald, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { onHijriOffsetChange(hijriOffset - 1) }, enabled = hijriOffset > -2, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp)) { Text("تأخير يوم") }
+                    OutlinedButton(onClick = { onHijriOffsetChange(0) }, enabled = hijriOffset != 0, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp)) { Text("إعادة الضبط") }
+                    OutlinedButton(onClick = { onHijriOffsetChange(hijriOffset + 1) }, enabled = hijriOffset < 2, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp)) { Text("تقديم يوم") }
+                }
+                Spacer(Modifier.height(8.dp))
+                Text("يُحفظ التصحيح محلياً ويُطبّق على التاريخ المعروض. عند انقطاع الإنترنت يُستخدم آخر تاريخ محفوظ أو تقويم الجهاز الاحتياطي.", color = Muted, fontSize = 10.sp)
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://ummulqura.org.sa/en/about-calendar"))) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) { Text("فتح المرجع الرسمي لتقويم أم القرى") }
+                OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://aladhan.com/islamic-calendar-api"))) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) { Text("تفاصيل خدمة التقويم والربط") }
             }
         }
 
