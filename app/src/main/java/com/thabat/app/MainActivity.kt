@@ -417,7 +417,9 @@ private fun BirthdayFeatureCard(
 
 @Composable
 private fun BirthdayInfoPill(label: String, value: String, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 9.dp), horizontalAlignment = Alignment.End) {
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val pillBackground = if (isDark) Color(0xFF21483B) else Color(0xFFE9E5D9)
+    Column(modifier = modifier.background(pillBackground, RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 9.dp), horizontalAlignment = Alignment.End) {
         Text(label, color = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color(0xFFE8C66F) else Color(0xFF8A6A2C), fontSize = 11.sp)
         Text(value, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
@@ -425,7 +427,9 @@ private fun BirthdayInfoPill(label: String, value: String, modifier: Modifier = 
 
 @Composable
 private fun BirthdayCountdownUnit(value: String, label: String, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(12.dp)).padding(vertical = 8.dp, horizontal = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val unitBackground = if (isDark) Color(0xFF21483B) else Color(0xFFE9E5D9)
+    Column(modifier = modifier.background(unitBackground, RoundedCornerShape(12.dp)).padding(vertical = 8.dp, horizontal = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(value, color = MaterialTheme.colorScheme.secondary, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
     }
@@ -530,8 +534,9 @@ private fun PrayerScheduleCard(
     nextPrayer: PrayerName?,
     onPrayerClick: (com.thabat.app.domain.model.PrayerTime) -> Unit
 ) {
-    val cardGreen = MaterialTheme.colorScheme.surfaceVariant
-    val cardBright = MaterialTheme.colorScheme.primaryContainer
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val cardGreen = if (isDark) Color(0xFF1B3229) else Color(0xFFFFFCF5)
+    val cardBright = if (isDark) Color(0xFF315E4D) else Color(0xFFE5EFE5)
     val gold = MaterialTheme.colorScheme.secondary
     val white = MaterialTheme.colorScheme.onSurface
     val icons = mapOf(
