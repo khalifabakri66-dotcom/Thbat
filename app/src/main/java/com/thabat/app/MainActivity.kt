@@ -10,6 +10,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.core.content.ContextCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -126,6 +128,21 @@ private fun ThabatApp() {
     LaunchedEffect(selectedCityId, appSettings) {
         PrayerAlarmScheduler.scheduleNext(context, selectedCityId, appSettings)
         BirthdayReminderScheduler.schedule(context)
+        ThabatNotifications.createChannels(context)
+        if (appSettings.persistentNotificationEnabled) {
+            val notification = NotificationCompat.Builder(context, ThabatNotifications.PERSISTENT_CHANNEL)
+                .setSmallIcon(R.drawable.ic_stat_thabat)
+                .setContentTitle("ثبات")
+                .setContentText("مواقيت الصلاة والتاريخ الشرعي في متناولك")
+                .setCategory(NotificationCompat.CATEGORY_STATUS)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .build()
+            runCatching { NotificationManagerCompat.from(context).notify(5200, notification) }
+        } else {
+            NotificationManagerCompat.from(context).cancel(5200)
+        }
     }
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
