@@ -3,6 +3,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
+    android:layoutDirection="rtl"
+    android:textDirection="rtl"
     android:paddingStart="12dp"
     android:paddingEnd="12dp"
     android:paddingTop="8dp"
@@ -13,7 +15,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:layoutDirection="rtl">
 
         <TextView
             android:id="@+id/notification_hijri"
@@ -32,6 +35,7 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
+        android:layoutDirection="rtl"
         android:paddingTop="5dp">
 
         <TextView
@@ -83,6 +87,7 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical|end"
         android:orientation="horizontal"
+        android:layoutDirection="rtl"
         android:paddingTop="2dp">
 
         <Chronometer
