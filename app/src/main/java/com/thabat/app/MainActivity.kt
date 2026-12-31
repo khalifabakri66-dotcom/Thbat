@@ -469,20 +469,34 @@ private fun MainPrayerHeroCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(Brush.linearGradient(heroGradient))
-                .padding(horizontal = 18.dp, vertical = 18.dp)
+                .padding(horizontal = 16.dp, vertical = 16.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
-                    Text("$religiousDay $hijriDate", color = ivory, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
-                }
-                Spacer(Modifier.height(1.dp))
-                Text("⌖ $city", color = ivory, fontSize = 12.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
+                Text(
+                    "$religiousDay $hijriDate",
+                    color = ivory,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 2,
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Start
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    "⌖ $city",
+                    color = ivory,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium,
+                    textAlign = TextAlign.End,
+                    maxLines = 2,
+                    modifier = Modifier.weight(1f)
+                )
             }
-            Spacer(Modifier.height(22.dp))
+            Spacer(Modifier.height(16.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -491,33 +505,46 @@ private fun MainPrayerHeroCard(
                 Text(
                     nextPrayerTime,
                     color = ivory,
-                    fontSize = 43.sp,
+                    fontSize = 38.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
+                    softWrap = false,
+                    textAlign = TextAlign.Start,
                     modifier = Modifier.weight(1f)
                 )
+                Spacer(Modifier.width(6.dp))
                 Row(
                     modifier = Modifier.weight(1f),
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(horizontalAlignment = Alignment.End) {
-                        Text("الصلاة القادمة", color = gold, fontSize = 14.sp)
-                        Text(nextPrayerName, color = ivory, fontSize = 31.sp, fontWeight = FontWeight.Bold, softWrap = true)
+                        Text("الصلاة القادمة", color = gold, fontSize = 13.sp, maxLines = 1)
+                        Text(
+                            nextPrayerName,
+                            color = ivory,
+                            fontSize = 27.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            softWrap = false
+                        )
                     }
-                    Spacer(Modifier.padding(start = 10.dp))
-                    Text("☾", color = gold, fontSize = 38.sp)
+                    Spacer(Modifier.width(6.dp))
+                    Text("☾", color = gold, fontSize = 32.sp)
                 }
             }
-            Spacer(Modifier.height(14.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("⌛  $countdown  متبقي", color = gold, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, softWrap = true, textAlign = TextAlign.End)
-            }
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(12.dp))
+            Text(
+                "⌛  $countdown  متبقي",
+                color = gold,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                softWrap = false,
+                textAlign = TextAlign.End,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(16.dp))
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
