@@ -10,7 +10,7 @@
     android:paddingEnd="12dp"
     android:paddingTop="8dp"
     android:paddingBottom="8dp"
-    android:background="#063B30">
+    android:background="@drawable/notification_persistent_background">
 
     <LinearLayout
         android:layout_width="match_parent"
