@@ -426,7 +426,7 @@ private fun BirthdayFeatureCard(
                         color = ivory,
                         fontSize = 12.sp,
                         maxLines = 2,
-                        textAlign = TextAlign.End
+                        textAlign = TextAlign.Start
                     )
                 }
                 Text("☾", color = gold, fontSize = 36.sp, lineHeight = 40.sp)
@@ -487,7 +487,7 @@ private fun BirthdayFeatureCard(
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.End
+                    textAlign = TextAlign.Start
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -507,7 +507,7 @@ private fun BirthdayFeatureCard(
                             RoundedCornerShape(16.dp)
                         )
                         .padding(horizontal = 14.dp, vertical = 16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                    horizontalAlignment = Alignment.Start,
                     verticalArrangement = Arrangement.spacedBy(9.dp)
                 ) {
                     Text("✧", color = gold, fontSize = 27.sp, lineHeight = 30.sp)
@@ -516,7 +516,7 @@ private fun BirthdayFeatureCard(
                         color = ivory,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Start
                     )
                     Text(
                         "أدخل تاريخ ميلادك الميلادي ليحوّله التطبيق تلقائياً إلى التاريخ الهجري، ويحسب عمرك والوقت المتبقي لموعدك القادم.",
@@ -524,7 +524,7 @@ private fun BirthdayFeatureCard(
                         fontSize = 13.sp,
                         lineHeight = 20.sp,
                         modifier = Modifier.fillMaxWidth(),
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Start
                     )
                     Button(
                         onClick = onAddDate,
@@ -849,7 +849,7 @@ private fun UpcomingIslamicEventCard(event: UpcomingIslamicEvent?) {
             if (event != null) {
                 Text(
                     event.name, color = cream, fontSize = 22.sp, lineHeight = 29.sp,
-                    fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End
+                    fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start
                 )
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     BirthdayInfoPill("التاريخ الهجري", westernDigits(event.hijriLabel), Modifier.weight(1f))
@@ -858,20 +858,17 @@ private fun UpcomingIslamicEventCard(event: UpcomingIslamicEvent?) {
                 val days = java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(), event.date).coerceAtLeast(0)
                 Text(
                     "قابل للاختلاف بحسب رؤية الهلال", color = cream.copy(alpha = 0.88f),
-                    fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End
+                    fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start
                 )
-                Surface(modifier = Modifier.align(Alignment.End), color = gold, shape = RoundedCornerShape(18.dp)) {
-                    Text(
-                        "متبقي ${westernDigits(days.toString())} أيام",
-                        color = if (isDark) Color(0xFF063B30) else Color(0xFF173D31),
-                        fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp), maxLines = 1, softWrap = false,
-                        textAlign = TextAlign.Start
-                    )
+                Surface(modifier = Modifier.align(Alignment.Start), color = gold, shape = RoundedCornerShape(18.dp)) {
+                    Row(modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("متبقي", color = if (isDark) Color(0xFF063B30) else Color(0xFF173D31), fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), textAlign = TextAlign.Start)
+                        Text("${westernDigits(days.toString())} أيام", color = if (isDark) Color(0xFF063B30) else Color(0xFF173D31), fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, textAlign = TextAlign.End)
+                    }
                 }
             } else {
-                Text("لا توجد مناسبة متاحة حالياً", color = cream, fontSize = 16.sp, lineHeight = 23.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
-                Text("يمكن تفعيل المناسبات من الإعدادات", color = cream.copy(alpha = 0.85f), fontSize = 12.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                Text("لا توجد مناسبة متاحة حالياً", color = cream, fontSize = 16.sp, lineHeight = 23.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
+                Text("يمكن تفعيل المناسبات من الإعدادات", color = cream.copy(alpha = 0.85f), fontSize = 12.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
             }
         }
     }
