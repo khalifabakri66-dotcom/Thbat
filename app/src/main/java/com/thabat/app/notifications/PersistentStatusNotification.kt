@@ -109,7 +109,6 @@ object PersistentStatusNotification {
             .setContentText("${nextPrayer?.prayer?.arabicName ?: "الصلاة القادمة"} • ${nextPrayer?.dateTime?.format(timeFormatter) ?: "--:--"}")
             .setCustomContentView(compact)
             .setCustomBigContentView(compact)
-            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
