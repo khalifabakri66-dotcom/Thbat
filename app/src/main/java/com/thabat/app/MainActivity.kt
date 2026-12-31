@@ -9,6 +9,8 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import android.app.NotificationManager
 import androidx.compose.foundation.background
@@ -140,6 +142,13 @@ private fun ThabatApp() {
         SudanCityCatalog.cities.firstOrNull { it.id == selectedCityId } ?: DefaultLocation.alHasahisa
     }
     var appSettings by remember { mutableStateOf(ThabatPreferencesStore.load(context)) }
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        val updated = appSettings.copy(persistentNotificationEnabled = granted)
+        appSettings = updated
+        ThabatPreferencesStore.save(context, updated)
+    }
     val effectiveCity = remember(selectedCity, appSettings.manualLatitude, appSettings.manualLongitude) {
         val lat = appSettings.manualLatitude
         val lon = appSettings.manualLongitude
@@ -154,6 +163,28 @@ private fun ThabatApp() {
     fun saveSettings(value: ThabatPreferences) {
         appSettings = value
         ThabatPreferencesStore.save(context, value)
+    }
+
+    // Ask for notification permission automatically once, on the first app launch.
+    // A denial is remembered so Android is not prompted repeatedly; the user can enable it later in Settings.
+    LaunchedEffect(Unit) {
+        val alreadyPrompted = preferences.getBoolean("notification_permission_prompted", false)
+        if (!alreadyPrompted) {
+            preferences.edit().putBoolean("notification_permission_prompted", true).apply()
+            if (Build.VERSION.SDK_INT >= 33) {
+                if (ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.POST_NOTIFICATIONS
+                    ) == PackageManager.PERMISSION_GRANTED
+                ) {
+                    saveSettings(appSettings.copy(persistentNotificationEnabled = true))
+                } else {
+                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            } else {
+                saveSettings(appSettings.copy(persistentNotificationEnabled = true))
+            }
+        }
     }
 
     LaunchedEffect(selectedCityId, appSettings) {
