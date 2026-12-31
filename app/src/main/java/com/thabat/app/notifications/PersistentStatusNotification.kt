@@ -77,6 +77,30 @@ object PersistentStatusNotification {
         val progress = if (totalSeconds > 0) ((elapsedSeconds.toDouble() / totalSeconds) * 1000).toInt().coerceIn(0, 1000) else 0
 
         val compact = RemoteViews(context.packageName, R.layout.notification_persistent).apply {
+            val fontStyle = when (settings.fontFamily) {
+                "NASKH" -> R.style.NotificationFont_Naskh
+                "SCHEHERAZADE" -> R.style.NotificationFont_Scheherazade
+                "RUQAA" -> R.style.NotificationFont_Ruqaa
+                "KATIBEH" -> R.style.NotificationFont_Katibeh
+                "THOLOTH" -> R.style.NotificationFont_Tholoth
+                else -> R.style.NotificationFont_Kufi
+            }
+            val textIds = intArrayOf(
+                R.id.notification_hijri,
+                R.id.notification_prayer_time,
+                R.id.notification_prayer_name,
+                R.id.notification_prayer_value,
+                R.id.notification_remaining,
+                R.id.notification_remaining_label
+            )
+            textIds.forEach { setTextViewTextAppearance(it, fontStyle) }
+            val scale = (settings.fontSizeSp.coerceIn(12, 24) / 14f).coerceIn(0.86f, 1.36f)
+            setTextViewTextSize(R.id.notification_hijri, android.util.TypedValue.COMPLEX_UNIT_SP, (12f * scale).coerceIn(11f, 16f))
+            setTextViewTextSize(R.id.notification_prayer_time, android.util.TypedValue.COMPLEX_UNIT_SP, (28f * scale).coerceIn(23f, 36f))
+            setTextViewTextSize(R.id.notification_prayer_name, android.util.TypedValue.COMPLEX_UNIT_SP, (12f * scale).coerceIn(11f, 16f))
+            setTextViewTextSize(R.id.notification_prayer_value, android.util.TypedValue.COMPLEX_UNIT_SP, (21f * scale).coerceIn(18f, 27f))
+            setTextViewTextSize(R.id.notification_remaining, android.util.TypedValue.COMPLEX_UNIT_SP, (15f * scale).coerceIn(13f, 20f))
+            setTextViewTextSize(R.id.notification_remaining_label, android.util.TypedValue.COMPLEX_UNIT_SP, (12f * scale).coerceIn(11f, 16f))
             setTextViewText(R.id.notification_hijri, "$weekday • $hijriLabel")
             setTextViewText(R.id.notification_prayer_name, "الصلاة القادمة")
             setTextViewText(R.id.notification_prayer_value, nextPrayer?.prayer?.arabicName ?: "غير متاحة")
