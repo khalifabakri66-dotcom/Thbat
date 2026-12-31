@@ -18,7 +18,7 @@ data class ThabatPreferences(
     val birthdayReminderEnabled: Boolean = false,
     val hijriOffsetDays: Int = 0,
     val themeMode: String = "SYSTEM",
-    val fontSizeSp: Int = 16,
+    val fontSizeSp: Int = 14,
     val fontFamily: String = "KUFI",
     val automaticLocationEnabled: Boolean = false,
     val manualLatitude: Double? = null,
@@ -33,6 +33,11 @@ object ThabatPreferencesStore {
         if (!p.getBoolean("kufi_default_migrated", false)) {
             val editor = p.edit().putBoolean("kufi_default_migrated", true)
             if (p.getString("font_family", null) == "NASKH") editor.putString("font_family", "KUFI")
+            editor.apply()
+        }
+        if (!p.getBoolean("font_default_14_migrated", false)) {
+            val editor = p.edit().putBoolean("font_default_14_migrated", true)
+            if (p.getInt("font_size_sp", 16) == 16) editor.putInt("font_size_sp", 14)
             editor.apply()
         }
         val enabled = p.getStringSet("adhan_enabled", null)?.toSet()
@@ -54,7 +59,7 @@ object ThabatPreferencesStore {
             birthdayReminderEnabled = p.getBoolean("birthday_reminder", false),
             hijriOffsetDays = p.getInt("hijri_offset", 0).coerceIn(-2, 2),
             themeMode = p.getString("theme_mode", "SYSTEM") ?: "SYSTEM",
-            fontSizeSp = p.getInt("font_size_sp", 16).coerceIn(12, 24),
+            fontSizeSp = p.getInt("font_size_sp", 14).coerceIn(12, 24),
             fontFamily = p.getString("font_family", "KUFI") ?: "KUFI",
             automaticLocationEnabled = p.getBoolean("automatic_location", false),
             manualLatitude = if (p.contains("manual_latitude")) p.getString("manual_latitude", null)?.toDoubleOrNull() else null,
