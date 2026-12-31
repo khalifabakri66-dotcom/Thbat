@@ -37,26 +37,33 @@ private fun quranOfflineDir(context: Context, edition: String, surah: Int) =
 
 private suspend fun downloadAyah(url: String, target: File) = withContext(Dispatchers.IO) {
     target.parentFile?.mkdirs()
+    val partial = File(target.parentFile, target.name + ".part")
+    partial.delete()
     val connection = URL(url).openConnection()
     connection.connectTimeout = 15000
     connection.readTimeout = 30000
-    connection.getInputStream().use { input ->
-        val partial = File(target.parentFile, target.name + ".part")
-    partial.delete()
-    partial.outputStream().use { output ->
-            val buffer = ByteArray(16 * 1024)
-            while (true) {
-                kotlinx.coroutines.currentCoroutineContext().ensureActive()
-                val count = input.read(buffer)
-                if (count < 0) break
-                output.write(buffer, 0, count)
+    try {
+        connection.getInputStream().use { input ->
+            partial.outputStream().use { output ->
+                val buffer = ByteArray(16 * 1024)
+                while (true) {
+                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    output.write(buffer, 0, count)
+                }
+                output.flush()
             }
-            output.flush()
         }
+        if (!partial.exists() || partial.length() == 0L) error("تعذر حفظ ملف التلاوة")
+        if (target.exists()) target.delete()
+        if (!partial.renameTo(target)) error("تعذر إتمام حفظ ملف التلاوة")
+    } catch (t: Throwable) {
+        partial.delete()
+        throw t
+    } finally {
+        (connection as? java.net.HttpURLConnection)?.disconnect()
     }
-    if (!partial.exists() || partial.length() == 0L) error("تعذر حفظ ملف التلاوة")
-    if (target.exists()) target.delete()
-    if (!partial.renameTo(target)) error("تعذر إتمام حفظ ملف التلاوة")
 }
 
 @Composable
@@ -224,7 +231,7 @@ fun QuranScreen() {
                 Text("⏮", color = gold, fontSize = 19.sp)
             }
             Button(
-                onClick = { if (current >= 0 && !playing) sendPlayback(QuranPlaybackService.ACTION_RESUME) else startSurah(0) },
+                onClick = { startSurah(if (current >= 0) current else 0) },
                 enabled = ayahs.isNotEmpty() && edition != null,
                 modifier = Modifier.weight(1f).height(42.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = Color(0xFF123F32))
