@@ -153,9 +153,24 @@ private fun ThabatApp() {
             titleLarge = ThabatTypography.titleLarge.copy(fontFamily = family, fontSize = (appSettings.fontSizeSp + 6).sp),
             titleMedium = ThabatTypography.titleMedium.copy(fontFamily = family, fontSize = (appSettings.fontSizeSp + 2).sp)
         )
-        val scheme = if (appSettings.themeMode == "DARK") darkColorScheme(primary = Color(0xFF7BC8A4), background = Color(0xFF101A16), surface = Color(0xFF1A2821)) else lightColorScheme(primary = Emerald, background = Cream, surface = Color.White)
+        val darkMode = when (appSettings.themeMode) {
+            "DARK" -> true
+            "LIGHT" -> false
+            else -> isSystemInDarkTheme()
+        }
+        val scheme = if (darkMode) darkColorScheme(
+            primary = Color(0xFF9AD9B8), onPrimary = Color(0xFF08251B),
+            background = Color(0xFF101A16), onBackground = Color(0xFFF1F5F1),
+            surface = Color(0xFF1A2821), onSurface = Color(0xFFF1F5F1),
+            surfaceVariant = Color(0xFF26372F), onSurfaceVariant = Color(0xFFCAD7CE)
+        ) else lightColorScheme(
+            primary = Emerald, onPrimary = Color.White,
+            background = Cream, onBackground = DeepEmerald,
+            surface = Color.White, onSurface = DeepEmerald,
+            surfaceVariant = Color(0xFFE8EEE9), onSurfaceVariant = Color(0xFF46584F)
+        )
         MaterialTheme(colorScheme = scheme, typography = typography) {
-            Surface(modifier = Modifier.fillMaxSize(), color = if (appSettings.themeMode == "DARK") MaterialTheme.colorScheme.background else Cream) {
+            Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 if (showSettings) {
                     AppSettingsScreen(
                         selectedCity = selectedCity,
@@ -242,11 +257,11 @@ private fun HomeScreen(
         )
     }
     Column(
-        modifier = Modifier.fillMaxSize().background(Cream).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 20.dp),
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("ثبات", color = Emerald, fontSize = 34.sp, fontWeight = FontWeight.Bold)
-        Text("على طاعة الله .. دوماً", color = Muted, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
+        Text("ثبات", color = MaterialTheme.colorScheme.primary, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+        Text("على طاعة الله .. دوماً", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
         Spacer(Modifier.height(18.dp))
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -298,7 +313,7 @@ private fun HomeScreen(
             shape = RoundedCornerShape(14.dp)
         ) { Text("الإعدادات", color = Color.White) }
         Spacer(Modifier.height(12.dp))
-        Text("المواقيت محسوبة محلياً وفق طريقة رابطة العالم الإسلامي.", color = Muted, fontSize = 11.sp, textAlign = TextAlign.Center)
+        Text("المواقيت محسوبة محلياً وفق طريقة رابطة العالم الإسلامي.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.Center)
     }
 }
 
@@ -311,12 +326,12 @@ private fun PrayerScheduleCard(schedule: List<com.thabat.app.domain.model.Prayer
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-            Text("مواقيت اليوم", color = Emerald, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text("مواقيت اليوم", color = MaterialTheme.colorScheme.primary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             schedule.forEach { item ->
                 Row(modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(item.prayer.arabicName, color = DeepEmerald, fontSize = 13.sp)
-                    TextButton(onClick = { onPrayerClick(item) }) { Text(item.dateTime.format(formatter), color = Emerald, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+                    Text(item.prayer.arabicName, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp)
+                    TextButton(onClick = { onPrayerClick(item) }) { Text(item.dateTime.format(formatter), color = MaterialTheme.colorScheme.primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
                 }
             }
         }
@@ -328,15 +343,15 @@ private fun SectionCard(title: String, value: String, detail: String) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-            Text(title, color = Emerald, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(title, color = MaterialTheme.colorScheme.primary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(7.dp))
-            Text(value, color = DeepEmerald, fontSize = 13.sp)
+            Text(value, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp)
             Spacer(Modifier.height(4.dp))
-            Text(detail, color = Muted, fontSize = 11.sp)
+            Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         }
     }
 }
