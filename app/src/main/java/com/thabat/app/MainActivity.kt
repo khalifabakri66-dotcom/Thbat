@@ -269,7 +269,7 @@ private fun HomeScreen(
             BirthdayCalculator.nextHijri(settings.birthdayYear, settings.birthdayMonth, settings.birthdayDay, now.toLocalDate())
         else null
     }
-    val timeFormatter = remember { DateTimeFormatter.ofPattern("HH:mm", Locale("ar")) }
+    val timeFormatter = remember { DateTimeFormatter.ofPattern("hh:mm a", Locale.US) }
     var selectedPrayerId by remember { mutableStateOf<String?>(null) }
     var editedPrayerTime by remember { mutableStateOf("") }
     val prayerLabel = schedule?.times?.firstOrNull { it.prayer.name == selectedPrayerId }?.prayer?.arabicName ?: "الصلاة"
@@ -278,10 +278,10 @@ private fun HomeScreen(
         AlertDialog(
             onDismissRequest = { selectedPrayerId = null },
             title = { Text("تعديل وقت $prayerLabel") },
-            text = { OutlinedTextField(value = editedPrayerTime, onValueChange = { editedPrayerTime = it }, label = { Text("الوقت بنظام ٢٤ ساعة (ساعة:دقيقة)") }, singleLine = true) },
+            text = { OutlinedTextField(value = editedPrayerTime, onValueChange = { editedPrayerTime = it }, label = { Text("الوقت بنظام 12 ساعة (مثال: 07:30 PM)") }, singleLine = true) },
             confirmButton = { TextButton(onClick = {
                 val id = selectedPrayerId
-                val parsed = runCatching { java.time.LocalTime.parse(editedPrayerTime) }.getOrNull()
+                val parsed = runCatching { java.time.LocalTime.parse(editedPrayerTime, DateTimeFormatter.ofPattern("hh:mm a", Locale.US)) }.getOrNull()
                 if (id != null && parsed != null) onSettingsChanged(settings.copy(manualPrayerTimes = settings.manualPrayerTimes + (id to parsed.toString())))
                 selectedPrayerId = null
             }) { Text("حفظ") } },
@@ -319,7 +319,7 @@ private fun HomeScreen(
             religiousDay = religiousDate.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale("ar")),
             hijriDate = hijriDate?.formattedArabic ?: "جارٍ تحميل التاريخ الهجري…",
             nextPrayerName = nextPrayer?.prayer?.arabicName ?: "غير متاحة",
-            nextPrayerTime = nextPrayer?.dateTime?.format(DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)) ?: "--:--",
+            nextPrayerTime = nextPrayer?.dateTime?.format(timeFormatter) ?: "--:--",
             countdown = countdown?.let { formatCountdown(it) } ?: "--:--:--",
             progress = progress
         )
@@ -328,7 +328,7 @@ private fun HomeScreen(
             PrayerScheduleCard(schedule = effectiveTimes ?: schedule.times, nextPrayer = nextPrayer?.prayer, onPrayerClick = { prayerTime ->
                 // Manual per-prayer time editing is handled by the dialog below.
                 selectedPrayerId = prayerTime.prayer.name
-                editedPrayerTime = prayerTime.dateTime.toLocalTime().toString()
+                editedPrayerTime = prayerTime.dateTime.format(DateTimeFormatter.ofPattern("hh:mm a", Locale.US))
             })
             Spacer(Modifier.height(12.dp))
         }
@@ -592,7 +592,7 @@ private fun PrayerScheduleCard(
                                 )
                                 Spacer(Modifier.height(1.dp))
                                 Text(
-                                    item.dateTime.format(DateTimeFormatter.ofPattern("HH:mm", Locale("ar"))),
+                                    item.dateTime.format(DateTimeFormatter.ofPattern("hh:mm a", Locale.US)),
                                     color = white,
                                     fontSize = 16.sp,
                                     lineHeight = 19.sp,
@@ -651,7 +651,7 @@ private fun UpcomingIslamicEventCard(event: UpcomingIslamicEvent?) {
                 if (event != null) {
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        BirthdayInfoPill("الميلادي", event.date.format(DateTimeFormatter.ofPattern("dd-MM-yyyy", Locale.ROOT)), Modifier.weight(1f))
+                        BirthdayInfoPill("الميلادي", event.date.format(DateTimeFormatter.ofPattern("dd-MM-yyyy", Locale.US)), Modifier.weight(1f))
                         BirthdayInfoPill("الهجري", event.hijriLabel, Modifier.weight(1f))
                     }
                     Spacer(Modifier.height(10.dp))
