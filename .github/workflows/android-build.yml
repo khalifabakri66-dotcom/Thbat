@@ -8,8 +8,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: thabat-android-build-${{ github.ref }}
-  cancel-in-progress: true
+  group: thabat-android-build-${{ github.run_id }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
