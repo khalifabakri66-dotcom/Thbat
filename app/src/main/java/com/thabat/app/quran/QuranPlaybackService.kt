@@ -80,7 +80,7 @@ class QuranPlaybackService : Service() {
                 .build())
             setOnPreparedListener { mp ->
                 mp.start()
-                isPlaying = true
+                this@QuranPlaybackService.isPlaying = true
                 saveState()
                 updateNotification()
             }
@@ -88,7 +88,7 @@ class QuranPlaybackService : Service() {
                 if (index + 1 < queue.size) { index++; playCurrent() } else stopPlayback()
             }
             setOnErrorListener { _, _, _ ->
-                isPlaying = false
+                this@QuranPlaybackService.isPlaying = false
                 saveState()
                 updateNotification()
                 true
@@ -99,7 +99,7 @@ class QuranPlaybackService : Service() {
                 else setDataSource(source)
                 prepareAsync()
             } catch (_: Exception) {
-                isPlaying = false
+                this@QuranPlaybackService.isPlaying = false
                 saveState()
                 updateNotification()
             }
