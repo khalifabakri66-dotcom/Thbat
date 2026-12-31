@@ -549,7 +549,7 @@ private fun BirthdayInfoPill(label: String, value: String, modifier: Modifier = 
             .background(pillBackground, RoundedCornerShape(12.dp))
             .border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.28f), RoundedCornerShape(12.dp))
             .padding(horizontal = 6.dp, vertical = 9.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
         Text(
@@ -557,7 +557,8 @@ private fun BirthdayInfoPill(label: String, value: String, modifier: Modifier = 
             color = if (isDark) Color(0xFFE8C66F) else Color(0xFF8A6A2C),
             fontSize = 10.sp,
             maxLines = 1,
-            textAlign = TextAlign.Center
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Start
         )
         Text(
             value,
@@ -565,7 +566,8 @@ private fun BirthdayInfoPill(label: String, value: String, modifier: Modifier = 
             fontSize = 12.sp,
             lineHeight = 16.sp,
             fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.End,
             maxLines = 2
         )
     }
@@ -580,7 +582,7 @@ private fun BirthdayCountdownUnit(value: String, label: String, modifier: Modifi
             .background(unitBackground, RoundedCornerShape(11.dp))
             .border(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.24f), RoundedCornerShape(11.dp))
             .padding(vertical = 8.dp, horizontal = 2.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         Text(
@@ -589,12 +591,16 @@ private fun BirthdayCountdownUnit(value: String, label: String, modifier: Modifi
             fontSize = 18.sp,
             lineHeight = 22.sp,
             fontWeight = FontWeight.Bold,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.End,
             maxLines = 1
         )
         Text(
             label,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 9.sp,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Start,
             maxLines = 1
         )
     }
@@ -641,7 +647,7 @@ private fun MainPrayerHeroCard(
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 2,
                     modifier = Modifier.weight(1f),
-                    textAlign = TextAlign.Start
+                    textAlign = TextAlign.End
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
@@ -649,7 +655,7 @@ private fun MainPrayerHeroCard(
                     color = ivory,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
-                    textAlign = TextAlign.End,
+                    textAlign = TextAlign.Start,
                     maxLines = 2,
                     modifier = Modifier.weight(1f)
                 )
@@ -667,7 +673,7 @@ private fun MainPrayerHeroCard(
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     softWrap = false,
-                    textAlign = TextAlign.Start,
+                    textAlign = TextAlign.End,
                     modifier = Modifier.weight(1f)
                 )
                 Spacer(Modifier.width(6.dp))
@@ -676,7 +682,7 @@ private fun MainPrayerHeroCard(
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(horizontalAlignment = Alignment.End) {
+                    Column(horizontalAlignment = Alignment.Start) {
                         Text("الصلاة القادمة", color = gold, fontSize = 13.sp, maxLines = 1)
                         Text(
                             nextPrayerName,
@@ -693,15 +699,10 @@ private fun MainPrayerHeroCard(
             }
             Spacer(Modifier.height(12.dp))
             Text(
-                "⌛  $countdown  متبقي",
-                color = gold,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                softWrap = false,
-                textAlign = TextAlign.End,
-                modifier = Modifier.fillMaxWidth()
-            )
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("متبقي", color = gold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), textAlign = TextAlign.Start)
+                Text("$countdown  ⌛", color = gold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+            }
             Spacer(Modifier.height(16.dp))
             Box(
                 modifier = Modifier
@@ -776,8 +777,8 @@ private fun PrayerScheduleCard(
                             elevation = CardDefaults.cardElevation(defaultElevation = if (isNext) 4.dp else 0.dp)
                         ) {
                             Column(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 3.dp, vertical = 9.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 9.dp),
+                                horizontalAlignment = Alignment.Start,
                                 verticalArrangement = Arrangement.spacedBy(3.dp)
                             ) {
                                 Text(icons[item.prayer] ?: "☼", color = gold, fontSize = 17.sp, lineHeight = 20.sp)
@@ -787,7 +788,8 @@ private fun PrayerScheduleCard(
                                     fontSize = 13.sp,
                                     lineHeight = 17.sp,
                                     fontWeight = FontWeight.Bold,
-                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    textAlign = TextAlign.Start,
                                     maxLines = 2
                                 )
                                 Text(
@@ -796,14 +798,15 @@ private fun PrayerScheduleCard(
                                     fontSize = 14.sp,
                                     lineHeight = 18.sp,
                                     fontWeight = FontWeight.Bold,
-                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    textAlign = TextAlign.End,
                                     maxLines = 1,
                                     softWrap = false
                                 )
                                 if (isNext) {
-                                    Text("الصلاة القادمة", color = if (isDark) Color(0xFFFFE3A0) else Color(0xFF79551C), fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                    Text("الصلاة القادمة", color = if (isDark) Color(0xFFFFE3A0) else Color(0xFF79551C), fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start, maxLines = 1)
                                 } else if (isSunrise) {
-                                    Text("شروق الشمس", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, maxLines = 1)
+                                    Text("شروق الشمس", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start, maxLines = 1)
                                 }
                             }
                         }
@@ -840,7 +843,7 @@ private fun UpcomingIslamicEventCard(event: UpcomingIslamicEvent?) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("المناسبة القادمة", color = if (isDark) Color(0xFF8FE0C1) else Color(0xFF17624C), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text("المناسبة القادمة", color = if (isDark) Color(0xFF8FE0C1) else Color(0xFF17624C), fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), textAlign = TextAlign.Start)
                 Text("☾", color = gold, fontSize = 27.sp, lineHeight = 31.sp)
             }
             if (event != null) {
@@ -862,7 +865,8 @@ private fun UpcomingIslamicEventCard(event: UpcomingIslamicEvent?) {
                         "متبقي ${westernDigits(days.toString())} أيام",
                         color = if (isDark) Color(0xFF063B30) else Color(0xFF173D31),
                         fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp), maxLines = 1, softWrap = false
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp), maxLines = 1, softWrap = false,
+                        textAlign = TextAlign.Start
                     )
                 }
             } else {
@@ -881,12 +885,12 @@ private fun SectionCard(title: String, value: String, detail: String) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-            Text(title, color = MaterialTheme.colorScheme.primary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Column(modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.Start) {
+            Text(title, color = MaterialTheme.colorScheme.primary, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
             Spacer(Modifier.height(7.dp))
-            Text(value, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp)
+            Text(value, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
             Spacer(Modifier.height(4.dp))
-            Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+            Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
         }
     }
 }
