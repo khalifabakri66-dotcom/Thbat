@@ -207,14 +207,17 @@ fun QuranScreen() {
                 Text("⏮", color = gold, fontSize = 19.sp)
             }
             Button(
-                onClick = { startSurah(if (current >= 0) current else 0) },
+                onClick = {
+                    when {
+                        playing -> sendPlayback(QuranPlaybackService.ACTION_PAUSE)
+                        hasPlaybackQueue -> sendPlayback(QuranPlaybackService.ACTION_RESUME)
+                        else -> startSurah(if (current >= 0) current else 0)
+                    }
+                },
                 enabled = ayahs.isNotEmpty() && edition != null,
                 modifier = Modifier.weight(1f).height(40.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = gold, contentColor = Color(0xFF123F32))
-            ) { Text(if (playing) "جارٍ التشغيل" else "تشغيل", fontWeight = FontWeight.Bold, fontSize = 12.sp) }
-            IconButton(onClick = { sendPlayback(if (playing) QuranPlaybackService.ACTION_PAUSE else QuranPlaybackService.ACTION_RESUME) }, enabled = current >= 0) {
-                Text(if (playing) "Ⅱ" else "▶", color = gold, fontSize = 20.sp)
-            }
+            ) { Text(if (playing) "إيقاف مؤقت" else "تشغيل", fontWeight = FontWeight.Bold, fontSize = 12.sp) }
             IconButton(onClick = { if (hasPlaybackQueue) sendPlayback(QuranPlaybackService.ACTION_NEXT) else startSurah((current + 1).coerceAtMost(ayahs.lastIndex)) }, enabled = current >= 0 && current < ayahs.lastIndex) {
                 Text("⏭", color = gold, fontSize = 19.sp)
             }
@@ -276,7 +279,7 @@ fun QuranScreen() {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {
                 OutlinedButton(onClick = { surahMenu = true }, modifier = Modifier.fillMaxWidth().height(40.dp)) {
-                    Text(surah?.name ?: "اختيار السورة", maxLines = 1, fontSize = 12.sp)
+                    Text("اختر السورة", maxLines = 1, fontSize = 12.sp)
                 }
                 DropdownMenu(expanded = surahMenu, onDismissRequest = { surahMenu = false }) {
                     surahs.forEach { item ->
@@ -294,7 +297,7 @@ fun QuranScreen() {
             }
             Box(Modifier.weight(1f)) {
                 OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth().height(40.dp)) {
-                    Text(edition?.name?.takeIf { it.isNotBlank() } ?: "اختيار القارئ", maxLines = 1, fontSize = 12.sp)
+                    Text("اختر القارئ", maxLines = 1, fontSize = 12.sp)
                 }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     editions.forEach { e ->
