@@ -9,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -94,6 +95,8 @@ fun QuranScreen() {
     var downloadProgress by remember { mutableIntStateOf(0) }
     var downloadedCount by remember { mutableIntStateOf(0) }
     var offlineCount by remember { mutableIntStateOf(0) }
+    var offlineSizeBytes by remember { mutableStateOf(0L) }
+    val listState = rememberLazyListState()
     var downloadError by remember { mutableStateOf<String?>(null) }
 
     fun refreshOfflineCount() {
@@ -273,7 +276,7 @@ fun QuranScreen() {
                                         downloadAyah(QuranRepository.ayahAudioUrl(e.identifier, a.number), target)
                                     }
                                     done++
-                                    downloadProgress = if (total == 0) 100 else done * 100 / total
+                                    downloadProgress = if (total == 0) 100 else done * 100 / total\n                                    offlineSizeBytes = folder.listFiles()?.filter { it.isFile && it.extension == "mp3" }?.sumOf { it.length() } ?: 0L
                                 }
                                 downloadedCount = done
                                 refreshOfflineCount()
@@ -300,7 +303,7 @@ fun QuranScreen() {
         if (showDownloads) {
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = card)) {
                 Row(Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("$offlineCount ملف محفوظ", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface)
+                    Text("$offlineCount ملف محفوظ • ${String.format(java.util.Locale.US, "%.1f", offlineSizeBytes / 1048576.0)} MB", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface)
                     TextButton(onClick = {
                         edition?.let { e -> surah?.let { s ->
                             quranOfflineDir(context, e.identifier, s.number).deleteRecursively()
@@ -313,7 +316,7 @@ fun QuranScreen() {
         Spacer(Modifier.height(6.dp))
         if (loading) CircularProgressIndicator(color = gold)
         else if (surahs.isNotEmpty()) {
-            LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 item {
                     Text("السور", color = MaterialTheme.colorScheme.primary, fontSize = 17.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp), textAlign = TextAlign.End)
