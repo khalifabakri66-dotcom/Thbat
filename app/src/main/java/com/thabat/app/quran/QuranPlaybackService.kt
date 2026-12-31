@@ -86,6 +86,8 @@ class QuranPlaybackService : Service() {
                 editionName = intent.getStringExtra("edition") ?: ""
                 val startIndex = intent.getIntExtra("index", 0).coerceIn(0, (queue.size - 1).coerceAtLeast(0))
                 if (queue.isNotEmpty()) {
+                    repeatSurah = getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean("repeat_surah", false)
+                    player?.repeatMode = if (repeatSurah) Player.REPEAT_MODE_ALL else Player.REPEAT_MODE_OFF
                     startForeground(NOTIFICATION_ID, buildNotification())
                     val items = queue.map { source ->
                         val uri = if (source.startsWith("https://") || source.startsWith("http://")) Uri.parse(source)
