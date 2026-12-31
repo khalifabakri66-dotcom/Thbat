@@ -89,6 +89,7 @@ private enum class Tab(val title: String, val icon: androidx.compose.ui.graphics
 
 @Composable private fun MoreScreen(openSettings: () -> Unit, modifier: Modifier = Modifier) { Column(modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { Text("المزيد", fontSize = 26.sp, fontWeight = FontWeight.Bold); Card(onClick = openSettings) { Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Default.Settings, null); Spacer(Modifier.width(12.dp)); Text("الإعدادات") } }; Text("ثبات · الإصدار 1.0.0", color = Color.Gray) } }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable private fun SettingsScreen(dark:Boolean, onDark:(Boolean)->Unit, scale:Float, onScale:(Float)->Unit, city:City, onCity:(City)->Unit, back:()->Unit, modifier:Modifier=Modifier) {
     var expanded by remember { mutableStateOf(false) }
     Column(modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
