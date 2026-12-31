@@ -192,7 +192,11 @@ internal fun AppSettingsScreen(
         }
         SettingsCard("إعدادات الجهاز") {
             Text("إدارة صلاحيات الإشعارات والمنبهات الدقيقة من صفحة معلومات التطبيق وإعدادات Android.", color = SettingsMuted, fontSize = 12.sp)
-            OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))) }, modifier = Modifier.fillMaxWidth()) { Text("إدارة الصلاحيات") }
+            OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))) }, modifier = Modifier.fillMaxWidth()) { Text("إدارة صلاحيات التطبيق") }
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                OutlinedButton(onClick = { runCatching { context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}"))) } }, modifier = Modifier.fillMaxWidth()) { Text("السماح بالمنبهات الدقيقة") }
+            }
+            Text("إذا رفض النظام المنبهات الدقيقة، يستخدم التطبيق تنبيهاً بديلاً قد يتأخر حسب قيود الجهاز.", color = SettingsMuted, fontSize = 11.sp) }
         }
         SettingsCard("حول التطبيق") {
             Text("ثبات — الإصدار 0.1.0", color = SettingsDeep, fontWeight = FontWeight.SemiBold)
