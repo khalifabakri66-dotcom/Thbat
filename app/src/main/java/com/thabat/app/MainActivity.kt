@@ -368,9 +368,10 @@ private fun BirthdayFeatureCard(
                     }
                     Spacer(Modifier.height(13.dp))
                     val remaining = Duration.between(now, birthday.nextDate.atStartOfDay()).coerceAtLeast(Duration.ZERO)
-                    val hours = remaining.toHoursPart()
-                    val minutes = remaining.toMinutesPart()
-                    val seconds = remaining.toSecondsPart()
+                    val totalSeconds = remaining.seconds
+                    val hours = (totalSeconds % 86_400) / 3_600
+                    val minutes = (totalSeconds % 3_600) / 60
+                    val seconds = totalSeconds % 60
                     Text("متبقي لعيد ميلادك", color = gold, fontSize = 13.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                         BirthdayCountdownUnit(seconds.toString().padStart(2, '0'), "ثانية", Modifier.weight(1f))
