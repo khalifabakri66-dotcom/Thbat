@@ -123,7 +123,7 @@ fun QuranScreen() {
             action = QuranPlaybackService.ACTION_PLAY
             putStringArrayListExtra("queue", queue)
             putExtra("verses", verseNumbers)
-            putExtra("surah", surah?.name ?: "القرآن الكريم")
+            putExtra("surah", surah?.name ?: "القرآن الكريم")\n            putExtra("surah_number", surah?.number ?: 1)
             putExtra("edition", e.name.ifBlank { e.englishName })
             putExtra("index", index.coerceIn(0, ayahs.lastIndex))
         }
