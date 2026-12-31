@@ -13,6 +13,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -287,7 +288,7 @@ private fun HomeScreen(
         )
         Spacer(Modifier.height(12.dp))
         if (schedule != null) {
-            PrayerScheduleCard(schedule = effectiveTimes ?: schedule.times, formatter = timeFormatter, onPrayerClick = { prayerTime ->
+            PrayerScheduleCard(schedule = effectiveTimes ?: schedule.times, nextPrayer = nextPrayer?.prayer, onPrayerClick = { prayerTime ->
                 // Manual per-prayer time editing is handled by the dialog below.
                 selectedPrayerId = prayerTime.prayer.name
                 editedPrayerTime = prayerTime.dateTime.toLocalTime().toString()
@@ -318,21 +319,91 @@ private fun HomeScreen(
 }
 
 @Composable
-private fun PrayerScheduleCard(schedule: List<com.thabat.app.domain.model.PrayerTime>, formatter: DateTimeFormatter, onPrayerClick: (com.thabat.app.domain.model.PrayerTime) -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-    ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-            Text("مواقيت اليوم", color = MaterialTheme.colorScheme.primary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(8.dp))
-            schedule.forEach { item ->
-                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(item.prayer.arabicName, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp)
-                    TextButton(onClick = { onPrayerClick(item) }) { Text(item.dateTime.format(formatter), color = MaterialTheme.colorScheme.primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+private fun PrayerScheduleCard(
+    schedule: List<com.thabat.app.domain.model.PrayerTime>,
+    nextPrayer: PrayerName?,
+    onPrayerClick: (com.thabat.app.domain.model.PrayerTime) -> Unit
+) {
+    val cardGreen = Color(0xFF075B46)
+    val cardBright = Color(0xFF087A59)
+    val gold = Color(0xFFE7C66F)
+    val white = Color(0xFFFFFEF8)
+    val icons = mapOf(
+        PrayerName.FAJR to "☾",
+        PrayerName.SUNRISE to "☼",
+        PrayerName.DHUHR to "☀",
+        PrayerName.ASR to "☀",
+        PrayerName.MAGHRIB to "☼",
+        PrayerName.ISHA to "☾"
+    )
+    val rows = schedule.sortedBy {
+        listOf(PrayerName.FAJR, PrayerName.SUNRISE, PrayerName.DHUHR, PrayerName.ASR, PrayerName.MAGHRIB, PrayerName.ISHA).indexOf(it.prayer)
+    }.chunked(3)
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(
+            "مواقيت الصلاة",
+            color = MaterialTheme.colorScheme.primary,
+            fontSize = 17.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Start
+        )
+        rows.forEach { rowItems ->
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                rowItems.forEach { item ->
+                    val isNext = item.prayer == nextPrayer && item.prayer != PrayerName.SUNRISE
+                    Card(
+                        modifier = Modifier.weight(1f).height(158.dp).clickable { onPrayerClick(item) },
+                        shape = RoundedCornerShape(20.dp),
+                        border = androidx.compose.foundation.BorderStroke(
+                            width = if (isNext) 2.dp else 1.dp,
+                            color = gold
+                        ),
+                        colors = CardDefaults.cardColors(containerColor = if (isNext) cardBright else cardGreen),
+                        elevation = CardDefaults.cardElevation(defaultElevation = if (isNext) 7.dp else 2.dp)
+                    ) {
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            Column(
+                                modifier = Modifier.fillMaxSize().padding(horizontal = 5.dp, vertical = 12.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Text(icons[item.prayer] ?: "☼", color = gold, fontSize = 34.sp, lineHeight = 38.sp)
+                                Spacer(Modifier.height(5.dp))
+                                Text(
+                                    item.prayer.arabicName,
+                                    color = white,
+                                    fontSize = 19.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center
+                                )
+                                Spacer(Modifier.height(5.dp))
+                                Text(
+                                    item.dateTime.format(DateTimeFormatter.ofPattern("HH:mm", Locale("ar"))),
+                                    color = white,
+                                    fontSize = 27.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            if (isNext) {
+                                Surface(
+                                    modifier = Modifier.align(Alignment.TopCenter),
+                                    color = gold,
+                                    shape = RoundedCornerShape(bottomStart = 9.dp, bottomEnd = 9.dp)
+                                ) {
+                                    Text(
+                                        "القادمة",
+                                        color = Color(0xFF064331),
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 3.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
+                repeat(3 - rowItems.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
