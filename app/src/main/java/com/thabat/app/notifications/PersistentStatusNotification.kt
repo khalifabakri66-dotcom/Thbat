@@ -96,7 +96,15 @@ object PersistentStatusNotification {
         runCatching { NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification) }
     }
 
-    private fun formatRemainingClock(duration: Duration): String {\n        val seconds = duration.seconds.coerceAtLeast(0)\n        val hours = seconds / 3600\n        val minutes = (seconds % 3600) / 60\n        val remainder = seconds % 60\n        return String.format(Locale.ROOT, "%02d:%02d:%02d", hours, minutes, remainder)\n    }\n\n    private fun formatRemaining(duration: Duration): String {
+    private fun formatRemainingClock(duration: Duration): String {
+        val seconds = duration.seconds.coerceAtLeast(0)
+        val hours = seconds / 3600
+        val minutes = (seconds % 3600) / 60
+        val remainder = seconds % 60
+        return String.format(Locale.ROOT, "%02d:%02d:%02d", hours, minutes, remainder)
+    }
+
+    private fun formatRemaining(duration: Duration): String {
         val minutes = duration.toMinutes().coerceAtLeast(0)
         val hours = minutes / 60
         val remainder = minutes % 60
