@@ -108,7 +108,7 @@ class QuranPlaybackService : Service() {
             ACTION_PREVIOUS -> player?.seekToPreviousMediaItem()
             ACTION_SEEK -> {
                 val target = intent.getLongExtra("position_ms", 0L).coerceAtLeast(0L)
-                player?.seekTo(target)
+                seekAcrossSurah(target)
                 saveState()
             }
             ACTION_REPEAT -> {
@@ -123,6 +123,49 @@ class QuranPlaybackService : Service() {
         return START_NOT_STICKY
     }
 
+    private fun totalDurationMs(): Long {
+        val p = player ?: return 0L
+        val timeline = p.currentTimeline
+        val window = androidx.media3.common.Timeline.Window()
+        var total = 0L
+        for (i in 0 until timeline.windowCount) {
+            val duration = timeline.getWindow(i, window).durationMs
+            if (duration == androidx.media3.common.C.TIME_UNSET || duration <= 0L) return 0L
+            total += duration
+        }
+        return total
+    }
+
+    private fun globalPositionMs(): Long {
+        val p = player ?: return 0L
+        val timeline = p.currentTimeline
+        val window = androidx.media3.common.Timeline.Window()
+        var position = 0L
+        for (i in 0 until p.currentMediaItemIndex.coerceAtLeast(0)) {
+            val duration = timeline.getWindow(i, window).durationMs
+            if (duration == androidx.media3.common.C.TIME_UNSET || duration <= 0L) return 0L
+            position += duration
+        }
+        return position + p.currentPosition.coerceAtLeast(0L)
+    }
+
+    private fun seekAcrossSurah(targetMs: Long) {
+        val p = player ?: return
+        val timeline = p.currentTimeline
+        if (timeline.isEmpty) return
+        val window = androidx.media3.common.Timeline.Window()
+        var remaining = targetMs.coerceAtLeast(0L)
+        for (i in 0 until timeline.windowCount) {
+            val duration = timeline.getWindow(i, window).durationMs
+            if (duration == androidx.media3.common.C.TIME_UNSET || duration <= 0L) return
+            if (remaining < duration || i == timeline.windowCount - 1) {
+                p.seekTo(i, remaining.coerceIn(0L, (duration - 1L).coerceAtLeast(0L)))
+                return
+            }
+            remaining -= duration
+        }
+    }
+
     private fun saveState() {
         val p = player
         val index = p?.currentMediaItemIndex ?: 0
@@ -135,9 +178,9 @@ class QuranPlaybackService : Service() {
             .putBoolean("is_playing", p?.isPlaying == true)
             .putBoolean("has_queue", (p?.mediaItemCount ?: 0) > 0)
             .putBoolean("repeat_surah", repeatSurah)
-            .putLong("position_ms", p?.currentPosition?.coerceAtLeast(0L) ?: 0L)
+            .putLong("position_ms", globalPositionMs())
             .putLong("duration_ms", p?.duration?.takeIf { it > 0L } ?: 0L)
-            .putLong("total_duration_ms", p?.duration?.takeIf { it > 0L } ?: 0L)
+            .putLong("total_duration_ms", totalDurationMs())
             .apply()
         getSharedPreferences("thabat_quran", MODE_PRIVATE).edit()
             .putInt("last_ayah_index_$surahNumber", index).apply()
