@@ -14,6 +14,7 @@ import android.os.Looper
 import androidx.core.app.NotificationCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.exoplayer.ExoPlayer
 import com.thabat.app.MainActivity
 import com.thabat.app.R
@@ -28,6 +29,7 @@ class QuranPlaybackService : Service() {
     private var editionName = ""
     private var isPlaying = false
     private var repeatSurah = false
+    private var playbackSpeed = 1f
     private val handler = Handler(Looper.getMainLooper())
     private val progressTask = object : Runnable {
         override fun run() {
@@ -45,6 +47,7 @@ class QuranPlaybackService : Service() {
         const val ACTION_STOP = "com.thabat.app.quran.STOP"
         const val ACTION_SEEK = "com.thabat.app.quran.SEEK"
         const val ACTION_REPEAT = "com.thabat.app.quran.REPEAT"
+        const val ACTION_SPEED = "com.thabat.app.quran.SPEED"
         const val PREFS = "thabat_quran_playback"
         const val NOTIFICATION_ID = 4207
         private const val CHANNEL_ID = "quran_playback"
@@ -86,8 +89,11 @@ class QuranPlaybackService : Service() {
                 editionName = intent.getStringExtra("edition") ?: ""
                 val startIndex = intent.getIntExtra("index", 0).coerceIn(0, (queue.size - 1).coerceAtLeast(0))
                 if (queue.isNotEmpty()) {
-                    repeatSurah = getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean("repeat_surah", false)
+                    val savedPrefs = getSharedPreferences(PREFS, MODE_PRIVATE)
+                    repeatSurah = savedPrefs.getBoolean("repeat_surah", false)
+                    playbackSpeed = savedPrefs.getFloat("playback_speed", 1f).coerceIn(1f, 1.5f)
                     player?.repeatMode = if (repeatSurah) Player.REPEAT_MODE_ALL else Player.REPEAT_MODE_OFF
+                    player?.setPlaybackParameters(PlaybackParameters(playbackSpeed))
                     startForeground(NOTIFICATION_ID, buildNotification())
                     val items = queue.map { source ->
                         val uri = if (source.startsWith("https://") || source.startsWith("http://")) Uri.parse(source)
@@ -116,6 +122,13 @@ class QuranPlaybackService : Service() {
             ACTION_REPEAT -> {
                 repeatSurah = intent.getBooleanExtra("enabled", !repeatSurah)
                 player?.repeatMode = if (repeatSurah) Player.REPEAT_MODE_ALL else Player.REPEAT_MODE_OFF
+                saveState()
+                updateNotification()
+            }
+            ACTION_SPEED -> {
+                val requested = intent.getFloatExtra("speed", playbackSpeed)
+                playbackSpeed = listOf(1f, 1.25f, 1.5f).minByOrNull { kotlin.math.abs(it - requested) } ?: 1f
+                player?.setPlaybackParameters(PlaybackParameters(playbackSpeed))
                 saveState()
                 updateNotification()
             }
@@ -180,6 +193,7 @@ class QuranPlaybackService : Service() {
             .putBoolean("is_playing", p?.isPlaying == true)
             .putBoolean("has_queue", (p?.mediaItemCount ?: 0) > 0)
             .putBoolean("repeat_surah", repeatSurah)
+            .putFloat("playback_speed", playbackSpeed)
             .putLong("position_ms", globalPositionMs())
             .putLong("duration_ms", p?.duration?.takeIf { it > 0L } ?: 0L)
             .putLong("total_duration_ms", totalDurationMs())
@@ -208,12 +222,16 @@ class QuranPlaybackService : Service() {
         val toggle = actionPending(if (isPlaying) ACTION_PAUSE else ACTION_RESUME, 2)
         val next = actionPending(ACTION_NEXT, 3)
         val stop = actionPending(ACTION_STOP, 4)
+        val speed = actionPending(ACTION_SPEED, 5)
         val verse = verseNumbers.getOrNull(player?.currentMediaItemIndex ?: 0)?.let { "الآية $it" } ?: "تلاوة القرآن الكريم"
+        val duration = totalDurationMs()
+        val progress = if (duration > 0L) ((globalPositionMs() * 100L) / duration).toInt().coerceIn(0, 100) else 0
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(surahName)
-            .setContentText("$verse • $editionName")
+            .setContentText("$verse • $editionName • السرعة ${speedLabel()}×")
             .setSubText("ثبات • القرآن الكريم")
+            .setProgress(100, progress, duration <= 0L)
             .setContentIntent(open)
             .setOnlyAlertOnce(true)
             .setOngoing(true)
@@ -222,8 +240,15 @@ class QuranPlaybackService : Service() {
             .addAction(if (isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play,
                 if (isPlaying) "إيقاف مؤقت" else "استئناف", toggle)
             .addAction(android.R.drawable.ic_media_next, "التالي", next)
+            .addAction(android.R.drawable.ic_media_ff, "السرعة ${speedLabel()}×", speed)
             .addAction(android.R.drawable.ic_menu_close_clear_cancel, "إيقاف", stop)
             .build()
+    }
+
+    private fun speedLabel(): String = when (playbackSpeed) {
+        1.25f -> "1.25"
+        1.5f -> "1.5"
+        else -> "1"
     }
 
     private fun actionPending(action: String, request: Int): PendingIntent {
