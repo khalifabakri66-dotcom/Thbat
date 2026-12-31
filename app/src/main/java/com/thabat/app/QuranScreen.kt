@@ -26,6 +26,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.net.URL
@@ -39,7 +41,9 @@ private suspend fun downloadAyah(url: String, target: File) = withContext(Dispat
     connection.connectTimeout = 15000
     connection.readTimeout = 30000
     connection.getInputStream().use { input ->
-        target.outputStream().use { output ->
+        val partial = File(target.parentFile, target.name + ".part")
+    partial.delete()
+    partial.outputStream().use { output ->
             val buffer = ByteArray(16 * 1024)
             while (true) {
                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
@@ -50,7 +54,9 @@ private suspend fun downloadAyah(url: String, target: File) = withContext(Dispat
             output.flush()
         }
     }
-    if (!target.exists() || target.length() == 0L) error("تعذر حفظ ملف التلاوة")
+    if (!partial.exists() || partial.length() == 0L) error("تعذر حفظ ملف التلاوة")
+    if (target.exists()) target.delete()
+    if (!partial.renameTo(target)) error("تعذر إتمام حفظ ملف التلاوة")
 }
 
 @Composable
@@ -76,6 +82,7 @@ fun QuranScreen() {
     var menu by remember { mutableStateOf(false) }
     var showDownloads by remember { mutableStateOf(false) }
     var downloading by remember { mutableStateOf(false) }
+    var downloadJob by remember { mutableStateOf<Job?>(null) }
     var downloadProgress by remember { mutableIntStateOf(0) }
     var downloadedCount by remember { mutableIntStateOf(0) }
     var offlineCount by remember { mutableIntStateOf(0) }
