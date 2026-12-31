@@ -167,7 +167,7 @@ class QuranPlaybackService : Service() {
             .setSubText("ثبات • القرآن الكريم")
             .setContentIntent(open)
             .setOnlyAlertOnce(true)
-            .setOngoing(isPlaying)
+            .setOngoing(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .addAction(android.R.drawable.ic_media_previous, "السابق", previous)
             .addAction(if (isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play,
