@@ -11,6 +11,7 @@ import androidx.core.app.NotificationManagerCompat
 import com.thabat.app.R
 import com.thabat.app.data.location.SudanCityCatalog
 import com.thabat.app.data.calendar.HijriCalendarRepository
+import com.thabat.app.data.calendar.UpcomingIslamicEvent
 import com.thabat.app.data.prayer.PrayerTimesCalculator
 import com.thabat.app.data.settings.ThabatPreferences
 import com.thabat.app.domain.model.DefaultLocation
@@ -119,6 +120,24 @@ object PersistentStatusNotification {
         val elapsedSeconds = Duration.between(intervalStart, now).seconds.coerceAtLeast(0)
         val progress = if (totalSeconds > 0) ((elapsedSeconds.toDouble() / totalSeconds) * 1000).toInt().coerceIn(0, 1000) else 0
 
+        // The upcoming Islamic event is shown only in the expanded notification.
+        val upcomingEvent = if (settings.islamicEventsEnabled) {
+            UpcomingIslamicEvent.next(now.toLocalDate(), settings.hijriOffsetDays)
+        } else null
+        val previousEvent = if (upcomingEvent != null) {
+            UpcomingIslamicEvent.next(now.toLocalDate().minusDays(370), settings.hijriOffsetDays)
+                ?.takeIf { !it.date.isAfter(now.toLocalDate()) && it.date.isBefore(upcomingEvent.date) }
+        } else null
+        val eventStart = previousEvent?.date?.atStartOfDay() ?: now
+        val eventEnd = upcomingEvent?.date?.atStartOfDay()
+        val eventRemaining = eventEnd?.let { Duration.between(now, it).coerceAtLeast(Duration.ZERO) }
+        val eventCountdown = eventRemaining?.let { formatEventCountdown(it) } ?: "لا توجد مناسبة متاحة"
+        val eventTotalSeconds = if (eventEnd != null) Duration.between(eventStart, eventEnd).seconds else 0L
+        val eventElapsedSeconds = Duration.between(eventStart, now).seconds.coerceAtLeast(0)
+        val eventProgress = if (eventTotalSeconds > 0L) {
+            ((eventElapsedSeconds.toDouble() / eventTotalSeconds) * 1000).toInt().coerceIn(0, 1000)
+        } else 0
+
         val compact = RemoteViews(context.packageName, R.layout.notification_persistent).apply {
             val fontStyle = when (settings.fontFamily) {
                 "NASKH" -> R.style.NotificationFontNaskh
@@ -168,6 +187,44 @@ object PersistentStatusNotification {
             setProgressBar(R.id.notification_progress, 1000, progress, false)
         }
 
+        val expanded = RemoteViews(context.packageName, R.layout.notification_persistent_expanded).apply {
+            val fontStyle = when (settings.fontFamily) {
+                "NASKH" -> R.style.NotificationFontNaskh
+                "SCHEHERAZADE" -> R.style.NotificationFontScheherazade
+                "RUQAA" -> R.style.NotificationFontRuqaa
+                "KATIBEH" -> R.style.NotificationFontKatibeh
+                "THOLOTH" -> R.style.NotificationFontTholoth
+                else -> R.style.NotificationFontKufi
+            }
+            intArrayOf(
+                R.id.notification_hijri,
+                R.id.notification_prayer_time,
+                R.id.notification_prayer_name,
+                R.id.notification_prayer_value,
+                R.id.notification_prayer_icon,
+                R.id.notification_remaining,
+                R.id.notification_remaining_label,
+                R.id.notification_event_title,
+                R.id.notification_event_name,
+                R.id.notification_event_countdown
+            ).forEach { setInt(it, "setTextAppearance", fontStyle) }
+            val scale = (settings.fontSizeSp.coerceIn(12, 24) / 14f).coerceIn(0.86f, 1.36f)
+            setTextViewTextSize(R.id.notification_event_title, android.util.TypedValue.COMPLEX_UNIT_SP, (12f * scale).coerceIn(11f, 16f))
+            setTextViewTextSize(R.id.notification_event_name, android.util.TypedValue.COMPLEX_UNIT_SP, (18f * scale).coerceIn(16f, 23f))
+            setTextViewTextSize(R.id.notification_event_countdown, android.util.TypedValue.COMPLEX_UNIT_SP, (14f * scale).coerceIn(12f, 19f))
+            setTextViewText(R.id.notification_event_title, "المناسبة القادمة")
+            setTextViewText(R.id.notification_event_name, upcomingEvent?.name ?: "لا توجد مناسبة متاحة")
+            setTextViewText(R.id.notification_event_countdown, eventCountdown)
+            setProgressBar(R.id.notification_event_progress, 1000, eventProgress, false)
+            if (upcomingEvent == null) {
+                setViewVisibility(R.id.notification_event_progress, android.view.View.GONE)
+                setViewVisibility(R.id.notification_event_countdown, android.view.View.GONE)
+            } else {
+                setViewVisibility(R.id.notification_event_progress, android.view.View.VISIBLE)
+                setViewVisibility(R.id.notification_event_countdown, android.view.View.VISIBLE)
+            }
+        }
+
         // The complete notification surface opens the app's home screen.
         val notification = NotificationCompat.Builder(context, ThabatNotifications.PERSISTENT_CHANNEL)
             .setContentIntent(fallbackPendingIntent)
@@ -175,7 +232,7 @@ object PersistentStatusNotification {
             .setContentTitle("ثبات")
             .setContentText("${nextPrayer?.prayer?.arabicName ?: "الصلاة القادمة"} • ${nextPrayer?.dateTime?.format(timeFormatter) ?: "--:--"}")
             .setCustomContentView(compact)
-            .setCustomBigContentView(compact)
+            .setCustomBigContentView(expanded)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
@@ -185,6 +242,15 @@ object PersistentStatusNotification {
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .build()
         notificationManager.notify(NOTIFICATION_ID, notification)
+    }
+
+    private fun formatEventCountdown(duration: Duration): String {
+        val totalMinutes = duration.toMinutes().coerceAtLeast(0)
+        val days = totalMinutes / (24 * 60)
+        val hours = (totalMinutes % (24 * 60)) / 60
+        val minutes = totalMinutes % 60
+        return "${westernDigits(days.toString())} يوم • " +
+            String.format(Locale.ROOT, "%02d ساعة • %02d دقيقة", hours, minutes)
     }
 
     private fun formatRemainingClock(duration: Duration): String {
