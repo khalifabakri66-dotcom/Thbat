@@ -111,6 +111,7 @@ fun QuranScreen() {
     var deleteEntry by remember { mutableStateOf<OfflineSurahEntry?>(null) }
     var pendingOfflinePlay by remember { mutableStateOf<OfflineSurahEntry?>(null) }
     var repeatSurah by remember { mutableStateOf(false) }
+    var playbackSpeed by remember { mutableFloatStateOf(1f) }
     var positionMs by remember { mutableLongStateOf(0L) }
     var durationMs by remember { mutableLongStateOf(0L) }
     var seekValue by remember { mutableFloatStateOf(0f) }
@@ -201,6 +202,7 @@ fun QuranScreen() {
                 else prefs.getInt("last_ayah_index_${surah?.number ?: 1}", -1)
             playing = hasPlaybackQueue && playbackPrefs.getBoolean("is_playing", false)
             repeatSurah = playbackPrefs.getBoolean("repeat_surah", false)
+            playbackSpeed = playbackPrefs.getFloat("playback_speed", 1f)
             positionMs = playbackPrefs.getLong("position_ms", 0L)
             durationMs = playbackPrefs.getLong("total_duration_ms", 0L)
             if (!isSeeking && durationMs > 0L) seekValue = (positionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
@@ -254,6 +256,19 @@ fun QuranScreen() {
             }
             IconButton(onClick = { sendPlayback(QuranPlaybackService.ACTION_STOP); current = -1; playing = false }) {
                 Text("■", color = MaterialTheme.colorScheme.error, fontSize = 16.sp)
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            Text("سرعة التلاوة", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            listOf(1f, 1.25f, 1.5f).forEach { rate ->
+                TextButton(onClick = {
+                    val intent = Intent(context, QuranPlaybackService::class.java).setAction(QuranPlaybackService.ACTION_SPEED).putExtra("speed", rate)
+                    ContextCompat.startForegroundService(context, intent)
+                    playbackSpeed = rate
+                }, enabled = hasPlaybackQueue) {
+                    Text("${rate}×", fontSize = 12.sp, fontWeight = if (playbackSpeed == rate) FontWeight.Bold else FontWeight.Normal,
+                        color = if (playbackSpeed == rate) gold else MaterialTheme.colorScheme.primary)
+                }
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
