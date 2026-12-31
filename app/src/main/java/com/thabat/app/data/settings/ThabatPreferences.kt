@@ -30,6 +30,11 @@ object ThabatPreferencesStore {
 
     fun load(context: Context): ThabatPreferences {
         val p = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        if (!p.getBoolean("kufi_default_migrated", false)) {
+            val editor = p.edit().putBoolean("kufi_default_migrated", true)
+            if (p.getString("font_family", null) == "NASKH") editor.putString("font_family", "KUFI")
+            editor.apply()
+        }
         val enabled = p.getStringSet("adhan_enabled", null)?.toSet()
             ?: ThabatPreferences().enabledAdhanPrayerIds
         val manualTimes = listOf("FAJR", "DHUHR", "ASR", "MAGHRIB", "ISHA")
