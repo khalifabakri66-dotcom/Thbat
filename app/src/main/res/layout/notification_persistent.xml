@@ -26,11 +26,23 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="الأربعاء ٢٣ رجب ١٤٤٨ هـ"
+            android:text="الأربعاء • رجب"
             android:textColor="#FFF9E9"
             android:textSize="12sp"
-            android:textLocale="en"
             android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/notification_hijri_day"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="left|center_vertical"
+            android:textAlignment="viewStart"
+            android:textDirection="ltr"
+            android:textLocale="en"
+            android:text="23"
+            android:textColor="#E8C66F"
+            android:textSize="12sp"
+            android:textStyle="bold" />
 
     </LinearLayout>
 
