@@ -177,6 +177,10 @@ fun QuranScreen() {
         }
     }
 
+    LaunchedEffect(current, surah?.number, ayahs.size, surahs.size) {
+        if (current in ayahs.indices) listState.animateScrollToItem((surahs.size + 2 + current).coerceAtLeast(0))
+    }
+
     Column(
         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
             .padding(horizontal = 16.dp, vertical = 10.dp),
@@ -276,7 +280,8 @@ fun QuranScreen() {
                                         downloadAyah(QuranRepository.ayahAudioUrl(e.identifier, a.number), target)
                                     }
                                     done++
-                                    downloadProgress = if (total == 0) 100 else done * 100 / total\n                                    offlineSizeBytes = folder.listFiles()?.filter { it.isFile && it.extension == "mp3" }?.sumOf { it.length() } ?: 0L
+                                    downloadProgress = if (total == 0) 100 else done * 100 / total
+                                    offlineSizeBytes = folder.listFiles()?.filter { it.isFile && it.extension == "mp3" }?.sumOf { it.length() } ?: 0L
                                 }
                                 downloadedCount = done
                                 refreshOfflineCount()
