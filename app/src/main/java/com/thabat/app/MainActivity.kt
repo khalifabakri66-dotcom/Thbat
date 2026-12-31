@@ -27,6 +27,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -56,6 +58,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.CompositionLocalProvider
 import com.thabat.app.ui.theme.ThabatTypography
+import com.thabat.app.ui.theme.ThabatNaskh
+import com.thabat.app.ui.theme.ThabatKufi
 import com.thabat.app.data.location.SudanCityCatalog
 import com.thabat.app.data.prayer.PrayerTimesCalculator
 import com.thabat.app.data.calendar.HijriCalendarRepository
@@ -146,8 +150,17 @@ private fun ThabatApp() {
     }
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        MaterialTheme(typography = ThabatTypography) {
-            Surface(modifier = Modifier.fillMaxSize(), color = Cream) {
+        val family = if (appSettings.fontFamily == "KUFI") ThabatKufi else ThabatNaskh
+        val typography = ThabatTypography.copy(
+            bodyLarge = ThabatTypography.bodyLarge.copy(fontFamily = family, fontSize = appSettings.fontSizeSp.sp),
+            bodyMedium = ThabatTypography.bodyMedium.copy(fontFamily = family, fontSize = (appSettings.fontSizeSp - 2).coerceAtLeast(10).sp),
+            bodySmall = ThabatTypography.bodySmall.copy(fontFamily = family, fontSize = (appSettings.fontSizeSp - 4).coerceAtLeast(9).sp),
+            titleLarge = ThabatTypography.titleLarge.copy(fontFamily = family, fontSize = (appSettings.fontSizeSp + 6).sp),
+            titleMedium = ThabatTypography.titleMedium.copy(fontFamily = family, fontSize = (appSettings.fontSizeSp + 2).sp)
+        )
+        val scheme = if (appSettings.themeMode == "DARK") darkColorScheme(primary = Color(0xFF7BC8A4), background = Color(0xFF101A16), surface = Color(0xFF1A2821)) else lightColorScheme(primary = Emerald, background = Cream, surface = Color.White)
+        MaterialTheme(colorScheme = scheme, typography = typography) {
+            Surface(modifier = Modifier.fillMaxSize(), color = if (appSettings.themeMode == "DARK") MaterialTheme.colorScheme.background else Cream) {
                 if (showSettings) {
                     AppSettingsScreen(
                         selectedCity = selectedCity,
@@ -299,7 +312,7 @@ private fun PrayerScheduleCard(schedule: List<com.thabat.app.domain.model.Prayer
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
