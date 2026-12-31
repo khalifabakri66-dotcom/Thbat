@@ -22,7 +22,7 @@ import java.util.Locale
 
 object PersistentStatusNotification {
     const val NOTIFICATION_ID = 5200
-    private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)
+    private val timeFormatter = DateTimeFormatter.ofPattern("hh:mm a", Locale.US)
     private val hijriMonths = listOf(
         "محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة",
         "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"
