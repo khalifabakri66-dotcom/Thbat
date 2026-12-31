@@ -1,7 +1,6 @@
 package com.thabat.app.notifications
 
 import android.content.Context
-import android.graphics.BitmapFactory
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.thabat.app.R
@@ -90,7 +89,6 @@ object PersistentStatusNotification {
 
         val notification = NotificationCompat.Builder(context, ThabatNotifications.PERSISTENT_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_thabat)
-            .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.ic_thabat_brand))
             .setContentTitle("ثبات • ${nextPrayer?.prayer?.arabicName ?: "الصلاة القادمة"}")
             .setContentText("${nextPrayer?.dateTime?.format(timeFormatter) ?: "--:--"}  •  متبقي $remainingLabel")
             .setSubText("$weekday • $hijriLabel • ${city.cityName}")
