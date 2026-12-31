@@ -375,7 +375,7 @@ private fun MainPrayerHeroCard(
                         Text("الصلاة القادمة", color = gold, fontSize = 14.sp)
                         Text(nextPrayerName, color = ivory, fontSize = 31.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                     }
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.padding(start = 10.dp))
                     Text("☾", color = gold, fontSize = 38.sp)
                 }
             }
