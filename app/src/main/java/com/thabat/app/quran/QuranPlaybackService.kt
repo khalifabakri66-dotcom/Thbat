@@ -126,7 +126,11 @@ class QuranPlaybackService : Service() {
                 updateNotification()
             }
             ACTION_SPEED -> {
-                val requested = intent.getFloatExtra("speed", playbackSpeed)
+                val requested = if (intent.hasExtra("speed")) intent.getFloatExtra("speed", 1f) else when (playbackSpeed) {
+                    1f -> 1.25f
+                    1.25f -> 1.5f
+                    else -> 1f
+                }
                 playbackSpeed = listOf(1f, 1.25f, 1.5f).minByOrNull { kotlin.math.abs(it - requested) } ?: 1f
                 player?.setPlaybackParameters(PlaybackParameters(playbackSpeed))
                 saveState()
