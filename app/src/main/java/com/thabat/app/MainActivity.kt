@@ -577,9 +577,10 @@ private fun BirthdayInfoPill(label: String, value: String, modifier: Modifier = 
             label,
             color = if (isDark) Color(0xFFE8C66F) else Color(0xFF8A6A2C),
             fontSize = 10.sp,
-            maxLines = 1,
+            maxLines = 2,
             modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Start
+            textAlign = TextAlign.Start,
+            softWrap = true
         )
         Text(
             value,
@@ -896,7 +897,7 @@ private fun UpcomingIslamicEventCard(event: UpcomingIslamicEvent?) {
                 Surface(modifier = Modifier.align(Alignment.Start), color = gold, shape = RoundedCornerShape(18.dp)) {
                     Row(modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("متبقي", color = if (isDark) Color(0xFF063B30) else Color(0xFF173D31), fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), textAlign = TextAlign.Start)
-                        Text("${westernDigits(days.toString())} أيام", color = if (isDark) Color(0xFF063B30) else Color(0xFF173D31), fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, textAlign = TextAlign.End)
+                        Text("${westernDigits(days.toString())} أيام", color = if (isDark) Color(0xFF063B30) else Color(0xFF173D31), fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, maxLines = 2, softWrap = true, textAlign = TextAlign.End)
                     }
                 }
             } else {
