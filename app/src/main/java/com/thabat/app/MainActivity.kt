@@ -123,6 +123,7 @@ class MainActivity : ComponentActivity() {
         setContent { ThabatApp() }
     }
 
+    // Re-publish the persistent notification immediately after runtime permission is granted.
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<String>,
