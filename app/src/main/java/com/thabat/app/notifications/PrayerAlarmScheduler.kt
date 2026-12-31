@@ -30,13 +30,18 @@ object PrayerAlarmScheduler {
         cancel(app)
         if (prefs.enabledAdhanPrayerIds.isEmpty()) return
         val selectedId = cityId ?: ThabatPreferencesStore.selectedCityId(app)
-        val city = SudanCityCatalog.cities.firstOrNull { it.id == selectedId } ?: DefaultLocation.alHasahisa
+        val baseCity = SudanCityCatalog.cities.firstOrNull { it.id == selectedId } ?: DefaultLocation.alHasahisa
+        val city = if (prefs.manualLatitude != null && prefs.manualLongitude != null) baseCity.copy(latitude = prefs.manualLatitude, longitude = prefs.manualLongitude) else baseCity
         val zone = ZoneId.of(city.timeZoneId)
         val now = LocalDateTime.now(zone)
         val calculator = PrayerTimesCalculator()
         val next = sequenceOf(now.toLocalDate(), now.toLocalDate().plusDays(1))
             .flatMap { date ->
-                calculator.calculate(date, city, prefs.asrRuleId, prefs.prayerAdjustments).times.asSequence()
+                calculator.calculate(date, city, prefs.asrRuleId, emptyMap()).times.map { item ->
+                    val manual = prefs.manualPrayerTimes[item.prayer.name]
+                    val parsed = manual?.let { runCatching { java.time.LocalTime.parse(it) }.getOrNull() }
+                    if (parsed == null) item else item.copy(dateTime = item.dateTime.withHour(parsed.hour).withMinute(parsed.minute).withSecond(0))
+                }.asSequence()
             }
             .filter { it.prayer != PrayerName.SUNRISE }
             .firstOrNull { it.dateTime.isAfter(now) && prefs.enabledAdhanPrayerIds.contains(it.prayer.name) }
