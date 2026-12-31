@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -382,7 +383,7 @@ private fun BirthdayFeatureCard(
                 }
                 Spacer(Modifier.height(12.dp))
                 if (hasBirthday && birthday != null) {
-                    Text(BirthdayCalculator.hijriLabel(birthday.nextDate), color = ivory, fontSize = 29.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                    Text(BirthdayCalculator.hijriLabel(birthday.nextDate), color = ivory, fontSize = 29.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End, softWrap = true)
                     Spacer(Modifier.height(8.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         val age = java.time.Period.between(LocalDate.of(birthYear, birthMonth, birthDay), now.toLocalDate()).years.coerceAtLeast(0)
@@ -421,7 +422,7 @@ private fun BirthdayInfoPill(label: String, value: String, modifier: Modifier = 
     val pillBackground = if (isDark) Color(0xFF21483B) else Color(0xFFE9E5D9)
     Column(modifier = modifier.background(pillBackground, RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 9.dp), horizontalAlignment = Alignment.End) {
         Text(label, color = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color(0xFFE8C66F) else Color(0xFF8A6A2C), fontSize = 11.sp)
-        Text(value, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(value, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, softWrap = true)
     }
 }
 
@@ -496,7 +497,7 @@ private fun MainPrayerHeroCard(
                 ) {
                     Column(horizontalAlignment = Alignment.End) {
                         Text("الصلاة القادمة", color = gold, fontSize = 14.sp)
-                        Text(nextPrayerName, color = ivory, fontSize = 31.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        Text(nextPrayerName, color = ivory, fontSize = 31.sp, fontWeight = FontWeight.Bold, softWrap = true)
                     }
                     Spacer(Modifier.padding(start = 10.dp))
                     Text("☾", color = gold, fontSize = 38.sp)
@@ -508,7 +509,7 @@ private fun MainPrayerHeroCard(
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("⌛  $countdown  متبقي", color = gold, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                Text("⌛  $countdown  متبقي", color = gold, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, softWrap = true, textAlign = TextAlign.End)
             }
             Spacer(Modifier.height(20.dp))
             Box(
@@ -564,7 +565,7 @@ private fun PrayerScheduleCard(
                 rowItems.forEach { item ->
                     val isNext = item.prayer == nextPrayer && item.prayer != PrayerName.SUNRISE
                     Card(
-                        modifier = Modifier.weight(1f).height(88.dp).clickable { onPrayerClick(item) },
+                        modifier = Modifier.weight(1f).defaultMinSize(minHeight = 88.dp).wrapContentHeight().clickable { onPrayerClick(item) },
                         shape = RoundedCornerShape(20.dp),
                         border = androidx.compose.foundation.BorderStroke(
                             width = if (isNext) 2.dp else 1.dp,
@@ -573,9 +574,9 @@ private fun PrayerScheduleCard(
                         colors = CardDefaults.cardColors(containerColor = if (isNext) cardBright else cardGreen),
                         elevation = CardDefaults.cardElevation(defaultElevation = if (isNext) 7.dp else 2.dp)
                     ) {
-                        Box(modifier = Modifier.fillMaxSize()) {
+                        Box(modifier = Modifier.fillMaxWidth().wrapContentHeight()) {
                             Column(
-                                modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp, vertical = 4.dp),
+                                modifier = Modifier.fillMaxWidth().wrapContentHeight().padding(horizontal = 4.dp, vertical = 8.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
                             ) {
@@ -657,7 +658,7 @@ private fun UpcomingIslamicEventCard(event: UpcomingIslamicEvent?) {
                         Text("قابل للاختلاف برؤية الهلال", color = cream.copy(alpha = 0.85f), fontSize = 11.sp)
                         Spacer(Modifier.weight(1f))
                         val days = java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(), event.date).coerceAtLeast(0)
-                        Text("متبقي $days أيام", color = green, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                        Text("متبقي $days أيام", color = green, fontSize = 15.sp, fontWeight = FontWeight.Bold, softWrap = true, textAlign = TextAlign.Center,
                             modifier = Modifier.background(gold, RoundedCornerShape(24.dp)).padding(horizontal = 13.dp, vertical = 7.dp))
                     }
                 } else {
