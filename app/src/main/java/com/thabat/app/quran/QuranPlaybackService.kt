@@ -10,6 +10,7 @@ import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import com.thabat.app.MainActivity
 import com.thabat.app.R
@@ -72,6 +73,7 @@ class QuranPlaybackService : Service() {
         releasePlayer()
         saveState()
         player = MediaPlayer().apply {
+            setWakeMode(this@QuranPlaybackService, PowerManager.PARTIAL_WAKE_LOCK)
             setAudioAttributes(AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_MEDIA)
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
