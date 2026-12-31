@@ -21,6 +21,10 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 object PersistentStatusNotification {
+    private fun westernDigits(value: String): String = value
+        .replace(Regex("[\\u0660-\\u0669]")) { (it.value[0].code - 0x0660).toString() }
+        .replace(Regex("[\\u06F0-\\u06F9]")) { (it.value[0].code - 0x06F0).toString() }
+
     const val NOTIFICATION_ID = 5200
     private val timeFormatter = DateTimeFormatter.ofPattern("hh:mm a", Locale.US)
     private val hijriMonths = listOf(
@@ -61,7 +65,7 @@ object PersistentStatusNotification {
             now.toLocalDate().plusDays(1)
         } else now.toLocalDate()
         val hijriDate = HijriCalendarRepository.load(context, religiousDate, settings.hijriOffsetDays)
-        val hijriLabel = "${hijriDate.day} ${hijriMonths.getOrElse(hijriDate.month - 1) { "الشهر" }}"
+        val hijriLabel = westernDigits("${hijriDate.day} ${hijriMonths.getOrElse(hijriDate.month - 1) { "الشهر" }}")
         val weekday = religiousDate.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale("ar"))
 
         val remaining = nextPrayer?.let { Duration.between(now, it.dateTime).coerceAtLeast(Duration.ZERO) }
