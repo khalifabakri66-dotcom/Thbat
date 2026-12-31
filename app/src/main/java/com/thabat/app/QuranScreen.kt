@@ -11,7 +11,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -340,7 +342,7 @@ fun QuranScreen() {
         }
         if (loading) CircularProgressIndicator(color = gold)
         else if (ayahs.isNotEmpty()) {
-            LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            LazyColumn(state = listState, modifier = Modifier.fillMaxSize().pointerInput(surah?.number) {\n                awaitEachGesture {\n                    awaitFirstDown(requireUnconsumed = false)\n                    do {\n                        val event = awaitPointerEvent()\n                        if (event.changes.count { it.pressed } >= 2) {\n                            val zoom = event.calculateZoom()\n                            if (zoom != 1f) {\n                                ayahFontSize = (ayahFontSize * zoom).coerceIn(16f, 42f)\n                                event.changes.forEach { it.consume() }\n                            }\n                        }\n                    } while (event.changes.any { it.pressed })\n                }\n            }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 items(ayahs, key = { it.number }) { a ->
                     val index = ayahs.indexOf(a)
                     Card(
