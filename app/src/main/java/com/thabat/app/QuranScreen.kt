@@ -200,68 +200,6 @@ fun QuranScreen() {
             Text("۞", color = gold, fontSize = 30.sp)
         }
         Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) {
-                OutlinedButton(onClick = { surahMenu = true }, modifier = Modifier.fillMaxWidth().height(40.dp)) {
-                    Text(surah?.name ?: "اختيار السورة", maxLines = 1, fontSize = 12.sp)
-                }
-                DropdownMenu(expanded = surahMenu, onDismissRequest = { surahMenu = false }) {
-                    surahs.forEach { item ->
-                        DropdownMenuItem(text = { Text(item.name, fontSize = 14.sp) }, onClick = {
-                            if (surah?.number != item.number) {
-                                sendPlayback(QuranPlaybackService.ACTION_STOP)
-                                current = -1
-                                playing = false
-                                surah = item
-                            }
-                            surahMenu = false
-                        })
-                    }
-                }
-            }
-            Box(Modifier.weight(1f)) {
-                OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth().height(40.dp)) {
-                    Text(edition?.name?.takeIf { it.isNotBlank() } ?: "اختيار القارئ", maxLines = 1, fontSize = 12.sp)
-                }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    editions.forEach { e ->
-                        DropdownMenuItem(text = { Text(e.name.ifBlank { e.englishName }, fontSize = 13.sp) }, onClick = {
-                            edition = e
-                            prefs.edit().putString("audio_edition", e.identifier).apply()
-                            menu = false
-                            refreshOfflineCount()
-                        })
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.height(7.dp))
-        Card(
-            Modifier.fillMaxWidth().height(164.dp),
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = card),
-            border = BorderStroke(1.dp, gold.copy(alpha = .75f))
-        ) {
-            Box(
-                Modifier.fillMaxSize().background(
-                    Brush.linearGradient(if (dark) listOf(Color(0xFF075B49), Color(0xFF02382F))
-                    else listOf(Color(0xFFFFFDF7), Color(0xFFEDE4D1)))
-                ).padding(13.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Text(if (playing) "الآية الجاري تشغيلها" else if (current in ayahs.indices) "آخر موضع قراءة" else "موضع التلاوة",
-                        color = gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    Text(ayahs.getOrNull(current)?.text ?: "اختر سورة ثم اضغط على آية لبدء التلاوة",
-                        color = ivory, fontSize = 22.sp, lineHeight = 34.sp, textAlign = TextAlign.Center, maxLines = 3)
-                    if (current in ayahs.indices) Text(
-                        (surah?.name ?: "") + " • الآية " + ayahs[current].numberInSurah,
-                        color = gold, fontSize = 11.sp
-                    )
-                }
-            }
-        }
-        Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { if (hasPlaybackQueue) sendPlayback(QuranPlaybackService.ACTION_PREVIOUS) else startSurah((current - 1).coerceAtLeast(0)) }, enabled = current > 0) {
                 Text("⏮", color = gold, fontSize = 19.sp)
@@ -333,6 +271,68 @@ fun QuranScreen() {
             Text("تم تنزيل $downloadProgress% من السورة", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (downloadError != null) Text(downloadError!!, color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) {
+                OutlinedButton(onClick = { surahMenu = true }, modifier = Modifier.fillMaxWidth().height(40.dp)) {
+                    Text(surah?.name ?: "اختيار السورة", maxLines = 1, fontSize = 12.sp)
+                }
+                DropdownMenu(expanded = surahMenu, onDismissRequest = { surahMenu = false }) {
+                    surahs.forEach { item ->
+                        DropdownMenuItem(text = { Text(item.name, fontSize = 14.sp) }, onClick = {
+                            if (surah?.number != item.number) {
+                                sendPlayback(QuranPlaybackService.ACTION_STOP)
+                                current = -1
+                                playing = false
+                                surah = item
+                            }
+                            surahMenu = false
+                        })
+                    }
+                }
+            }
+            Box(Modifier.weight(1f)) {
+                OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth().height(40.dp)) {
+                    Text(edition?.name?.takeIf { it.isNotBlank() } ?: "اختيار القارئ", maxLines = 1, fontSize = 12.sp)
+                }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    editions.forEach { e ->
+                        DropdownMenuItem(text = { Text(e.name.ifBlank { e.englishName }, fontSize = 13.sp) }, onClick = {
+                            edition = e
+                            prefs.edit().putString("audio_edition", e.identifier).apply()
+                            menu = false
+                            refreshOfflineCount()
+                        })
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(7.dp))
+        Card(
+            Modifier.fillMaxWidth().height(164.dp),
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = card),
+            border = BorderStroke(1.dp, gold.copy(alpha = .75f))
+        ) {
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.linearGradient(if (dark) listOf(Color(0xFF075B49), Color(0xFF02382F))
+                    else listOf(Color(0xFFFFFDF7), Color(0xFFEDE4D1)))
+                ).padding(13.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text(if (playing) "الآية الجاري تشغيلها" else if (current in ayahs.indices) "آخر موضع قراءة" else "موضع التلاوة",
+                        color = gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(ayahs.getOrNull(current)?.text ?: "اختر سورة ثم اضغط على آية لبدء التلاوة",
+                        color = ivory, fontSize = 22.sp, lineHeight = 34.sp, textAlign = TextAlign.Center, maxLines = 3)
+                    if (current in ayahs.indices) Text(
+                        (surah?.name ?: "") + " • الآية " + ayahs[current].numberInSurah,
+                        color = gold, fontSize = 11.sp
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
         Spacer(Modifier.height(3.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text("آيات سورة ${surah?.name ?: ""}", color = MaterialTheme.colorScheme.primary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
