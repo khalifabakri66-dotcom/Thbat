@@ -18,7 +18,7 @@ class QuranPlaybackService : Service() {
     private var player: MediaPlayer? = null
     private var queue: ArrayList<String> = arrayListOf()
     private var verseNumbers: IntArray = intArrayOf()
-    private var surahName = "القرآن الكريم"
+    private var surahName = "القرآن الكريم"\n    private var surahNumber = 1
     private var editionName = ""
     private var index = 0
     private var isPlaying = false
@@ -47,7 +47,7 @@ class QuranPlaybackService : Service() {
             ACTION_PLAY -> {
                 queue = intent.getStringArrayListExtra("queue") ?: arrayListOf()
                 verseNumbers = intent.getIntArrayExtra("verses") ?: intArrayOf()
-                surahName = intent.getStringExtra("surah") ?: "القرآن الكريم"
+                surahName = intent.getStringExtra("surah") ?: "القرآن الكريم"\n                surahNumber = intent.getIntExtra("surah_number", 1)
                 editionName = intent.getStringExtra("edition") ?: ""
                 index = intent.getIntExtra("index", 0).coerceIn(0, (queue.size - 1).coerceAtLeast(0))
                 if (queue.isNotEmpty()) {
