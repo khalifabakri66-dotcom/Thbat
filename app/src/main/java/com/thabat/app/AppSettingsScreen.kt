@@ -1,8 +1,6 @@
 package com.thabat.app
 
 import android.content.Intent
-import android.net.Uri
-import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -110,9 +108,6 @@ internal fun AppSettingsScreen(
                     })
                 }
             }
-            SettingsSwitch("تحديد الموقع تلقائياً", settings.automaticLocationEnabled) {
-                onSettingsChanged(settings.copy(automaticLocationEnabled = it))
-            }
             Text("إدخال الإحداثيات يدوياً", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = latitude, onValueChange = { latitude = it }, label = { Text("خط العرض") }, modifier = Modifier.weight(1f), singleLine = true)
@@ -160,9 +155,6 @@ internal fun AppSettingsScreen(
             SettingsSwitch("إظهار الإشعار الثابت", settings.persistentNotificationEnabled) { onSettingsChanged(settings.copy(persistentNotificationEnabled = it)) }
             Text("الإشعار الثابت يعرض معلومات الصلاة أثناء تشغيل التطبيق، دون تشغيل خدمة خلفية مستمرة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             Text("اسمح بالإشعارات حتى تظهر التنبيهات في وقتها.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
-            OutlinedButton(onClick = {
-                context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
-            }, modifier = Modifier.fillMaxWidth()) { Text("فتح إعدادات التطبيق والصلاحيات") }
         }
 
         SettingsCard("التقويم الهجري والمناسبات") {
@@ -205,8 +197,12 @@ internal fun AppSettingsScreen(
         }
 
         SettingsCard("المظهر") {
-            listOf("SYSTEM" to "افتراضي", "LIGHT" to "فاتح", "DARK" to "داكن").forEach { (id, label) ->
-                SettingsSwitch(label, settings.themeMode == id) { onSettingsChanged(settings.copy(themeMode = id)) }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("SYSTEM" to "افتراضي", "LIGHT" to "فاتح", "DARK" to "داكن").forEach { (id, label) ->
+                    OutlinedButton(onClick = { onSettingsChanged(settings.copy(themeMode = id)) }, modifier = Modifier.weight(1f)) {
+                        Text(if (settings.themeMode == id) "✓ $label" else label)
+                    }
+                }
             }
         }
         SettingsCard("الخط") {
@@ -219,7 +215,7 @@ internal fun AppSettingsScreen(
             SettingsSwitch("خط الكوفي", settings.fontFamily == "KUFI") { onSettingsChanged(settings.copy(fontFamily = "KUFI")) }
         }
         SettingsCard("حول التطبيق") {
-            Text("ثبات — الإصدار 0.1.0", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
+            Text("ثبات — الإصدار 1.0.0", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
             Text("مواقيت الصلاة: مكتبة Adhan بطريقة رابطة العالم الإسلامي. التقويم: أم القرى عبر AlAdhan. الموقع: دليل مدن السودان المدمج.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         }
         Spacer(Modifier.height(12.dp))
