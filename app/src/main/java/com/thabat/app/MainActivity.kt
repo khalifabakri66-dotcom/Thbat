@@ -358,24 +358,34 @@ private fun MainPrayerHeroCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
-                    Text(countdown, color = ivory, fontSize = 34.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                    Spacer(Modifier.height(5.dp))
-                    Text("⌛ متبقي", color = gold, fontSize = 13.sp)
-                }
+                Text(
+                    nextPrayerTime,
+                    color = ivory,
+                    fontSize = 43.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    modifier = Modifier.weight(1f)
+                )
                 Row(
                     modifier = Modifier.weight(1f),
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(horizontalAlignment = Alignment.End) {
-                        Text("الصلاة القادمة", color = ivory.copy(alpha = 0.85f), fontSize = 13.sp)
-                        Text(nextPrayerName, color = ivory, fontSize = 31.sp, fontWeight = FontWeight.Bold)
-                        Text(nextPrayerTime, color = gold, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                        Text("الصلاة القادمة", color = gold, fontSize = 14.sp)
+                        Text(nextPrayerName, color = ivory, fontSize = 31.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                     }
-                    Spacer(Modifier.padding(start = 10.dp))
+                    Spacer(Modifier.width(10.dp))
                     Text("☾", color = gold, fontSize = 38.sp)
                 }
+            }
+            Spacer(Modifier.height(14.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("⌛  $countdown  متبقي", color = gold, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             }
             Spacer(Modifier.height(20.dp))
             Box(
@@ -430,7 +440,7 @@ private fun PrayerScheduleCard(
                 rowItems.forEach { item ->
                     val isNext = item.prayer == nextPrayer && item.prayer != PrayerName.SUNRISE
                     Card(
-                        modifier = Modifier.weight(1f).height(158.dp).clickable { onPrayerClick(item) },
+                        modifier = Modifier.weight(1f).height(176.dp).clickable { onPrayerClick(item) },
                         shape = RoundedCornerShape(20.dp),
                         border = androidx.compose.foundation.BorderStroke(
                             width = if (isNext) 2.dp else 1.dp,
@@ -458,8 +468,10 @@ private fun PrayerScheduleCard(
                                 Text(
                                     item.dateTime.format(DateTimeFormatter.ofPattern("HH:mm", Locale("ar"))),
                                     color = white,
-                                    fontSize = 27.sp,
-                                    fontWeight = FontWeight.Bold
+                                    fontSize = 23.sp,
+                                    lineHeight = 28.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1
                                 )
                             }
                             if (isNext) {
