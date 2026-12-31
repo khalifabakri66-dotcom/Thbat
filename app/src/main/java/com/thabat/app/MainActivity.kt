@@ -123,9 +123,6 @@ class MainActivity : ComponentActivity() {
             manager.deleteNotificationChannel("thabat_persistent_status_v2")
             manager.deleteNotificationChannel("quran_playback")
         }
-        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 9001)
-        }
         setContent { ThabatApp() }
     }
 
@@ -163,9 +160,14 @@ private fun ThabatApp() {
         PrayerAlarmScheduler.scheduleNext(context, selectedCityId, appSettings)
         BirthdayReminderScheduler.schedule(context)
         ThabatNotifications.createChannels(context)
-        while (true) {
-            PersistentStatusNotification.show(context, selectedCityId, appSettings)
-            delay(60_000L)
+        if (!appSettings.persistentNotificationEnabled) {
+            androidx.core.app.NotificationManagerCompat.from(context)
+                .cancel(PersistentStatusNotification.NOTIFICATION_ID)
+        } else {
+            while (true) {
+                PersistentStatusNotification.show(context, selectedCityId, appSettings)
+                delay(60_000L)
+            }
         }
     }
 
