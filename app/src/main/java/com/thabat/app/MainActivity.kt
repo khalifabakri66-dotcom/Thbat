@@ -74,6 +74,7 @@ import com.thabat.app.domain.model.PrayerName
 import com.thabat.app.audio.AdhanAudioPlayer
 import com.thabat.app.notifications.PrayerAlarmScheduler
 import com.thabat.app.notifications.ThabatNotifications
+import com.thabat.app.notifications.PersistentStatusNotification
 import com.thabat.app.notifications.BirthdayReminderScheduler
 import kotlinx.coroutines.delay
 import java.time.LocalDate
