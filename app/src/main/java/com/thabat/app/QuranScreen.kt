@@ -40,6 +40,17 @@ import java.net.URL
 private fun quranOfflineDir(context: Context, edition: String, surah: Int) =
     File(File(File(context.filesDir, "quran_offline"), edition), surah.toString())
 
+private data class OfflineSurahEntry(val editionId: String, val surahNumber: Int, val count: Int)
+private fun scanOfflineSurahs(context: Context): List<OfflineSurahEntry> {
+    val root = File(context.filesDir, "quran_offline")
+    return root.listFiles()?.filter { it.isDirectory }?.flatMap { editionDir ->
+        editionDir.listFiles()?.filter { it.isDirectory }?.mapNotNull { surahDir ->
+            val count = surahDir.listFiles()?.count { it.isFile && it.extension == "mp3" } ?: 0
+            val number = surahDir.name.toIntOrNull()
+            if (count == 0 || number == null) null else OfflineSurahEntry(editionDir.name, number, count)
+        }.orEmpty()
+    }?.sortedBy { it.surahNumber } ?: emptyList()
+}
 private suspend fun downloadAyah(url: String, target: File) = withContext(Dispatchers.IO) {
     target.parentFile?.mkdirs()
     val partial = File(target.parentFile, target.name + ".part")
@@ -96,6 +107,9 @@ fun QuranScreen() {
     var surahMenu by remember { mutableStateOf(false) }
     var ayahFontSize by remember { mutableFloatStateOf(20f) }
     var showDownloads by remember { mutableStateOf(false) }
+    var offlineEntries by remember { mutableStateOf<List<OfflineSurahEntry>>(emptyList()) }
+    var deleteEntry by remember { mutableStateOf<OfflineSurahEntry?>(null) }
+    var pendingOfflinePlay by remember { mutableStateOf<OfflineSurahEntry?>(null) }
     var downloading by remember { mutableStateOf(false) }
     var downloadJob by remember { mutableStateOf<Job?>(null) }
     var downloadProgress by remember { mutableIntStateOf(0) }
@@ -226,8 +240,8 @@ fun QuranScreen() {
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = { showDownloads = !showDownloads }, modifier = Modifier.weight(1f)) {
-                Text(if (showDownloads) "إخفاء المحفوظات" else "التلاوات المحفوظة", fontSize = 11.sp)
+            OutlinedButton(onClick = { showDownloads = !showDownloads; offlineEntries = scanOfflineSurahs(context) }, modifier = Modifier.weight(1f)) {
+                Text(if (showDownloads) "إخفاء المحفوظات" else "السور المحمّلة على الهاتف", fontSize = 11.sp)
             }
             OutlinedButton(
                 onClick = {
@@ -263,13 +277,31 @@ fun QuranScreen() {
         }
         if (showDownloads) {
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = card)) {
-                Row(Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("$offlineCount ملف محفوظ • ${String.format(java.util.Locale.US, "%.1f", offlineSizeBytes / 1048576.0)} MB", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface)
-                    TextButton(onClick = {
-                        edition?.let { e -> surah?.let { selected -> quranOfflineDir(context, e.identifier, selected.number).deleteRecursively(); refreshOfflineCount() } }
-                    }, enabled = offlineCount > 0) { Text("حذف المحفوظات", color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
+                Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("السور المحمّلة على الهاتف", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                    if (offlineEntries.isEmpty()) Text("لا توجد سور محمّلة", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    offlineEntries.forEach { entry ->
+                        val savedSurah = surahs.firstOrNull { it.number == entry.surahNumber }
+                        val savedEdition = editions.firstOrNull { it.identifier == entry.editionId }
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(savedSurah?.name ?: "السورة ${entry.surahNumber}", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text(savedEdition?.name?.ifBlank { savedEdition.englishName } ?: entry.editionId, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            TextButton(onClick = { if (savedSurah != null && savedEdition != null) { edition = savedEdition; surah = savedSurah; pendingOfflinePlay = entry } }) { Text("تشغيل", fontSize = 11.sp) }
+                            TextButton(onClick = { deleteEntry = entry }) { Text("حذف", color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
+                        }
+                        HorizontalDivider()
+                    }
                 }
             }
+        }
+        if (deleteEntry != null) {
+            val entry = deleteEntry!!
+            val savedName = surahs.firstOrNull { it.number == entry.surahNumber }?.name ?: "السورة"
+            AlertDialog(onDismissRequest = { deleteEntry = null }, title = { Text("تأكيد الحذف") }, text = { Text("هل تريد حذف تلاوة سورة $savedName لهذا القارئ من الهاتف؟") },
+                confirmButton = { TextButton(onClick = { File(File(File(context.filesDir, "quran_offline"), entry.editionId), entry.surahNumber.toString()).deleteRecursively(); deleteEntry = null; offlineEntries = scanOfflineSurahs(context); refreshOfflineCount() }) { Text("تأكيد الحذف", color = MaterialTheme.colorScheme.error) } },
+                dismissButton = { TextButton(onClick = { deleteEntry = null }) { Text("إلغاء") } })
         }
         if (downloading) {
             LinearProgressIndicator(progress = { downloadProgress / 100f }, modifier = Modifier.fillMaxWidth())
