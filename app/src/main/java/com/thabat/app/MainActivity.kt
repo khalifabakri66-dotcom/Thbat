@@ -89,6 +89,7 @@ import com.thabat.app.audio.AdhanAudioPlayer
 import com.thabat.app.notifications.PrayerAlarmScheduler
 import com.thabat.app.notifications.ThabatNotifications
 import com.thabat.app.notifications.BirthdayReminderScheduler
+import com.thabat.app.notifications.PersistentStatusNotification
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -162,6 +163,10 @@ private fun ThabatApp() {
         PrayerAlarmScheduler.scheduleNext(context, selectedCityId, appSettings)
         BirthdayReminderScheduler.schedule(context)
         ThabatNotifications.createChannels(context)
+        while (true) {
+            PersistentStatusNotification.show(context, selectedCityId, appSettings)
+            delay(60_000L)
+        }
     }
 
     val currentDensity = LocalDensity.current
