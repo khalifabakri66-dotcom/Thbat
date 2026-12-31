@@ -54,37 +54,46 @@ object PersistentStatusNotification {
             it.prayer != PrayerName.SUNRISE && it.dateTime.isAfter(now)
         } ?: timesFor(now.toLocalDate().plusDays(1)).firstOrNull { it.prayer == PrayerName.FAJR }
 
-        val hijri = HijrahDate.from(now.toLocalDate())
+        val maghribToday = todayTimes.firstOrNull { it.prayer == PrayerName.MAGHRIB }?.dateTime
+        val religiousDate = if (maghribToday != null && !now.isBefore(maghribToday)) {
+            now.toLocalDate().plusDays(1)
+        } else now.toLocalDate()
+        val hijri = HijrahDate.from(religiousDate)
         val hijriDay = hijri.get(ChronoField.DAY_OF_MONTH)
         val hijriMonth = hijri.get(ChronoField.MONTH_OF_YEAR)
         val hijriYear = hijri.get(ChronoField.YEAR)
         val hijriLabel = "$hijriDay ${hijriMonths.getOrElse(hijriMonth - 1) { "الشهر" }} $hijriYear هـ"
+        val weekday = religiousDate.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale("ar"))
 
+        val remaining = nextPrayer?.let { Duration.between(now, it.dateTime).coerceAtLeast(Duration.ZERO) }
         val nextLine = nextPrayer?.let {
-            val remaining = Duration.between(now, it.dateTime)
-            "الصلاة القادمة: ${it.prayer.arabicName} — ${it.dateTime.format(timeFormatter)} (بعد ${formatRemaining(remaining)})"
+            "الصلاة القادمة: ${it.prayer.arabicName} — ${it.dateTime.format(timeFormatter)}"
         } ?: "تعذر تحديد الصلاة القادمة"
-        val prayerLines = todayTimes
-            .filter { it.prayer != PrayerName.SUNRISE }
-            .joinToString("  •  ") { "${it.prayer.arabicName}: ${it.dateTime.format(timeFormatter)}" }
+        val remainingLabel = remaining?.let { formatRemaining(it) } ?: "--"
+        val prayerLines = todayTimes.joinToString("  •  ") {
+            "${it.prayer.arabicName}: ${it.dateTime.format(timeFormatter)}"
+        }
         val details = buildString {
+            append("ثبات • مواقيت الصلاة")
+            append("\\n")
+            append("$weekday، $hijriLabel")
+            append("\\n")
+            append("${city.cityName}، ${city.stateName}")
+            append("\\n")
             append(nextLine)
-            append("\nاليوم الشرعي: ")
-            append(hijriLabel)
-            append("\nالمدينة: ")
-            append(city.cityName)
-            append("، ")
-            append(city.stateName)
-            append("\nمواقيت اليوم: ")
+            append("\\n")
+            append("متبقي: $remainingLabel")
+            append("\\n")
+            append("مواقيت اليوم: ")
             append(prayerLines)
         }
 
         val notification = NotificationCompat.Builder(context, ThabatNotifications.PERSISTENT_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_thabat)
             .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.ic_thabat_brand))
-            .setContentTitle(nextLine)
-            .setContentText("اليوم الشرعي: $hijriLabel • ${city.cityName}")
-            .setSubText("ثبات")
+            .setContentTitle("ثبات • ${nextPrayer?.prayer?.arabicName ?: "الصلاة القادمة"}")
+            .setContentText("${nextPrayer?.dateTime?.format(timeFormatter) ?: "--:--"}  •  متبقي $remainingLabel")
+            .setSubText("$weekday • $hijriLabel • ${city.cityName}")
             .setStyle(NotificationCompat.BigTextStyle().bigText(details).setBigContentTitle("ثبات • مواقيت الصلاة"))
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
