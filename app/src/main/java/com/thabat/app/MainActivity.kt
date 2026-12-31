@@ -184,12 +184,14 @@ private fun ThabatApp() {
             primary = Color(0xFF9AD9B8), onPrimary = Color(0xFF08251B),
             background = Color(0xFF101A16), onBackground = Color(0xFFF1F5F1),
             surface = Color(0xFF1A2821), onSurface = Color(0xFFF1F5F1),
-            surfaceVariant = Color(0xFF26372F), onSurfaceVariant = Color(0xFFCAD7CE)
+            surfaceVariant = Color(0xFF26372F), onSurfaceVariant = Color(0xFFCAD7CE),
+            primaryContainer = MaterialTheme.colorScheme.primaryContainer, onPrimaryContainer = MaterialTheme.colorScheme.onPrimaryContainer, secondary = Color(0xFFE8C66F)
         ) else lightColorScheme(
             primary = Emerald, onPrimary = Color.White,
             background = Cream, onBackground = DeepEmerald,
             surface = Color.White, onSurface = DeepEmerald,
-            surfaceVariant = Color(0xFFE8EEE9), onSurfaceVariant = Color(0xFF46584F)
+            surfaceVariant = Color(0xFFF0F2EC), onSurfaceVariant = Color(0xFF46584F),
+            primaryContainer = Color(0xFFFFFEFC), onPrimaryContainer = DeepEmerald, secondary = Color(0xFFB18B3B)
         )
         MaterialTheme(colorScheme = scheme, typography = typography) {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -293,7 +295,7 @@ private fun HomeScreen(
             Card(
                 modifier = Modifier.align(Alignment.CenterEnd).clickable(onClick = onOpenSettings),
                 shape = RoundedCornerShape(15.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF07513F)),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE8C66F))
             ) {
                 Box(modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp), contentAlignment = Alignment.Center) {
@@ -349,7 +351,7 @@ private fun BirthdayFeatureCard(
     now: LocalDateTime,
     onAddDate: () -> Unit
 ) {
-    val gold = Color(0xFFE8C66F)
+    val gold = MaterialTheme.colorScheme.secondary
     val ivory = Color(0xFFFFF9E9)
     val deepGreen = Color(0xFF063B30)
     val hasBirthday = birthday != null && birthYear in 1900..2100 && birthMonth in 1..12 && birthDay in 1..31
@@ -410,7 +412,7 @@ private fun BirthdayFeatureCard(
 
 @Composable
 private fun BirthdayInfoPill(label: String, value: String, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.background(Color(0xFF064638), RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 9.dp), horizontalAlignment = Alignment.End) {
+    Column(modifier = modifier.background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 9.dp), horizontalAlignment = Alignment.End) {
         Text(label, color = Color(0xFFE8C66F), fontSize = 11.sp)
         Text(value, color = Color(0xFFFFF9E9), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
@@ -418,8 +420,8 @@ private fun BirthdayInfoPill(label: String, value: String, modifier: Modifier = 
 
 @Composable
 private fun BirthdayCountdownUnit(value: String, label: String, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.background(Color(0xFF073F33), RoundedCornerShape(12.dp)).padding(vertical = 8.dp, horizontal = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, color = Color(0xFFFFE39A), fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+    Column(modifier = modifier.background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(12.dp)).padding(vertical = 8.dp, horizontal = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value, color = MaterialTheme.colorScheme.secondary, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         Text(label, color = Color(0xFFFFF9E9), fontSize = 10.sp)
     }
 }
@@ -447,7 +449,7 @@ private fun MainPrayerHeroCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Brush.linearGradient(listOf(Color(0xFF08745A), Color(0xFF034638), Color(0xFF012F29))))
+                .background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primaryContainer)))
                 .padding(horizontal = 18.dp, vertical = 18.dp)
         ) {
             Row(
@@ -520,10 +522,10 @@ private fun PrayerScheduleCard(
     nextPrayer: PrayerName?,
     onPrayerClick: (com.thabat.app.domain.model.PrayerTime) -> Unit
 ) {
-    val cardGreen = Color(0xFF075B46)
-    val cardBright = Color(0xFF087A59)
-    val gold = Color(0xFFE7C66F)
-    val white = Color(0xFFFFFEF8)
+    val cardGreen = MaterialTheme.colorScheme.surfaceVariant
+    val cardBright = MaterialTheme.colorScheme.primaryContainer
+    val gold = MaterialTheme.colorScheme.secondary
+    val white = MaterialTheme.colorScheme.onSurface
     val icons = mapOf(
         PrayerName.FAJR to "☾",
         PrayerName.SUNRISE to "☼",
@@ -610,8 +612,8 @@ private fun PrayerScheduleCard(
 @Composable
 private fun UpcomingIslamicEventCard(event: UpcomingIslamicEvent?) {
     val gold = Color(0xFFE8C66F)
-    val cream = Color(0xFFFFF9E9)
-    val green = Color(0xFF063B30)
+    val cream = MaterialTheme.colorScheme.onPrimaryContainer
+    val green = MaterialTheme.colorScheme.primaryContainer
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
