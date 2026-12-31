@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:layoutDirection="rtl"
+    android:textDirection="rtl"
+    android:fontFeatureSettings="tnum"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp"
+    android:background="@drawable/notification_persistent_background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:layoutDirection="rtl">
+
+        <TextView
+            android:id="@+id/notification_hijri"
+            android:gravity="right|center_vertical"
+            android:textAlignment="viewEnd"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="الأربعاء ٢٣ رجب ١٤٤٨ هـ"
+            android:textColor="#FFF9E9"
+            android:textSize="12sp"
+            android:textLocale="en"
+            android:maxLines="1" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:layoutDirection="ltr"
+        android:paddingTop="5dp">
+
+        <TextView
+            android:id="@+id/notification_prayer_icon"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:gravity="center"
+            android:text="۞"
+            android:textColor="#E8C66F"
+            android:textSize="30sp" />
+
+        <TextView
+            android:id="@+id/notification_prayer_time"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="04:56"
+            android:textColor="#FFFFFF"
+            android:textSize="28sp"
+            android:textLocale="en"
+            android:textDirection="ltr"
+            android:textAlignment="viewStart"
+            android:textStyle="bold"
+            android:gravity="left|center_vertical" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="right|center_vertical"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/notification_prayer_name"
+                android:gravity="right|center_vertical"
+                android:textAlignment="gravity"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="الصلاة القادمة"
+                android:textColor="#D8B86A"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/notification_prayer_value"
+                android:gravity="right|center_vertical"
+                android:textAlignment="gravity"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="الفجر"
+                android:textColor="#FFFFFF"
+                android:textSize="21sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:layoutDirection="ltr"
+        android:paddingTop="2dp">
+
+        <Chronometer
+            android:id="@+id/notification_remaining"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="09:37:11"
+            android:textColor="#FFFFFF"
+            android:textSize="20sp"
+            android:textLocale="en"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/notification_remaining_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="8dp"
+            android:gravity="right|center_vertical"
+            android:textAlignment="gravity"
+            android:text="متبقي"
+            android:textColor="#FFF9E9"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/notification_progress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:layout_marginTop="7dp"
+        android:max="1000"
+        android:progress="0"
+        android:progressTint="#E8C66F"
+        android:progressBackgroundTint="#315A4C" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="9dp"
+        android:background="#668E765F" />
+
+    <TextView
+        android:id="@+id/notification_event_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="7dp"
+        android:gravity="right|center_vertical"
+        android:textAlignment="viewEnd"
+        android:text="المناسبة القادمة"
+        android:textColor="#E8C66F"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/notification_event_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:gravity="right|center_vertical"
+        android:textAlignment="viewEnd"
+        android:text="عيد الفطر"
+        android:textColor="#FFF9E9"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:maxLines="1" />
+
+    <TextView
+        android:id="@+id/notification_event_countdown"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:gravity="right|center_vertical"
+        android:textAlignment="viewEnd"
+        android:text="١٢ يوم • ٠٥ ساعة • ٣٠ دقيقة"
+        android:textColor="#FFFFFF"
+        android:textLocale="en"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <ProgressBar
+        android:id="@+id/notification_event_progress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:layout_marginTop="7dp"
+        android:max="1000"
+        android:progress="0"
+        android:progressTint="#E8C66F"
+        android:progressBackgroundTint="#315A4C" />
+</LinearLayout>
