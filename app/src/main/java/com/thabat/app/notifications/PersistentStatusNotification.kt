@@ -89,7 +89,8 @@ object PersistentStatusNotification {
             setProgressBar(R.id.notification_progress, 1000, 0, false)
             setTextViewText(R.id.notification_event_title, "المناسبة القادمة")
             setTextViewText(R.id.notification_event_name, "جارٍ تحديث بيانات المناسبة")
-            setTextViewText(R.id.notification_event_countdown, "سيظهر العد التنازلي بعد التحديث")
+            setTextViewText(R.id.notification_event_units, "يوم • ساعة • دقيقة")
+            setTextViewText(R.id.notification_event_countdown, "-- • -- • --")
             setProgressBar(R.id.notification_event_progress, 1000, 0, false)
         }
         val fallback = NotificationCompat.Builder(context, ThabatNotifications.PERSISTENT_CHANNEL)
@@ -237,6 +238,7 @@ object PersistentStatusNotification {
                 R.id.notification_remaining_label,
                 R.id.notification_event_title,
                 R.id.notification_event_name,
+                R.id.notification_event_units,
                 R.id.notification_event_countdown
             ).forEach { setInt(it, "setTextAppearance", fontStyle) }
             val scale = (settings.fontSizeSp.coerceIn(12, 24) / 14f).coerceIn(0.86f, 1.36f)
@@ -245,6 +247,7 @@ object PersistentStatusNotification {
             setTextViewTextSize(R.id.notification_event_countdown, android.util.TypedValue.COMPLEX_UNIT_SP, (14f * scale).coerceIn(12f, 19f))
             setTextViewText(R.id.notification_event_title, "المناسبة القادمة")
             setTextViewText(R.id.notification_event_name, upcomingEvent?.name ?: "لا توجد مناسبة متاحة")
+            setTextViewText(R.id.notification_event_units, "يوم • ساعة • دقيقة")
             setTextViewText(R.id.notification_event_countdown, eventCountdown)
             setProgressBar(R.id.notification_event_progress, 1000, eventProgress, false)
             if (upcomingEvent == null) {
@@ -281,8 +284,8 @@ object PersistentStatusNotification {
         val days = totalMinutes / (24 * 60)
         val hours = (totalMinutes % (24 * 60)) / 60
         val minutes = totalMinutes % 60
-        return "${westernDigits(days.toString())} يوم • " +
-            String.format(Locale.ROOT, "%02d ساعة • %02d دقيقة", hours, minutes)
+        return "${westernDigits(days.toString())} • " +
+            String.format(Locale.ROOT, "%02d • %02d", hours, minutes)
     }
 
     private fun formatRemainingClock(duration: Duration): String {
