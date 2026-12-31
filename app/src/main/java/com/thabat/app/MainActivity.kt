@@ -270,14 +270,21 @@ private fun ThabatApp() {
                                 onSettingsChanged = ::saveSettings
                             )
                         }
-                        androidx.compose.material3.NavigationBar(containerColor = MaterialTheme.colorScheme.surface,
-                            contentColor = MaterialTheme.colorScheme.primary) {
-                            androidx.compose.material3.NavigationBarItem(selected = selectedTab == "HOME",
-                                onClick = { selectedTab = "HOME" }, icon = { Text("⌂", fontSize = 21.sp) },
-                                label = { Text("الرئيسية", fontSize = 11.sp) })
-                            androidx.compose.material3.NavigationBarItem(selected = selectedTab == "QURAN",
-                                onClick = { selectedTab = "QURAN" }, icon = { Text("۞", fontSize = 20.sp) },
-                                label = { Text("القرآن", fontSize = 11.sp) })
+                        Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 3.dp) {
+                            Row(modifier = Modifier.fillMaxWidth().height(58.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(modifier = Modifier.weight(1f).fillMaxSize().clickable { selectedTab = "HOME" }
+                                    .background(if (selectedTab == "HOME") MaterialTheme.colorScheme.primary.copy(alpha = 0.10f) else Color.Transparent),
+                                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                                    Text("⌂", fontSize = 21.sp, color = MaterialTheme.colorScheme.primary)
+                                    Text("الرئيسية", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface)
+                                }
+                                Column(modifier = Modifier.weight(1f).fillMaxSize().clickable { selectedTab = "QURAN" }
+                                    .background(if (selectedTab == "QURAN") MaterialTheme.colorScheme.primary.copy(alpha = 0.10f) else Color.Transparent),
+                                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                                    Text("۞", fontSize = 20.sp, color = MaterialTheme.colorScheme.primary)
+                                    Text("القرآن", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface)
+                                }
+                            }
                         }
                     }
                 }
