@@ -78,12 +78,12 @@ object PersistentStatusNotification {
 
         val compact = RemoteViews(context.packageName, R.layout.notification_persistent).apply {
             val fontStyle = when (settings.fontFamily) {
-                "NASKH" -> R.style.NotificationFont_Naskh
-                "SCHEHERAZADE" -> R.style.NotificationFont_Scheherazade
-                "RUQAA" -> R.style.NotificationFont_Ruqaa
-                "KATIBEH" -> R.style.NotificationFont_Katibeh
-                "THOLOTH" -> R.style.NotificationFont_Tholoth
-                else -> R.style.NotificationFont_Kufi
+                "NASKH" -> R.style.NotificationFontNaskh
+                "SCHEHERAZADE" -> R.style.NotificationFontScheherazade
+                "RUQAA" -> R.style.NotificationFontRuqaa
+                "KATIBEH" -> R.style.NotificationFontKatibeh
+                "THOLOTH" -> R.style.NotificationFontTholoth
+                else -> R.style.NotificationFontKufi
             }
             val textIds = intArrayOf(
                 R.id.notification_hijri,
