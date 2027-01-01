@@ -61,14 +61,14 @@ private val gold = Color(0xFFC5A45C)
 
 class MainActivity : ComponentActivity() {
     private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) { refreshStatusNotification(this); PrayerStatusScheduler.schedule(this) }
+        if (granted) { refreshStatusNotification(this); PrayerStatusScheduler.schedule(this); PrayerAlertScheduler.schedule(this) }
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        createStatusChannel(this)
+        ensureThabatNotificationChannels(this)
         setContent {
             refreshStatusNotification(this@MainActivity)
-            PrayerStatusScheduler.schedule(this@MainActivity)
+            PrayerStatusScheduler.schedule(this@MainActivity)\n            PrayerAlertScheduler.schedule(this@MainActivity)
             var permissionAsked by remember { mutableStateOf(false) }
             ThabatTheme {
                 ThabatApp(
@@ -96,7 +96,7 @@ private fun ThabatApp(context: Context, requestNotificationPermission: () -> Uni
     var theme by remember { mutableStateOf(prefs.getString("theme", "SYSTEM") ?: "SYSTEM") }
     var font by remember { mutableStateOf(prefs.getString("font", "الكوفي") ?: "الكوفي") }
     var fontSize by remember { mutableFloatStateOf(prefs.getInt("font_size", 14).toFloat()) }
-    var notification by remember { mutableStateOf(prefs.getBoolean("persistent", false)) }
+    var notification by remember { mutableStateOf(prefs.getBoolean("persistent", false)) }\n    var prayerAlerts by remember { mutableStateOf(prefs.getBoolean("prayer_alerts", false)) }
     val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
     val dark = theme == "DARK" || (theme == "SYSTEM" && systemDark)
     val textColor = if (dark) Color(0xFFF4F0E5) else Color(0xFF193B31)
@@ -110,12 +110,12 @@ private fun ThabatApp(context: Context, requestNotificationPermission: () -> Uni
                     SettingsScreen(
                         modifier = Modifier.padding(padding), city = city, onCity = {
                             city = it; prefs.edit().putString("city", it.name).apply()
-                            if (notification) refreshStatusNotification(context)
+                            if (notification) refreshStatusNotification(context)\n                            if (prayerAlerts) PrayerAlertScheduler.schedule(context)
                         },
                         theme = theme, onTheme = { theme = it; prefs.edit().putString("theme", it).apply() },
                         font = font, onFont = { font = it; prefs.edit().putString("font", it).apply() },
                         fontSize = fontSize, onFontSize = { fontSize = it; prefs.edit().putInt("font_size", it.toInt()).apply() },
-                        notification = notification, onNotification = {
+                        prayerAlerts = prayerAlerts, onPrayerAlerts = { enabled ->\n                            prayerAlerts = enabled; prefs.edit().putBoolean("prayer_alerts", enabled).apply()\n                            if (enabled) { requestNotificationPermission(); PrayerAlertScheduler.schedule(context) } else PrayerAlertScheduler.cancel(context)\n                        },\n                        notification = notification, onNotification = {
                             notification = it; prefs.edit().putBoolean("persistent", it).apply()
                             if (it) { requestNotificationPermission(); PrayerStatusScheduler.schedule(context) } else { PrayerStatusScheduler.cancel(context); NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID) }
                         },
@@ -219,7 +219,7 @@ private fun HomeScreen(city: City, scale: Float, font: String, notification: Boo
 private fun SettingsScreen(
     modifier: Modifier, city: City, onCity: (City) -> Unit, theme: String, onTheme: (String) -> Unit,
     font: String, onFont: (String) -> Unit, fontSize: Float, onFontSize: (Float) -> Unit,
-    notification: Boolean, onNotification: (Boolean) -> Unit, back: () -> Unit, scale: Float
+    prayerAlerts: Boolean, onPrayerAlerts: (Boolean) -> Unit, notification: Boolean, onNotification: (Boolean) -> Unit, back: () -> Unit, scale: Float
 ) {
     var openSection by remember { mutableStateOf(0) }
     var cityPicker by remember { mutableStateOf(false) }
@@ -240,7 +240,7 @@ private fun SettingsScreen(
                 Switch(checked = notification, onCheckedChange = onNotification)
             }
             Text("يُظهر اليوم الهجري والصلاة القادمة والعد التنازلي.", color = Color.Gray, fontSize = 12.sp)
-            Text("تنبيهات الأذان الكاملة ستُضاف في المرحلة الصوتية.", color = Color.Gray, fontSize = 12.sp)
+            Text("يعمل التنبيه عند دخول وقت الصلاة، ويُعاد ضبطه بعد تشغيل الجهاز.", color = Color.Gray, fontSize = 12.sp)
         }
         SettingSection(2, openSection, { openSection = if (openSection == 2) -1 else 2 }, "المظهر والخط", Icons.Default.Settings) {
             Text("المظهر")
