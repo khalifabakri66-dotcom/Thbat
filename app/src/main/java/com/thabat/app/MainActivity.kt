@@ -64,6 +64,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         createStatusChannel(this)
         setContent {
+            refreshStatusNotification(this@MainActivity)
             var permissionAsked by remember { mutableStateOf(false) }
             ThabatTheme {
                 ThabatApp(
@@ -170,7 +171,7 @@ private fun HomeScreen(city: City, scale: Float, font: String, notification: Boo
             }
         }
         item {
-            Card(colors = CardDefaults.cardColors(containerColor = if (darkTheme()) Color(0xFF17372D) else Color.White), shape = RoundedCornerShape(20.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(20.dp)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text("مواقيت الصلاة", fontSize = (19*scale).sp, fontWeight = FontWeight.Bold, color = textColor, fontFamily = typeface)
@@ -194,7 +195,7 @@ private fun HomeScreen(city: City, scale: Float, font: String, notification: Boo
             }
         }
         item {
-            Card(colors = CardDefaults.cardColors(containerColor = if (darkTheme()) Color(0xFFECE4D2) else Color(0xFFECE4D2)), shape = RoundedCornerShape(20.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFECE4D2)), shape = RoundedCornerShape(20.dp)) {
                 Column(Modifier.fillMaxWidth().padding(16.dp)) {
                     Text("المناسبة الإسلامية القادمة", fontSize = (16*scale).sp, color = Color(0xFF244638), fontWeight = FontWeight.Bold, fontFamily = typeface)
                     Text(upcoming?.name ?: "لا توجد مناسبة محددة", fontSize = (22*scale).sp, color = Color(0xFF9B7535), fontWeight = FontWeight.Bold, fontFamily = typeface)
@@ -209,7 +210,6 @@ private fun HomeScreen(city: City, scale: Float, font: String, notification: Boo
     }
 }
 
-private fun darkTheme() = false
 
 @Composable
 private fun SettingsScreen(
@@ -291,9 +291,9 @@ private fun createStatusChannel(context: Context) {
     if (Build.VERSION.SDK_INT >= 26) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (manager.getNotificationChannel(CHANNEL) == null) {
-            manager.createNotificationChannel(NotificationChannel(CHANNEL, "الإشعار الدائم", NotificationManager.IMPORTANCE_LOW).apply {
+            manager.createNotificationChannel(NotificationChannel(CHANNEL, "الإشعار الدائم", NotificationManager.IMPORTANCE_DEFAULT).apply {
                 description = "الصلاة القادمة والوقت المتبقي"
-                setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI, android.media.AudioAttributes.Builder().setUsage(android.media.Audio.AudioAttributes.USAGE_NOTIFICATION).build())
+                setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI, android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION).build())
                 enableVibration(false)
             })
         }
