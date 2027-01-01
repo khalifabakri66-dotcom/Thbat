@@ -380,7 +380,7 @@ private fun AdhanScreen(context: Context, onBack: () -> Unit, dark: Boolean) {
         Spacer(Modifier.height(20.dp))
         Button(onClick = {
             val action = if (playing) AdhanPlaybackService.ACTION_STOP else AdhanPlaybackService.ACTION_PLAY
-            ContextCompat.startForegroundService(context, Intent(contextForAdhanScreen, AdhanPlaybackService::class.java).setAction(action))
+            ContextCompat.startForegroundService(context, Intent(context, AdhanPlaybackService::class.java).setAction(action))
         }, enabled = playing, colors = ButtonDefaults.buttonColors(containerColor = gold)) { Text("إيقاف الأذان") }
         Spacer(Modifier.height(12.dp))
         TextButton(onClick = onBack) { Text("رجوع", color = fg) }
