@@ -8,8 +8,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
-import android.net.Uri
-import android.content.Context
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -79,7 +77,6 @@ internal fun ensureThabatNotificationChannels(context: Context) {
         })
     }
     if (manager.getNotificationChannel(PRAYER_CHANNEL) == null) {
-        val sound = Uri.parse("android.resource://${context.packageName}/${R.raw.adhan_haram_makki}")
         manager.createNotificationChannel(NotificationChannel(PRAYER_CHANNEL, "أذان الصلوات", NotificationManager.IMPORTANCE_HIGH).apply {
             description = "أذان الحرم عند دخول وقت الصلاة"
             setSound(null, null)
