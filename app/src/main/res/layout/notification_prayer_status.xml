@@ -9,6 +9,16 @@
     android:paddingBottom="7dp"
     android:background="#173B30">
     <TextView
+        android:id="@+id/notification_next_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="الصلاة القادمة"
+        android:textColor="#D9C9A0"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:maxLines="1"/>
+    <TextView
         android:id="@+id/notification_day"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
