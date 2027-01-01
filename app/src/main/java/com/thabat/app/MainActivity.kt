@@ -68,7 +68,8 @@ class MainActivity : ComponentActivity() {
         ensureThabatNotificationChannels(this)
         setContent {
             refreshStatusNotification(this@MainActivity)
-            PrayerStatusScheduler.schedule(this@MainActivity)\n            PrayerAlertScheduler.schedule(this@MainActivity)
+            PrayerStatusScheduler.schedule(this@MainActivity)
+            PrayerAlertScheduler.schedule(this@MainActivity)
             var permissionAsked by remember { mutableStateOf(false) }
             ThabatTheme {
                 ThabatApp(
@@ -96,7 +97,8 @@ private fun ThabatApp(context: Context, requestNotificationPermission: () -> Uni
     var theme by remember { mutableStateOf(prefs.getString("theme", "SYSTEM") ?: "SYSTEM") }
     var font by remember { mutableStateOf(prefs.getString("font", "الكوفي") ?: "الكوفي") }
     var fontSize by remember { mutableFloatStateOf(prefs.getInt("font_size", 14).toFloat()) }
-    var notification by remember { mutableStateOf(prefs.getBoolean("persistent", false)) }\n    var prayerAlerts by remember { mutableStateOf(prefs.getBoolean("prayer_alerts", false)) }
+    var notification by remember { mutableStateOf(prefs.getBoolean("persistent", false)) }
+    var prayerAlerts by remember { mutableStateOf(prefs.getBoolean("prayer_alerts", false)) }
     val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
     val dark = theme == "DARK" || (theme == "SYSTEM" && systemDark)
     val textColor = if (dark) Color(0xFFF4F0E5) else Color(0xFF193B31)
@@ -110,12 +112,17 @@ private fun ThabatApp(context: Context, requestNotificationPermission: () -> Uni
                     SettingsScreen(
                         modifier = Modifier.padding(padding), city = city, onCity = {
                             city = it; prefs.edit().putString("city", it.name).apply()
-                            if (notification) refreshStatusNotification(context)\n                            if (prayerAlerts) PrayerAlertScheduler.schedule(context)
+                            if (notification) refreshStatusNotification(context)
+                            if (prayerAlerts) PrayerAlertScheduler.schedule(context)
                         },
                         theme = theme, onTheme = { theme = it; prefs.edit().putString("theme", it).apply() },
                         font = font, onFont = { font = it; prefs.edit().putString("font", it).apply() },
                         fontSize = fontSize, onFontSize = { fontSize = it; prefs.edit().putInt("font_size", it.toInt()).apply() },
-                        prayerAlerts = prayerAlerts, onPrayerAlerts = { enabled ->\n                            prayerAlerts = enabled; prefs.edit().putBoolean("prayer_alerts", enabled).apply()\n                            if (enabled) { requestNotificationPermission(); PrayerAlertScheduler.schedule(context) } else PrayerAlertScheduler.cancel(context)\n                        },\n                        notification = notification, onNotification = {
+                        prayerAlerts = prayerAlerts, onPrayerAlerts = { enabled ->
+                            prayerAlerts = enabled; prefs.edit().putBoolean("prayer_alerts", enabled).apply()
+                            if (enabled) { requestNotificationPermission(); PrayerAlertScheduler.schedule(context) } else PrayerAlertScheduler.cancel(context)
+                        },
+                        notification = notification, onNotification = {
                             notification = it; prefs.edit().putBoolean("persistent", it).apply()
                             if (it) { requestNotificationPermission(); PrayerStatusScheduler.schedule(context) } else { PrayerStatusScheduler.cancel(context); NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID) }
                         },
@@ -235,6 +242,10 @@ private fun SettingsScreen(
             Text("مذهب العصر: الشافعي (ثابت)", color = Color.Gray)
         }
         SettingSection(1, openSection, { openSection = if (openSection == 1) -1 else 1 }, "الأذان والتنبيهات", Icons.Default.Notifications) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("تنبيهات الأذان بصوت الحرم", Modifier.weight(1f))
+                Switch(checked = prayerAlerts, onCheckedChange = onPrayerAlerts)
+            }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("الإشعار الدائم للصلاة القادمة", Modifier.weight(1f))
                 Switch(checked = notification, onCheckedChange = onNotification)
