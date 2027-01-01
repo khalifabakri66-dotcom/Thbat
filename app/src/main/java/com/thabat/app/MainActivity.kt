@@ -106,7 +106,7 @@ private fun ThabatApp(context: Context, requestNotificationPermission: () -> Uni
     var theme by remember { mutableStateOf(prefs.getString("theme", "SYSTEM") ?: "SYSTEM") }
     var font by remember { mutableStateOf(prefs.getString("font", "الكوفي") ?: "الكوفي") }
     var fontSize by remember { mutableFloatStateOf(prefs.getInt("font_size", 14).toFloat()) }
-    var notification by remember { mutableStateOf(prefs.getBoolean("persistent", false)) }
+    var notification by remember { mutableStateOf(prefs.getBoolean("persistent", true)) }
     var prayerAlerts by remember { mutableStateOf(prefs.getBoolean("prayer_alerts", false)) }
     val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
     val dark = theme == "DARK" || (theme == "SYSTEM" && systemDark)
@@ -114,6 +114,7 @@ private fun ThabatApp(context: Context, requestNotificationPermission: () -> Uni
     val background = if (dark) Color(0xFF0D211B) else Color(0xFFF5F2E9)
     val scale = fontSize / 14f
     val selectedTypeface = when (font) { "النسخ" -> FontFamily(Font(R.font.amiri_regular)); "شهرزاد الجديد" -> FontFamily(Font(R.font.scheherazade_new_regular)); else -> FontFamily(Font(R.font.noto_kufi_arabic_variable)) }
+    LaunchedEffect(Unit) { if (notification) requestNotificationPermission() }
 
     MaterialTheme(colorScheme = if (dark) darkColorScheme(primary = gold, background = background, surface = Color(0xFF17372D), onSurface = textColor) else lightColorScheme(primary = emerald, background = background, surface = Color.White, onSurface = textColor)) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl, LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = selectedTypeface, textAlign = TextAlign.End)) {
@@ -551,7 +552,7 @@ private fun createStatusChannel(context: Context) {
 
 internal fun refreshStatusNotification(context: Context) {
     val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-    if (!prefs.getBoolean("persistent", false)) return
+    if (!prefs.getBoolean("persistent", true)) return
     if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
     val cityName = prefs.getString("city", defaultCity.name) ?: defaultCity.name
     val city = sudanStates.flatMap { it.cities }.firstOrNull { it.name == cityName } ?: defaultCity
@@ -572,17 +573,36 @@ internal fun refreshStatusNotification(context: Context) {
     remote.setChronometer(R.id.notification_countdown, android.os.SystemClock.elapsedRealtime() + remainingMillis, null, true)
     if (Build.VERSION.SDK_INT >= 24) remote.setChronometerCountDown(R.id.notification_countdown, true)
     remote.setProgressBar(R.id.notification_progress, 100, progress, false)
-    val notification = NotificationCompat.Builder(context, CHANNEL)
+    val manager = NotificationManagerCompat.from(context)
+    val customNotification = NotificationCompat.Builder(context, CHANNEL)
         .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
         .setCustomContentView(remote)
         .setCustomBigContentView(remote)
-        .setStyle(NotificationCompat.DecoratedCustomViewStyle())
         .setOngoing(true)
         .setOnlyAlertOnce(true)
+        .setCategory(NotificationCompat.CATEGORY_STATUS)
+        .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
         .setContentIntent(pending)
         .setPriority(NotificationCompat.PRIORITY_LOW)
+        .setSilent(true)
         .build()
-    runCatching { NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification) }
+    try {
+        manager.notify(NOTIFICATION_ID, customNotification)
+    } catch (error: Exception) {
+        val fallback = NotificationCompat.Builder(context, CHANNEL)
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setContentTitle("الصلاة القادمة: ${next.name.arabic}")
+            .setContentText("${next.dateTime.format(DateTimeFormatter.ofPattern("hh:mm a", Locale.US))} · متبقي")
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setContentIntent(pending)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setSilent(true)
+            .build()
+        manager.notify(NOTIFICATION_ID, fallback)
+    }
 }
 
 @Composable
