@@ -137,7 +137,7 @@ private fun ThabatApp(context: Context, requestNotificationPermission: () -> Uni
                         },
                         notification = notification, onNotification = {
                             notification = it; prefs.edit().putBoolean("persistent", it).apply()
-                            if (it) { requestNotificationPermission(); PrayerStatusScheduler.schedule(context) } else { PrayerStatusScheduler.cancel(context); NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID) }
+                            if (it) { requestNotificationPermission(); refreshStatusNotification(context); PrayerStatusScheduler.schedule(context) } else { PrayerStatusScheduler.cancel(context); NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID) }
                         },
                         back = { screen = false }, scale = scale, openAdhan = { adhanScreen = true }
                     )
@@ -552,7 +552,7 @@ private fun createStatusChannel(context: Context) {
 
 internal fun refreshStatusNotification(context: Context) {
     val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-    if (!prefs.getBoolean("persistent", false)) return
+    if (!prefs.getBoolean("persistent", true)) return
     if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
     if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
     val cityName = prefs.getString("city", defaultCity.name) ?: defaultCity.name
