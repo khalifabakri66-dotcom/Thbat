@@ -67,7 +67,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         createStatusChannel(this)
         setContent {
-            refreshStatusNotification(this@MainActivity)\n            PrayerStatusScheduler.schedule(this@MainActivity)
+            refreshStatusNotification(this@MainActivity)
+            PrayerStatusScheduler.schedule(this@MainActivity)
             var permissionAsked by remember { mutableStateOf(false) }
             ThabatTheme {
                 ThabatApp(
