@@ -116,7 +116,7 @@ private fun ThabatApp(context: Context, requestNotificationPermission: () -> Uni
     val selectedTypeface = when (font) { "النسخ" -> FontFamily(Font(R.font.amiri_regular)); "شهرزاد الجديد" -> FontFamily(Font(R.font.scheherazade_new_regular)); else -> FontFamily(Font(R.font.noto_kufi_arabic_variable)) }
 
     MaterialTheme(colorScheme = if (dark) darkColorScheme(primary = gold, background = background, surface = Color(0xFF17372D), onSurface = textColor) else lightColorScheme(primary = emerald, background = background, surface = Color.White, onSurface = textColor)) {
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl, LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = selectedTypeface)) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl, LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = selectedTypeface, textAlign = TextAlign.End)) {
             Scaffold(containerColor = background) { padding ->
                 if (adhanScreen) {
                     AdhanScreen(context = context, onBack = { adhanScreen = false }, dark = dark)
@@ -175,26 +175,33 @@ private fun HomeScreen(city: City, scale: Float, font: String, notification: Boo
     LazyColumn(modifier.fillMaxSize().padding(horizontal = 16.dp), contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("ثبات", Modifier.weight(1f), fontSize = (25*scale).sp, fontWeight = FontWeight.Bold, color = textColor, fontFamily = typeface)
+                Text("ثبات", Modifier.weight(1f), fontSize = (25*scale).sp, fontWeight = FontWeight.Bold, color = textColor, fontFamily = typeface, textAlign = TextAlign.End)
                 IconButton(onClick = openAdhan) { Icon(Icons.Default.Notifications, "شاشة الأذان", tint = gold) }
                 IconButton(onClick = settings) { Icon(Icons.Default.Settings, "الإعدادات", tint = gold) }
             }
         }
         item {
             Card(colors = CardDefaults.cardColors(containerColor = emerald), shape = RoundedCornerShape(22.dp)) {
-                Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("الصلاة القادمة", color = Color(0xFFE6D9B9), fontSize = (14*scale).sp, fontFamily = typeface)
-                    Text(next.name.arabic, color = Color.White, fontSize = (30*scale).sp, fontWeight = FontWeight.Bold, fontFamily = typeface)
-                    Text(next.dateTime.format(timeFormatter), color = Color(0xFFE6C987), fontSize = (24*scale).sp, fontWeight = FontWeight.SemiBold)
-                    Text("متبقي  $remainingText", color = Color.White, fontSize = (16*scale).sp)
-                    Spacer(Modifier.height(8.dp))
-                    LinearProgressIndicator(
-                        progress = { progress },
-                        modifier = Modifier.fillMaxWidth().height(5.dp),
-                        color = gold, trackColor = Color.White.copy(alpha = .2f)
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Text("${city.name} · السودان", color = Color.White.copy(alpha = .8f), fontSize = (12*scale).sp)
+                Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("الصلاة القادمة", color = Color(0xFFE6D9B9), fontSize = (14*scale).sp, fontFamily = typeface, textAlign = TextAlign.End)
+                            Text(next.name.arabic, color = Color.White, fontSize = (27*scale).sp, fontWeight = FontWeight.Bold, fontFamily = typeface, textAlign = TextAlign.End)
+                            Text("${city.name} · السودان", color = Color.White.copy(alpha = .8f), fontSize = (11*scale).sp, textAlign = TextAlign.End)
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.Start, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                                Text(next.dateTime.format(timeFormatter), Modifier.fillMaxWidth(), color = Color(0xFFE6C987),
+                                    fontSize = (23*scale).sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Start, maxLines = 1)
+                                Text(remainingText, Modifier.fillMaxWidth(), color = Color.White,
+                                    fontSize = (17*scale).sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Start, maxLines = 1)
+                            }
+                            Text("متبقي", color = Color(0xFFE6D9B9), fontSize = (12*scale).sp, fontFamily = typeface, textAlign = TextAlign.Start)
+                        }
+                    }
+                    LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(5.dp),
+                        color = gold, trackColor = Color.White.copy(alpha = .2f))
                 }
             }
         }
@@ -229,12 +236,16 @@ private fun HomeScreen(city: City, scale: Float, font: String, notification: Boo
                                 ) {
                                     PrayerTimeGlyph(moment.name.arabic, if (selected) Color(0xFFFFD878) else prayerGold, Modifier.size(38.dp))
                                     Spacer(Modifier.height(5.dp))
-                                    Text(moment.name.arabic, fontSize = (14 * scale).sp, color = Color.White,
-                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-                                        fontFamily = typeface, textAlign = TextAlign.Center)
-                                    Spacer(Modifier.height(3.dp))
-                                    Text(moment.dateTime.format(timeFormatter), fontSize = (17 * scale).sp,
-                                        color = Color.White, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                        Text(moment.name.arabic, Modifier.weight(1f), fontSize = (13 * scale).sp, color = Color.White,
+                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                                            fontFamily = typeface, textAlign = TextAlign.End, maxLines = 1)
+                                        Spacer(Modifier.width(3.dp))
+                                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                                            Text(moment.dateTime.format(timeFormatter), Modifier.weight(1f), fontSize = (13 * scale).sp,
+                                                color = Color.White, fontWeight = FontWeight.Bold, textAlign = TextAlign.Start, maxLines = 1)
+                                        }
+                                    }
                                     if (selected) {
                                         Spacer(Modifier.height(3.dp))
                                         Text("القادمة", fontSize = (9 * scale).sp, color = Color(0xFFFFE5A1),
