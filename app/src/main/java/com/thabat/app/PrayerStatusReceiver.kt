@@ -26,7 +26,7 @@ private const val PRAYER_ALERT_ID = 5202
 object PrayerStatusScheduler {
     fun schedule(context: Context) {
         val prefs = context.getSharedPreferences("thabat_clean_preferences", Context.MODE_PRIVATE)
-        if (!prefs.getBoolean("persistent", false)) return
+        if (!prefs.getBoolean("persistent", true)) return
         val cityName = prefs.getString("city", defaultCity.name) ?: defaultCity.name
         val city = sudanStates.flatMap { it.cities }.firstOrNull { it.name == cityName } ?: defaultCity
         val zone = ZoneId.of("Africa/Khartoum")
@@ -70,10 +70,12 @@ internal fun ensureThabatNotificationChannels(context: Context) {
     if (Build.VERSION.SDK_INT < 26) return
     val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     if (manager.getNotificationChannel("thabat_prayer_status") == null) {
-        manager.createNotificationChannel(NotificationChannel("thabat_prayer_status", "الإشعار الدائم", NotificationManager.IMPORTANCE_DEFAULT).apply {
+        manager.createNotificationChannel(NotificationChannel("thabat_prayer_status", "الإشعار الدائم", NotificationManager.IMPORTANCE_LOW).apply {
             description = "الصلاة القادمة والوقت المتبقي"
-            setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI, AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build())
+            setSound(null, null)
             enableVibration(false)
+            setShowBadge(false)
+            lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
         })
     }
     if (manager.getNotificationChannel(PRAYER_CHANNEL) == null) {
@@ -91,14 +93,14 @@ class PrayerStatusReceiver : BroadcastReceiver() {
         when (intent.action) {
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> {
                 ensureThabatNotificationChannels(context)
-                if (prefs.getBoolean("persistent", false)) {
+                if (prefs.getBoolean("persistent", true)) {
                     refreshStatusNotification(context)
                     PrayerStatusScheduler.schedule(context)
                 }
                 if (prefs.getBoolean("prayer_alerts", false)) PrayerAlertScheduler.schedule(context)
             }
             ACTION_REFRESH -> {
-                if (prefs.getBoolean("persistent", false)) {
+                if (prefs.getBoolean("persistent", true)) {
                     refreshStatusNotification(context)
                     PrayerStatusScheduler.schedule(context)
                 }
