@@ -3,6 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
+    android:layoutDirection="ltr"
     android:gravity="center_vertical"
     android:paddingStart="14dp"
     android:paddingEnd="14dp"
@@ -15,6 +16,7 @@
         android:layout_height="match_parent"
         android:layout_weight="0.43"
         android:orientation="vertical"
+        android:layoutDirection="ltr"
         android:gravity="center"
         android:paddingEnd="12dp">
 
@@ -63,14 +65,15 @@
         android:layout_height="wrap_content"
         android:layout_weight="0.57"
         android:orientation="vertical"
-        android:gravity="center"
+        android:layoutDirection="rtl"
+        android:gravity="center_vertical|end"
         android:paddingStart="12dp">
 
         <TextView
             android:id="@+id/notification_next_label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center"
+            android:gravity="end"
             android:text="الصلاة القادمة"
             android:textColor="#D9C9A0"
             android:textSize="12sp"
@@ -82,7 +85,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="1dp"
-            android:gravity="center"
+            android:gravity="end"
             android:textColor="#FFFDF5"
             android:textSize="27sp"
             android:textStyle="bold"
@@ -93,7 +96,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="1dp"
-            android:gravity="center"
+            android:gravity="end"
             android:textColor="#DCCB9D"
             android:textSize="13sp"
             android:maxLines="1"/>
