@@ -26,7 +26,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontFamily\nimport androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -144,7 +144,7 @@ private fun HomeScreen(city: City, scale: Float, font: String, notification: Boo
     val timeFormatter = remember { DateTimeFormatter.ofPattern("hh:mm a", Locale.US) }
     val remaining = Duration.between(now.toLocalDateTime(), next.dateTime).coerceAtLeast(Duration.ZERO)
     val remainingText = "%02d:%02d:%02d".format(Locale.US, remaining.toHours(), remaining.toMinutesPart(), remaining.toSecondsPart())
-    val typeface = when (font) { "النسخ" -> FontFamily.Serif; "شهرزاد الجديد" -> FontFamily.Serif; else -> FontFamily.SansSerif }
+    val typeface = when (font) { "النسخ" -> FontFamily(Font(R.font.amiri_regular)); "شهرزاد الجديد" -> FontFamily(Font(R.font.scheherazade_new_regular)); else -> FontFamily(Font(R.font.noto_kufi_arabic_variable)) }
     LazyColumn(modifier.fillMaxSize().padding(horizontal = 16.dp), contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
