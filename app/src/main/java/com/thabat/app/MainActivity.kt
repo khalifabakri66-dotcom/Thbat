@@ -187,8 +187,11 @@ private fun ThabatApp() {
     LaunchedEffect(selectedCityId, appSettings.prayerAlertsEnabled, appSettings.enabledAdhanPrayerIds,
         appSettings.asrRuleId, appSettings.manualPrayerTimes, appSettings.manualLatitude, appSettings.manualLongitude) {
         runCatching { PrayerAlarmScheduler.scheduleNext(context, selectedCityId, appSettings) }
-        runCatching { BirthdayReminderScheduler.schedule(context) }
         ThabatNotifications.createChannels(context)
+    }
+
+    LaunchedEffect(appSettings.birthdayReminderEnabled, appSettings.birthdayMonth, appSettings.birthdayDay) {
+        runCatching { BirthdayReminderScheduler.schedule(context) }
     }
 
     // Publish independently and keep the notification present when the activity is recreated.
