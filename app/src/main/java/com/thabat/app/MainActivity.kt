@@ -413,8 +413,11 @@ private fun UpcomingOccasionCard(
                             .padding(horizontal = 8.dp, vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text("الميلادي", color = paleGold, fontSize = (10 * scale).sp, fontFamily = typeface)
-                        Text(dateText, color = Color.White, fontSize = (13 * scale).sp, fontWeight = FontWeight.SemiBold)
+                        Text("الميلادي", Modifier.fillMaxWidth(), color = paleGold, fontSize = (10 * scale).sp, fontFamily = typeface, textAlign = TextAlign.End)
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                            Text(dateText, Modifier.fillMaxWidth(), color = Color.White, fontSize = (13 * scale).sp,
+                                fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Start, maxLines = 1)
+                        }
                     }
                     Column(
                         Modifier.fillMaxWidth()
@@ -422,8 +425,11 @@ private fun UpcomingOccasionCard(
                             .padding(horizontal = 8.dp, vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text("الهجري", color = paleGold, fontSize = (10 * scale).sp, fontFamily = typeface)
-                        Text(hijriText, color = Color.White, fontSize = (11 * scale).sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
+                        Text("الهجري", Modifier.fillMaxWidth(), color = paleGold, fontSize = (10 * scale).sp, fontFamily = typeface, textAlign = TextAlign.End)
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                            Text(hijriText, Modifier.fillMaxWidth(), color = Color.White, fontSize = (11 * scale).sp,
+                                fontWeight = FontWeight.Medium, textAlign = TextAlign.Start)
+                        }
                     }
                     Row(
                         Modifier.fillMaxWidth()
@@ -432,16 +438,15 @@ private fun UpcomingOccasionCard(
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            if (days == null) "—" else "${days} يوم",
-                            color = darkEmerald,
-                            fontSize = (14 * scale).sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = typeface,
-                            textAlign = TextAlign.Center
-                        )
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                            Text(
+                                if (days == null) "—" else days.toString(),
+                                color = darkEmerald, fontSize = (15 * scale).sp,
+                                fontWeight = FontWeight.Bold, textAlign = TextAlign.Start
+                            )
+                        }
                         Spacer(Modifier.width(5.dp))
-                        Text("متبقي", color = darkEmerald, fontSize = (11 * scale).sp, fontWeight = FontWeight.Bold, fontFamily = typeface)
+                        Text("يوم متبقي", color = darkEmerald, fontSize = (11 * scale).sp, fontWeight = FontWeight.Bold, fontFamily = typeface)
                     }
                 }
             }
