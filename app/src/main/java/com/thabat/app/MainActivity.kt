@@ -29,7 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily\nimport androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalLayoutDirection\nimport androidx.compose.ui.unit.LayoutDirection\nimport androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -100,7 +100,7 @@ private fun ThabatApp(context: Context, requestNotificationPermission: () -> Uni
     val scale = fontSize / 14f
 
     MaterialTheme(colorScheme = if (dark) darkColorScheme(primary = gold, background = background, surface = Color(0xFF17372D), onSurface = textColor) else lightColorScheme(primary = emerald, background = background, surface = Color.White, onSurface = textColor)) {
-        CompositionLocalProvider(LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             Scaffold(containerColor = background) { padding ->
                 if (screen) {
                     SettingsScreen(
@@ -118,7 +118,7 @@ private fun ThabatApp(context: Context, requestNotificationPermission: () -> Uni
                         back = { screen = false }, scale = scale
                     )
                 } else {
-                    HomeScreen(city, scale, font, notification, { screen = true }, Modifier.padding(padding))
+                    HomeScreen(city, scale, font, notification, textColor, { screen = true }, Modifier.padding(padding))
                 }
             }
         }
@@ -126,7 +126,7 @@ private fun ThabatApp(context: Context, requestNotificationPermission: () -> Uni
 }
 
 @Composable
-private fun HomeScreen(city: City, scale: Float, font: String, notification: Boolean, settings: () -> Unit, modifier: Modifier) {
+private fun HomeScreen(city: City, scale: Float, font: String, notification: Boolean, textColor: Color, settings: () -> Unit, modifier: Modifier) {
     var now by remember { mutableStateOf(ZonedDateTime.now(zone)) }
     LaunchedEffect(Unit) {
         while (true) { now = ZonedDateTime.now(zone); kotlinx.coroutines.delay(1000) }
