@@ -69,8 +69,8 @@ object PrayerAlertScheduler {
 internal fun ensureThabatNotificationChannels(context: Context) {
     if (Build.VERSION.SDK_INT < 26) return
     val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-    if (manager.getNotificationChannel("thabat_prayer_status") == null) {
-        manager.createNotificationChannel(NotificationChannel("thabat_prayer_status", "الإشعار الدائم", NotificationManager.IMPORTANCE_LOW).apply {
+    if (manager.getNotificationChannel("thabat_prayer_status_v2") == null) {
+        manager.createNotificationChannel(NotificationChannel("thabat_prayer_status_v2", "الإشعار الدائم", NotificationManager.IMPORTANCE_LOW).apply {
             description = "الصلاة القادمة والوقت المتبقي"
             setSound(null, null)
             enableVibration(false)
