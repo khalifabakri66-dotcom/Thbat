@@ -323,10 +323,8 @@ private fun UpcomingOccasionCard(
                 }
                 Box(
                     Modifier.width(1.dp).height(112.dp)
-                        .padding(vertical = 4.dp)
-                ) {
-                    Spacer(Modifier.fillMaxSize().padding(vertical = 2.dp).then(Modifier))
-                }
+                        .background(softGold.copy(alpha = .45f), RoundedCornerShape(1.dp))
+                )
                 // The dates and numeric countdown sit on the left.
                 Column(
                     Modifier.weight(1f),
