@@ -198,25 +198,52 @@ private fun HomeScreen(city: City, scale: Float, font: String, notification: Boo
             }
         }
         item {
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = RoundedCornerShape(20.dp)) {
-                Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("مواقيت الصلاة", fontSize = (19*scale).sp, fontWeight = FontWeight.Bold, color = textColor, fontFamily = typeface)
-                        Text(hijri, fontSize = (12*scale).sp, color = gold)
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    val rows = prayers.chunked(3)
-                    rows.forEach { row ->
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            val prayerCardGreen = Color(0xFF06382D)
+            val prayerTileGreen = Color(0xFF07503F)
+            val prayerGold = Color(0xFFD8B968)
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = prayerCardGreen),
+                shape = RoundedCornerShape(22.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, prayerGold.copy(alpha = .8f))
+            ) {
+                Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                    Text("مواقيت الصلاة", Modifier.fillMaxWidth(), fontSize = (19 * scale).sp,
+                        fontWeight = FontWeight.Bold, color = Color(0xFFFFE8AC),
+                        fontFamily = typeface, textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(4.dp))
+                    Text(hijri, Modifier.fillMaxWidth(), fontSize = (11 * scale).sp,
+                        color = Color(0xFFCDBB8A), fontFamily = typeface, textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(12.dp))
+                    prayers.chunked(3).forEachIndexed { rowIndex, row ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             row.forEach { moment ->
                                 val selected = moment.name == next.name
-                                Column(Modifier.weight(1f).padding(vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text(moment.name.arabic, fontSize = (12*scale).sp, color = if (selected) gold else textColor, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal, fontFamily = typeface)
-                                    Text(moment.dateTime.format(timeFormatter), fontSize = (13*scale).sp, color = textColor, fontWeight = FontWeight.SemiBold)
+                                Column(
+                                    Modifier.weight(1f).height(130.dp)
+                                        .background(if (selected) Color(0xFF087A5A) else prayerTileGreen, RoundedCornerShape(17.dp))
+                                        .padding(horizontal = 4.dp, vertical = 8.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+                                    PrayerTimeGlyph(moment.name.arabic, if (selected) Color(0xFFFFD878) else prayerGold, Modifier.size(38.dp))
+                                    Spacer(Modifier.height(5.dp))
+                                    Text(moment.name.arabic, fontSize = (14 * scale).sp, color = Color.White,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                                        fontFamily = typeface, textAlign = TextAlign.Center)
+                                    Spacer(Modifier.height(3.dp))
+                                    Text(moment.dateTime.format(timeFormatter), fontSize = (17 * scale).sp,
+                                        color = Color.White, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                                    if (selected) {
+                                        Spacer(Modifier.height(3.dp))
+                                        Text("القادمة", fontSize = (9 * scale).sp, color = Color(0xFFFFE5A1),
+                                            fontWeight = FontWeight.Bold, fontFamily = typeface)
+                                    }
                                 }
                             }
-                            repeat(3-row.size) { Spacer(Modifier.weight(1f)) }
+                            repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                         }
+                        if (rowIndex == 0) Spacer(Modifier.height(8.dp))
                     }
                 }
             }
@@ -234,6 +261,43 @@ private fun HomeScreen(city: City, scale: Float, font: String, notification: Boo
     }
 }
 
+
+@Composable
+private fun PrayerTimeGlyph(prayerName: String, tint: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        val stroke = 2.dp.toPx()
+        val radius = size.minDimension * .22f
+        when {
+            prayerName.contains("الفجر") || prayerName.contains("العشاء") -> {
+                drawCircle(tint, radius, Offset(cx - radius * .12f, cy))
+                drawCircle(Color(0xFF07503F), radius * .88f, Offset(cx + radius * .48f, cy - radius * .36f))
+                drawLine(tint, Offset(cx + radius * .65f, cy - radius * 1.15f), Offset(cx + radius * .65f, cy - radius * .68f), stroke)
+                drawLine(tint, Offset(cx + radius * .42f, cy - radius * .92f), Offset(cx + radius * .88f, cy - radius * .92f), stroke)
+            }
+            prayerName.contains("الشروق") || prayerName.contains("المغرب") -> {
+                drawArc(tint, 180f, 180f, false, Offset(cx - radius, cy - radius * .45f),
+                    androidx.compose.ui.geometry.Size(radius * 2, radius * 2), style = Stroke(stroke))
+                drawLine(tint, Offset(cx - radius * 1.5f, cy + radius * .55f), Offset(cx + radius * 1.5f, cy + radius * .55f), stroke)
+                drawLine(tint, Offset(cx - radius * 1.1f, cy + radius * 1.05f), Offset(cx - radius * .5f, cy + radius * .82f), stroke)
+                drawLine(tint, Offset(cx - radius * .2f, cy + radius * .82f), Offset(cx + radius * .4f, cy + radius * 1.05f), stroke)
+            }
+            else -> {
+                drawCircle(tint, radius, Offset(cx, cy))
+                for (i in 0 until 8) {
+                    val angle = Math.PI * i / 4.0
+                    val inner = radius * 1.45f
+                    val outer = radius * 2.05f
+                    drawLine(tint,
+                        Offset(cx + kotlin.math.cos(angle).toFloat() * inner, cy + kotlin.math.sin(angle).toFloat() * inner),
+                        Offset(cx + kotlin.math.cos(angle).toFloat() * outer, cy + kotlin.math.sin(angle).toFloat() * outer),
+                        stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                }
+            }
+        }
+    }
+}
 
 @Composable
 private fun UpcomingOccasionCard(
