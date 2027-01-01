@@ -115,8 +115,7 @@ private const val SELECTED_CITY_KEY = "selected_city_id"
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Remove legacy persistent-prayer and Quran playback notifications from prior installs.
-        getSystemService(NotificationManager::class.java).cancel(5200)
+        // Remove only obsolete Quran playback notifications. Keep the active persistent status notification.
         getSystemService(NotificationManager::class.java).cancel(4207)
         stopService(Intent(this, com.thabat.app.quran.QuranPlaybackService::class.java))
         ThabatNotifications.createChannels(this)
@@ -165,38 +164,43 @@ private fun ThabatApp() {
         ThabatPreferencesStore.save(context, value)
     }
 
-    // Ask for notification permission automatically once, on the first app launch.
-    // A denial is remembered so Android is not prompted repeatedly; the user can enable it later in Settings.
+    // Request permission once, but reconcile an already-granted permission on every app launch.
+    // A deliberate user choice in Settings always takes precedence over this first-run default.
     LaunchedEffect(Unit) {
+        val permissionPrefs = context.getSharedPreferences("thabat_local_settings_v2", Context.MODE_PRIVATE)
+        val hasUserChoice = permissionPrefs.getBoolean("persistent_notification_user_set", false)
         val alreadyPrompted = preferences.getBoolean("notification_permission_prompted", false)
-        if (!alreadyPrompted) {
-            preferences.edit().putBoolean("notification_permission_prompted", true).apply()
-            if (Build.VERSION.SDK_INT >= 33) {
-                if (ContextCompat.checkSelfPermission(
-                        context,
-                        Manifest.permission.POST_NOTIFICATIONS
-                    ) == PackageManager.PERMISSION_GRANTED
-                ) {
-                    saveSettings(appSettings.copy(persistentNotificationEnabled = true))
-                } else {
-                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                }
-            } else {
+        val permissionGranted = Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
+        if (permissionGranted) {
+            if (!hasUserChoice && !appSettings.persistentNotificationEnabled) {
                 saveSettings(appSettings.copy(persistentNotificationEnabled = true))
             }
+        } else if (Build.VERSION.SDK_INT >= 33 && !alreadyPrompted) {
+            preferences.edit().putBoolean("notification_permission_prompted", true).apply()
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 
-    LaunchedEffect(selectedCityId, appSettings) {
-        PrayerAlarmScheduler.scheduleNext(context, selectedCityId, appSettings)
-        BirthdayReminderScheduler.schedule(context)
+    // Prayer and birthday scheduling must never block the persistent status notification.
+    LaunchedEffect(selectedCityId, appSettings.prayerAlertsEnabled, appSettings.enabledAdhanPrayerIds,
+        appSettings.asrRuleId, appSettings.manualPrayerTimes, appSettings.manualLatitude, appSettings.manualLongitude) {
+        runCatching { PrayerAlarmScheduler.scheduleNext(context, selectedCityId, appSettings) }
+        runCatching { BirthdayReminderScheduler.schedule(context) }
         ThabatNotifications.createChannels(context)
+    }
+
+    // Publish independently and keep the notification present when the activity is recreated.
+    LaunchedEffect(selectedCityId, appSettings) {
+        val manager = androidx.core.app.NotificationManagerCompat.from(context)
         if (!appSettings.persistentNotificationEnabled) {
-            androidx.core.app.NotificationManagerCompat.from(context)
-                .cancel(PersistentStatusNotification.NOTIFICATION_ID)
+            manager.cancel(PersistentStatusNotification.NOTIFICATION_ID)
         } else {
             while (true) {
-                PersistentStatusNotification.show(context, selectedCityId, appSettings)
+                runCatching {
+                    PersistentStatusNotification.show(context.applicationContext, selectedCityId, appSettings)
+                }
                 delay(60_000L)
             }
         }
