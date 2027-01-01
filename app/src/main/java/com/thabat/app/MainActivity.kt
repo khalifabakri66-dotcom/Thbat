@@ -58,13 +58,13 @@ private val gold = Color(0xFFC5A45C)
 
 class MainActivity : ComponentActivity() {
     private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) refreshStatusNotification(this)
+        if (granted) { refreshStatusNotification(this); PrayerStatusScheduler.schedule(this) }
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         createStatusChannel(this)
         setContent {
-            refreshStatusNotification(this@MainActivity)
+            refreshStatusNotification(this@MainActivity)\n            PrayerStatusScheduler.schedule(this@MainActivity)
             var permissionAsked by remember { mutableStateOf(false) }
             ThabatTheme {
                 ThabatApp(
@@ -113,7 +113,7 @@ private fun ThabatApp(context: Context, requestNotificationPermission: () -> Uni
                         fontSize = fontSize, onFontSize = { fontSize = it; prefs.edit().putInt("font_size", it.toInt()).apply() },
                         notification = notification, onNotification = {
                             notification = it; prefs.edit().putBoolean("persistent", it).apply()
-                            if (it) requestNotificationPermission() else NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
+                            if (it) { requestNotificationPermission(); PrayerStatusScheduler.schedule(context) } else { PrayerStatusScheduler.cancel(context); NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID) }
                         },
                         back = { screen = false }, scale = scale
                     )
@@ -300,7 +300,7 @@ private fun createStatusChannel(context: Context) {
     }
 }
 
-private fun refreshStatusNotification(context: Context) {
+internal fun refreshStatusNotification(context: Context) {
     val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     if (!prefs.getBoolean("persistent", false)) return
     if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
