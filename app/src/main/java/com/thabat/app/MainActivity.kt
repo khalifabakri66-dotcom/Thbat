@@ -19,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -241,7 +240,7 @@ private fun SettingsScreen(
             Text("يُظهر اليوم الهجري والصلاة القادمة والعد التنازلي.", color = Color.Gray, fontSize = 12.sp)
             Text("تنبيهات الأذان الكاملة ستُضاف في المرحلة الصوتية.", color = Color.Gray, fontSize = 12.sp)
         }
-        SettingSection(2, openSection, { openSection = if (openSection == 2) -1 else 2 }, "المظهر والخط", Icons.Default.Palette) {
+        SettingSection(2, openSection, { openSection = if (openSection == 2) -1 else 2 }, "المظهر والخط", Icons.Default.Settings) {
             Text("المظهر")
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf("SYSTEM" to "تلقائي", "LIGHT" to "فاتح", "DARK" to "داكن").forEach { (value, label) ->
