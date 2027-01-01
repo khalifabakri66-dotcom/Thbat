@@ -197,6 +197,8 @@ internal fun AppSettingsScreen(
 
         SettingsCard(title = "الإشعارات", expanded = expandedSection == "الإشعارات", onToggle = { expandedSection = if (expandedSection == "الإشعارات") null else "الإشعارات" }) {
             SettingsSwitch("الإشعار الدائم", settings.persistentNotificationEnabled) { enabled ->
+                context.getSharedPreferences("thabat_local_settings_v2", android.content.Context.MODE_PRIVATE)
+                    .edit().putBoolean("persistent_notification_user_set", true).apply()
                 if (!enabled) {
                     onSettingsChanged(settings.copy(persistentNotificationEnabled = false))
                     context.getSystemService(NotificationManager::class.java).cancel(
