@@ -59,7 +59,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private const val PREFS = "thabat_clean_preferences"
-private const val CHANNEL = "thabat_prayer_status"
+private const val CHANNEL = "thabat_prayer_status_v2"
 private const val NOTIFICATION_ID = 5200
 private val zone = ZoneId.of("Africa/Khartoum")
 private val emerald = Color(0xFF123D32)
@@ -533,19 +533,6 @@ private fun SettingSection(index: Int, open: Int, toggle: () -> Unit, title: Str
                 Icon(icon, null, tint = gold); Spacer(Modifier.width(8.dp)); Text(title, Modifier.weight(1f), fontWeight = FontWeight.Bold); Text(if (open == index) "−" else "+")
             }
             if (open == index) Column(verticalArrangement = Arrangement.spacedBy(9.dp), content = content)
-        }
-    }
-}
-
-private fun createStatusChannel(context: Context) {
-    if (Build.VERSION.SDK_INT >= 26) {
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (manager.getNotificationChannel(CHANNEL) == null) {
-            manager.createNotificationChannel(NotificationChannel(CHANNEL, "الإشعار الدائم", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "الصلاة القادمة والوقت المتبقي"
-                setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI, android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION).build())
-                enableVibration(false)
-            })
         }
     }
 }
