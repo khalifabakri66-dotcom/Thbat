@@ -341,26 +341,10 @@ internal fun refreshStatusNotification(context: Context) {
     val interval = Duration.between(previous.dateTime, next.dateTime).toMillis().coerceAtLeast(1L)
     val elapsed = Duration.between(previous.dateTime, now.toLocalDateTime()).toMillis().coerceIn(0L, interval)
     val progress = ((elapsed * 100L) / interval).toInt().coerceIn(0, 100)
-    val religiousDate = engine.religiousDateTime(now, city).toLocalDate()
-    val h = HijrahDate.from(religiousDate)
-    val monthNames = listOf("محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة")
-    val dayNames = mapOf(
-        java.time.DayOfWeek.SATURDAY to "السبت",
-        java.time.DayOfWeek.SUNDAY to "الأحد",
-        java.time.DayOfWeek.MONDAY to "الاثنين",
-        java.time.DayOfWeek.TUESDAY to "الثلاثاء",
-        java.time.DayOfWeek.WEDNESDAY to "الأربعاء",
-        java.time.DayOfWeek.THURSDAY to "الخميس",
-        java.time.DayOfWeek.FRIDAY to "الجمعة"
-    )
-    val hijriDay = h.get(java.time.temporal.ChronoField.DAY_OF_MONTH)
-    val hijriMonth = monthNames[h.get(java.time.temporal.ChronoField.MONTH_OF_YEAR)-1]
-    val islamicDayLabel = "${dayNames[religiousDate.dayOfWeek] ?: ""} $hijriDay $hijriMonth"
     val intent = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: Intent(context, MainActivity::class.java)
     val pending = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     val remainingMillis = Duration.between(now.toInstant(), next.dateTime.atZone(zone).toInstant()).toMillis().coerceAtLeast(0L)
     val remote = android.widget.RemoteViews(context.packageName, R.layout.notification_prayer_status)
-    remote.setTextViewText(R.id.notification_day, islamicDayLabel)
     remote.setTextViewText(R.id.notification_prayer, next.name.arabic)
     remote.setTextViewText(R.id.notification_prayer_time, next.dateTime.format(DateTimeFormatter.ofPattern("hh:mm a", Locale.US)))
     remote.setTextViewText(R.id.notification_remaining_label, "متبقي")

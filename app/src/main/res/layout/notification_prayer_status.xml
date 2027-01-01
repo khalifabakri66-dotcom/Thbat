@@ -67,23 +67,6 @@
         android:paddingStart="12dp">
 
         <TextView
-            android:id="@+id/notification_day"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:textColor="#E9D9A8"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            android:maxLines="1"/>
-
-        <View
-            android:layout_width="72dp"
-            android:layout_height="1dp"
-            android:layout_marginTop="5dp"
-            android:layout_marginBottom="6dp"
-            android:background="#A58D50"/>
-
-        <TextView
             android:id="@+id/notification_next_label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
