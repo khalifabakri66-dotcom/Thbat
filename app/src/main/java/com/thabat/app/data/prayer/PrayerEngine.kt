@@ -59,6 +59,13 @@ class PrayerEngine(
             .first { it.name == PrayerName.FAJR }
     }
 
+    fun previousPrayer(now: ZonedDateTime, city: City): PrayerMoment {
+        val localNow = now.withZoneSameInstant(zoneId).toLocalDateTime()
+        val today = calculate(localNow.toLocalDate(), city)
+        today.lastOrNull { it.name.isObligatory && it.dateTime <= localNow }?.let { return it }
+        return calculate(localNow.toLocalDate().minusDays(1), city).last { it.name == PrayerName.ISHA }
+    }
+
     fun religiousDateTime(now: ZonedDateTime, city: City): LocalDateTime {
         val localNow = now.withZoneSameInstant(zoneId).toLocalDateTime()
         val maghrib = calculate(localNow.toLocalDate(), city)

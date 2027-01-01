@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.LocalTextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -71,6 +72,7 @@ class MainActivity : ComponentActivity() {
             PrayerStatusScheduler.schedule(this@MainActivity)
             PrayerAlertScheduler.schedule(this@MainActivity)
             var permissionAsked by remember { mutableStateOf(false) }
+            var openAdhanInitially by remember { mutableStateOf(intent.getBooleanExtra("open_adhan", false)) }
             ThabatTheme {
                 ThabatApp(
                     context = this,
@@ -79,7 +81,8 @@ class MainActivity : ComponentActivity() {
                             permissionAsked = true
                             permission.launch(Manifest.permission.POST_NOTIFICATIONS)
                         } else refreshStatusNotification(this)
-                    }
+                    },
+                    startOnAdhan = openAdhanInitially
                 )
             }
         }
@@ -87,13 +90,14 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun ThabatApp(context: Context, requestNotificationPermission: () -> Unit) {
+private fun ThabatApp(context: Context, requestNotificationPermission: () -> Unit, startOnAdhan: Boolean) {
     val prefs = remember { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
     var city by remember {
         val cityName = prefs.getString("city", defaultCity.name) ?: defaultCity.name
         mutableStateOf(sudanStates.flatMap { it.cities }.firstOrNull { it.name == cityName } ?: defaultCity)
     }
     var screen by remember { mutableStateOf(false) }
+    var adhanScreen by remember { mutableStateOf(startOnAdhan) }
     var theme by remember { mutableStateOf(prefs.getString("theme", "SYSTEM") ?: "SYSTEM") }
     var font by remember { mutableStateOf(prefs.getString("font", "الكوفي") ?: "الكوفي") }
     var fontSize by remember { mutableFloatStateOf(prefs.getInt("font_size", 14).toFloat()) }
@@ -104,11 +108,14 @@ private fun ThabatApp(context: Context, requestNotificationPermission: () -> Uni
     val textColor = if (dark) Color(0xFFF4F0E5) else Color(0xFF193B31)
     val background = if (dark) Color(0xFF0D211B) else Color(0xFFF5F2E9)
     val scale = fontSize / 14f
+    val selectedTypeface = when (font) { "النسخ" -> FontFamily(Font(R.font.amiri_regular)); "شهرزاد الجديد" -> FontFamily(Font(R.font.scheherazade_new_regular)); else -> FontFamily(Font(R.font.noto_kufi_arabic_variable)) }
 
     MaterialTheme(colorScheme = if (dark) darkColorScheme(primary = gold, background = background, surface = Color(0xFF17372D), onSurface = textColor) else lightColorScheme(primary = emerald, background = background, surface = Color.White, onSurface = textColor)) {
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl, LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = selectedTypeface)) {
             Scaffold(containerColor = background) { padding ->
-                if (screen) {
+                if (adhanScreen) {
+                    AdhanScreen(context = context, onBack = { adhanScreen = false }, dark = dark)
+                } else if (screen) {
                     SettingsScreen(
                         modifier = Modifier.padding(padding), city = city, onCity = {
                             city = it; prefs.edit().putString("city", it.name).apply()
@@ -126,10 +133,10 @@ private fun ThabatApp(context: Context, requestNotificationPermission: () -> Uni
                             notification = it; prefs.edit().putBoolean("persistent", it).apply()
                             if (it) { requestNotificationPermission(); PrayerStatusScheduler.schedule(context) } else { PrayerStatusScheduler.cancel(context); NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID) }
                         },
-                        back = { screen = false }, scale = scale
+                        back = { screen = false }, scale = scale, openAdhan = { adhanScreen = true }
                     )
                 } else {
-                    HomeScreen(city, scale, font, notification, textColor, { screen = true }, Modifier.padding(padding))
+                    HomeScreen(city, scale, font, notification, textColor, { screen = true }, Modifier.padding(padding), { adhanScreen = true })
                 }
             }
         }
@@ -137,7 +144,7 @@ private fun ThabatApp(context: Context, requestNotificationPermission: () -> Uni
 }
 
 @Composable
-private fun HomeScreen(city: City, scale: Float, font: String, notification: Boolean, textColor: Color, settings: () -> Unit, modifier: Modifier) {
+private fun HomeScreen(city: City, scale: Float, font: String, notification: Boolean, textColor: Color, settings: () -> Unit, modifier: Modifier, openAdhan: () -> Unit) {
     var now by remember { mutableStateOf(ZonedDateTime.now(zone)) }
     LaunchedEffect(Unit) {
         while (true) { now = ZonedDateTime.now(zone); kotlinx.coroutines.delay(1000) }
@@ -145,6 +152,10 @@ private fun HomeScreen(city: City, scale: Float, font: String, notification: Boo
     val engine = remember { PrayerEngine(zone) }
     val prayers = remember(now.toLocalDate(), city) { engine.calculate(now.toLocalDate(), city) }
     val next = remember(now, city) { engine.nextPrayer(now, city) }
+    val previous = remember(now, city) { engine.previousPrayer(now, city) }
+    val intervalMillis = Duration.between(previous.dateTime, next.dateTime).toMillis().coerceAtLeast(1L)
+    val elapsedMillis = Duration.between(previous.dateTime, now.toLocalDateTime()).toMillis().coerceIn(0L, intervalMillis)
+    val progress = elapsedMillis.toFloat() / intervalMillis.toFloat()
     val hijri = remember(now, city) {
         val religious = engine.religiousDateTime(now, city).toLocalDate()
         val h = HijrahDate.from(religious)
@@ -160,6 +171,7 @@ private fun HomeScreen(city: City, scale: Float, font: String, notification: Boo
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("ثبات", Modifier.weight(1f), fontSize = (25*scale).sp, fontWeight = FontWeight.Bold, color = textColor, fontFamily = typeface)
+                IconButton(onClick = openAdhan) { Icon(Icons.Default.Notifications, "شاشة الأذان", tint = gold) }
                 IconButton(onClick = settings) { Icon(Icons.Default.Settings, "الإعدادات", tint = gold) }
             }
         }
@@ -172,7 +184,7 @@ private fun HomeScreen(city: City, scale: Float, font: String, notification: Boo
                     Text("متبقي  $remainingText", color = Color.White, fontSize = (16*scale).sp)
                     Spacer(Modifier.height(8.dp))
                     LinearProgressIndicator(
-                        progress = { (1f - remaining.seconds.toFloat() / 86400f).coerceIn(0f, 1f) },
+                        progress = { progress },
                         modifier = Modifier.fillMaxWidth().height(5.dp),
                         color = gold, trackColor = Color.White.copy(alpha = .2f)
                     )
@@ -226,7 +238,7 @@ private fun HomeScreen(city: City, scale: Float, font: String, notification: Boo
 private fun SettingsScreen(
     modifier: Modifier, city: City, onCity: (City) -> Unit, theme: String, onTheme: (String) -> Unit,
     font: String, onFont: (String) -> Unit, fontSize: Float, onFontSize: (Float) -> Unit,
-    prayerAlerts: Boolean, onPrayerAlerts: (Boolean) -> Unit, notification: Boolean, onNotification: (Boolean) -> Unit, back: () -> Unit, scale: Float
+    prayerAlerts: Boolean, onPrayerAlerts: (Boolean) -> Unit, notification: Boolean, onNotification: (Boolean) -> Unit, back: () -> Unit, scale: Float, openAdhan: () -> Unit
 ) {
     var openSection by remember { mutableStateOf(0) }
     var cityPicker by remember { mutableStateOf(false) }
@@ -250,6 +262,7 @@ private fun SettingsScreen(
                 Text("الإشعار الدائم للصلاة القادمة", Modifier.weight(1f))
                 Switch(checked = notification, onCheckedChange = onNotification)
             }
+            OutlinedButton(onClick = openAdhan, modifier = Modifier.fillMaxWidth()) { Text("فتح شاشة الأذان") }
             Text("يُظهر اليوم الهجري والصلاة القادمة والعد التنازلي.", color = Color.Gray, fontSize = 12.sp)
             Text("يعمل التنبيه عند دخول وقت الصلاة، ويُعاد ضبطه بعد تشغيل الجهاز.", color = Color.Gray, fontSize = 12.sp)
         }
@@ -324,24 +337,26 @@ internal fun refreshStatusNotification(context: Context) {
     val now = ZonedDateTime.now(zone)
     val engine = PrayerEngine(zone)
     val next = engine.nextPrayer(now, city)
+    val previous = engine.previousPrayer(now, city)
+    val interval = Duration.between(previous.dateTime, next.dateTime).toMillis().coerceAtLeast(1L)
+    val elapsed = Duration.between(previous.dateTime, now.toLocalDateTime()).toMillis().coerceIn(0L, interval)
+    val progress = ((elapsed * 100L) / interval).toInt().coerceIn(0, 100)
     val religiousDate = engine.religiousDateTime(now, city).toLocalDate()
     val h = HijrahDate.from(religiousDate)
     val monthNames = listOf("محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة")
     val hijri = "${h.get(java.time.temporal.ChronoField.DAY_OF_MONTH)} ${monthNames[h.get(java.time.temporal.ChronoField.MONTH_OF_YEAR)-1]}"
-    val intent = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: Intent(context, MainActivity::class.java)
+    val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)?.putExtra("open_adhan", true) ?: Intent(context, MainActivity::class.java).putExtra("open_adhan", true)
     val pending = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     val targetMillis = next.dateTime.atZone(zone).toInstant().toEpochMilli()
-    val duration = Duration.between(now.toInstant(), next.dateTime.atZone(zone).toInstant()).seconds.coerceAtLeast(0)
     val notification = NotificationCompat.Builder(context, CHANNEL)
         .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
         .setContentTitle("ثبات · $hijri")
-        .setContentText("${next.name.arabic} · ${next.dateTime.format(DateTimeFormatter.ofPattern("hh:mm a", Locale.US))} · متبقي")
-        .setSubText("الصلاة القادمة")
+        .setContentText("${next.name.arabic} · ${next.dateTime.format(DateTimeFormatter.ofPattern("hh:mm a", Locale.US))}")
         .setWhen(targetMillis)
         .setUsesChronometer(true)
         .setChronometerCountDown(true)
         .setShowWhen(true)
-        .setProgress(100, (100 - (duration / 864L).toInt()).coerceIn(0, 100), false)
+        .setProgress(100, progress, false)
         .setOngoing(true)
         .setOnlyAlertOnce(true)
         .setContentIntent(pending)
@@ -350,3 +365,24 @@ internal fun refreshStatusNotification(context: Context) {
     runCatching { NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification) }
 }
 
+@Composable
+private fun AdhanScreen(context: Context, onBack: () -> Unit, dark: Boolean) {
+    var playing by remember { mutableStateOf(AdhanPlaybackService.isPlaying) }
+    LaunchedEffect(Unit) {
+        while (true) { playing = AdhanPlaybackService.isPlaying; kotlinx.coroutines.delay(500) }
+    }
+    val fg = if (dark) Color(0xFFF4F0E5) else emerald
+    val bg = if (dark) Color(0xFF17372D) else Color.White
+    Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Text("الأذان", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = fg)
+        Spacer(Modifier.height(24.dp))
+        Text(if (playing) "الأذان قيد التشغيل" else "لا يوجد أذان قيد التشغيل", fontSize = 18.sp, color = fg)
+        Spacer(Modifier.height(20.dp))
+        Button(onClick = {
+            val action = if (playing) AdhanPlaybackService.ACTION_STOP else AdhanPlaybackService.ACTION_PLAY
+            ContextCompat.startForegroundService(context, Intent(contextForAdhanScreen, AdhanPlaybackService::class.java).setAction(action))
+        }, enabled = playing, colors = ButtonDefaults.buttonColors(containerColor = gold)) { Text("إيقاف الأذان") }
+        Spacer(Modifier.height(12.dp))
+        TextButton(onClick = onBack) { Text("رجوع", color = fg) }
+    }
+}
