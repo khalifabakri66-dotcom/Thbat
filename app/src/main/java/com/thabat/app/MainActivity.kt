@@ -13,6 +13,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,6 +27,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontWeight
@@ -218,15 +222,153 @@ private fun HomeScreen(city: City, scale: Float, font: String, notification: Boo
             }
         }
         item {
-            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFECE4D2)), shape = RoundedCornerShape(20.dp)) {
-                Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                    Text("المناسبة الإسلامية القادمة", fontSize = (16*scale).sp, color = Color(0xFF244638), fontWeight = FontWeight.Bold, fontFamily = typeface)
-                    Text(upcoming?.name ?: "لا توجد مناسبة محددة", fontSize = (22*scale).sp, color = Color(0xFF9B7535), fontWeight = FontWeight.Bold, fontFamily = typeface)
-                    if (upcoming != null) {
-                        Text("ميلادي: ${upcoming.date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy", Locale.US))}   ·   هجري: ${upcoming.hijriLabel}", fontSize = (12*scale).sp, color = Color(0xFF514A3C))
-                        Text("متبقي ${Duration.between(now.toLocalDate().atStartOfDay(), upcoming.date.atStartOfDay()).toDays().coerceAtLeast(0)} يوم", fontSize = (14*scale).sp, color = Color(0xFF244638), fontWeight = FontWeight.SemiBold)
+            UpcomingOccasionCard(
+                eventName = upcoming?.name,
+                eventDate = upcoming?.date,
+                hijriLabel = upcoming?.hijriLabel,
+                today = now.toLocalDate(),
+                scale = scale,
+                typeface = typeface
+            )
+        }
+    }
+}
+
+
+@Composable
+private fun UpcomingOccasionCard(
+    eventName: String?,
+    eventDate: LocalDate?,
+    hijriLabel: String?,
+    today: LocalDate,
+    scale: Float,
+    typeface: FontFamily
+) {
+    val darkEmerald = Color(0xFF062B22)
+    val deepEmerald = Color(0xFF0B382D)
+    val softGold = Color(0xFFD0AE65)
+    val paleGold = Color(0xFFE8D7A9)
+    val days = eventDate?.let { Duration.between(today.atStartOfDay(), it.atStartOfDay()).toDays().coerceAtLeast(0) }
+    val hijriText = eventDate?.let {
+        val h = HijrahDate.from(it)
+        val months = listOf("محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة")
+        "${h.get(java.time.temporal.ChronoField.DAY_OF_MONTH)} ${months[h.get(java.time.temporal.ChronoField.MONTH_OF_YEAR)-1]} ${h.get(java.time.temporal.ChronoField.YEAR)} هـ"
+    } ?: hijriLabel.orEmpty()
+    val dateText = eventDate?.format(DateTimeFormatter.ofPattern("dd-MM-yyyy", Locale.US)) ?: "--"
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = darkEmerald),
+        border = androidx.compose.foundation.BorderStroke(1.dp, softGold.copy(alpha = .75f))
+    ) {
+        Box(Modifier.fillMaxWidth()) {
+            Canvas(Modifier.matchParentSize()) {
+                val stroke = 1.dp.toPx()
+                drawRoundRect(
+                    color = softGold.copy(alpha = .35f),
+                    topLeft = Offset(7.dp.toPx(), 7.dp.toPx()),
+                    size = androidx.compose.ui.geometry.Size(size.width - 14.dp.toPx(), size.height - 14.dp.toPx()),
+                    cornerRadius = CornerRadius(17.dp.toPx()),
+                    style = Stroke(stroke)
+                )
+                // Subtle geometric corner ornaments, drawn as vectors.
+                val x = 13.dp.toPx()
+                val y = 13.dp.toPx()
+                for (i in 0..3) {
+                    val inset = i * 5.dp.toPx()
+                    drawLine(softGold.copy(alpha = .18f), Offset(x + inset, y), Offset(x, y + inset), stroke)
+                }
+                val cx = size.width - 25.dp.toPx()
+                val cy = 25.dp.toPx()
+                drawCircle(softGold.copy(alpha = .7f), radius = 2.dp.toPx(), center = Offset(cx, cy))
+                drawLine(softGold.copy(alpha = .55f), Offset(cx - 7.dp.toPx(), cy), Offset(cx + 7.dp.toPx(), cy), stroke)
+                drawLine(softGold.copy(alpha = .55f), Offset(cx, cy - 7.dp.toPx()), Offset(cx, cy + 7.dp.toPx()), stroke)
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // RTL: the descriptive text is on the right.
+                Column(
+                    Modifier.weight(1.05f),
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    Text(
+                        "المناسبة القادمة",
+                        color = Color(0xFF75D7B0),
+                        fontSize = (13 * scale).sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = typeface,
+                        textAlign = TextAlign.End
+                    )
+                    Text(
+                        eventName ?: "لا توجد مناسبة محددة",
+                        color = Color(0xFFFFF8E8),
+                        fontSize = (19 * scale).sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = typeface,
+                        textAlign = TextAlign.End,
+                        lineHeight = (27 * scale).sp
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        "قابل للاختلاف برؤية الهلال",
+                        color = paleGold.copy(alpha = .82f),
+                        fontSize = (10 * scale).sp,
+                        fontFamily = typeface,
+                        textAlign = TextAlign.End
+                    )
+                }
+                Box(
+                    Modifier.width(1.dp).height(112.dp)
+                        .padding(vertical = 4.dp)
+                ) {
+                    Spacer(Modifier.fillMaxSize().padding(vertical = 2.dp).then(Modifier))
+                }
+                // The dates and numeric countdown sit on the left.
+                Column(
+                    Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth()
+                            .background(deepEmerald, RoundedCornerShape(12.dp))
+                            .padding(horizontal = 8.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text("الميلادي", color = paleGold, fontSize = (10 * scale).sp, fontFamily = typeface)
+                        Text(dateText, color = Color.White, fontSize = (13 * scale).sp, fontWeight = FontWeight.SemiBold)
                     }
-                    Text("الموعد قابل للاختلاف بحسب رؤية الهلال", fontSize = (11*scale).sp, color = Color(0xFF665B49))
+                    Column(
+                        Modifier.fillMaxWidth()
+                            .background(deepEmerald, RoundedCornerShape(12.dp))
+                            .padding(horizontal = 8.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text("الهجري", color = paleGold, fontSize = (10 * scale).sp, fontFamily = typeface)
+                        Text(hijriText, color = Color.White, fontSize = (11 * scale).sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
+                    }
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .background(softGold, RoundedCornerShape(50))
+                            .padding(horizontal = 9.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            if (days == null) "—" else "${days} يوم",
+                            color = darkEmerald,
+                            fontSize = (14 * scale).sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = typeface,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(Modifier.width(5.dp))
+                        Text("متبقي", color = darkEmerald, fontSize = (11 * scale).sp, fontWeight = FontWeight.Bold, fontFamily = typeface)
+                    }
                 }
             }
         }
