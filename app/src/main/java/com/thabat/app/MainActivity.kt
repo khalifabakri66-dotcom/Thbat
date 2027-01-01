@@ -345,7 +345,7 @@ internal fun refreshStatusNotification(context: Context) {
     val h = HijrahDate.from(religiousDate)
     val monthNames = listOf("محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة")
     val hijri = "${h.get(java.time.temporal.ChronoField.DAY_OF_MONTH)} ${monthNames[h.get(java.time.temporal.ChronoField.MONTH_OF_YEAR)-1]}"
-    val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)?.putExtra("open_adhan", true) ?: Intent(context, MainActivity::class.java).putExtra("open_adhan", true)
+    val intent = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: Intent(context, MainActivity::class.java)
     val pending = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     val targetMillis = next.dateTime.atZone(zone).toInstant().toEpochMilli()
     val notification = NotificationCompat.Builder(context, CHANNEL)
@@ -379,8 +379,7 @@ private fun AdhanScreen(context: Context, onBack: () -> Unit, dark: Boolean) {
         Text(if (playing) "الأذان قيد التشغيل" else "لا يوجد أذان قيد التشغيل", fontSize = 18.sp, color = fg)
         Spacer(Modifier.height(20.dp))
         Button(onClick = {
-            val action = if (playing) AdhanPlaybackService.ACTION_STOP else AdhanPlaybackService.ACTION_PLAY
-            ContextCompat.startForegroundService(context, Intent(context, AdhanPlaybackService::class.java).setAction(action))
+            if (playing) context.startService(Intent(context, AdhanPlaybackService::class.java).setAction(AdhanPlaybackService.ACTION_STOP))
         }, enabled = playing, colors = ButtonDefaults.buttonColors(containerColor = gold)) { Text("إيقاف الأذان") }
         Spacer(Modifier.height(12.dp))
         TextButton(onClick = onBack) { Text("رجوع", color = fg) }

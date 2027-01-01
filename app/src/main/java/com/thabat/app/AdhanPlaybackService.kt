@@ -9,6 +9,7 @@ import android.content.Intent
 import android.media.MediaPlayer
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 
@@ -62,6 +63,7 @@ class AdhanPlaybackService : Service() {
         startForeground(ID, notification)
         try {
             player = MediaPlayer.create(this, R.raw.adhan_haram_makki)?.apply {
+                setWakeMode(this@AdhanPlaybackService, PowerManager.PARTIAL_WAKE_LOCK)
                 setOnCompletionListener { stopPlayback() }
                 setOnErrorListener { _, _, _ -> stopPlayback(); true }
                 start()

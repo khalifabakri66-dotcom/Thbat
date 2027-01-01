@@ -4,6 +4,7 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <application android:allowBackup="false" android:label="ثبات" android:icon="@drawable/ic_thabat" android:roundIcon="@drawable/ic_thabat" android:theme="@style/Theme.Thabat" android:supportsRtl="true">
         <receiver android:name=".PrayerStatusReceiver" android:enabled="true" android:exported="false">
             <intent-filter>
