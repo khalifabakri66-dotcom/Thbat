@@ -30,7 +30,7 @@ class TafsirViewModel(private val repository: AlQuranCloudTafsirRepository) : Vi
         viewModelScope.launch {
             _uiState.value = TafsirUiState(surahNumber = surahNumber, isLoading = true)
             try {
-                val result = repository.getSurahTafsir(surahNumber)
+                val result = repository.getSurahTafsir(surahNumber, forceRefresh)
                 _uiState.value = TafsirUiState(
                     surahNumber = surahNumber,
                     verses = result.verses.associateBy { it.verseNumber },

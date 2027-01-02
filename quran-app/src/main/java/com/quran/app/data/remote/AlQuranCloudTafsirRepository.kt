@@ -19,9 +19,10 @@ class AlQuranCloudTafsirRepository(
 ) {
     private val cacheDirectory = File(context.applicationContext.filesDir, "tafsir/$EDITION_ID")
 
-    suspend fun getSurahTafsir(surahNumber: Int): TafsirSurahContent = withContext(Dispatchers.IO) {
+    suspend fun getSurahTafsir(surahNumber: Int, forceRefresh: Boolean = false): TafsirSurahContent = withContext(Dispatchers.IO) {
         require(surahNumber in 1..114) { "رقم السورة غير صحيح" }
         val cached = readCache(surahNumber)
+        if (cached != null && !forceRefresh) return@withContext TafsirSurahContent(cached, fromCache = true)
         try {
             val root = request("$baseUrl/surah/$surahNumber/$EDITION_ID")
             val fresh = AlQuranCloudTafsirParser.parse(root, surahNumber)

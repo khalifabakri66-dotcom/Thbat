@@ -722,7 +722,7 @@ private fun ReaderStep(
                                 )
                             }
                             tafsirState.error != null -> {
-                                Text(tafsirState.error, color = MaterialTheme.colorScheme.error)
+                                Text(tafsirState.error.orEmpty(), color = MaterialTheme.colorScheme.error)
                                 OutlinedButton(onClick = { tafsirViewModel.load(surahNumber, forceRefresh = true) }) {
                                     Text("إعادة المحاولة")
                                 }
