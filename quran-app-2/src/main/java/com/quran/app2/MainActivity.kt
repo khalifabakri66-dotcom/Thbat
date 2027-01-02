@@ -2,12 +2,16 @@ package com.quran.app2
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -26,6 +30,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +47,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.quran.app2.ui.theme.QuranAppTheme
 import kotlinx.coroutines.delay
 
@@ -50,13 +58,39 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val notificationPermissionLauncher = registerForActivityResult(
-            ActivityResultContracts.RequestPermission()
-        ) { /* The user's choice is respected; the prompt is not repeated. */ }
         val notificationPreferences = getSharedPreferences(NOTIFICATION_PREFERENCES, MODE_PRIVATE)
         setContent {
-            QuranAppTheme {
-                var showIntro by remember { mutableStateOf(true) }
+            var darkThemeEnabled by remember {
+                mutableStateOf(notificationPreferences.getBoolean(DARK_THEME_ENABLED, false))
+            }
+            var notificationsEnabled by remember {
+                mutableStateOf(notificationPreferences.getBoolean(NOTIFICATIONS_ENABLED, true))
+            }
+            var notificationPermissionGranted by remember { mutableStateOf(hasNotificationPermission()) }
+            var showIntro by remember { mutableStateOf(true) }
+
+            val notificationPermissionLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.RequestPermission()
+            ) { granted ->
+                notificationPermissionGranted = granted
+                notificationsEnabled = granted
+                notificationPreferences.edit()
+                    .putBoolean(NOTIFICATIONS_ENABLED, granted)
+                    .apply()
+            }
+
+            DisposableEffect(Unit) {
+                val observer = LifecycleEventObserver { _, event ->
+                    if (event == Lifecycle.Event.ON_RESUME) {
+                        notificationPermissionGranted = hasNotificationPermission()
+                        notificationsEnabled = notificationPreferences.getBoolean(NOTIFICATIONS_ENABLED, true)
+                    }
+                }
+                lifecycle.addObserver(observer)
+                onDispose { lifecycle.removeObserver(observer) }
+            }
+
+            QuranAppTheme(darkTheme = darkThemeEnabled) {
                 LaunchedEffect(Unit) {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                         !notificationPreferences.getBoolean(NOTIFICATION_PROMPT_ATTEMPTED, false)
@@ -65,19 +99,65 @@ class MainActivity : ComponentActivity() {
                         notificationPreferences.edit()
                             .putBoolean(NOTIFICATION_PROMPT_ATTEMPTED, true)
                             .apply()
-                        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                        if (!hasNotificationPermission()) {
                             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                         }
                     }
                     delay(INTRO_DURATION_MS)
                     showIntro = false
                 }
+
                 if (showIntro) {
-                    AnimatedIntroScreen()
+                    AnimatedIntroScreen(darkThemeEnabled)
                 } else {
-                    QuranNavigation()
+                    QuranNavigation(
+                        darkThemeEnabled = darkThemeEnabled,
+                        onDarkThemeChanged = { enabled ->
+                            darkThemeEnabled = enabled
+                            notificationPreferences.edit().putBoolean(DARK_THEME_ENABLED, enabled).apply()
+                        },
+                        notificationsEnabled = notificationsEnabled,
+                        notificationPermissionGranted = notificationPermissionGranted,
+                        onNotificationsChanged = { enabled ->
+                            notificationsEnabled = enabled
+                            notificationPreferences.edit().putBoolean(NOTIFICATIONS_ENABLED, enabled).apply()
+                            if (!enabled) {
+                                NotificationManagerCompat.from(this@MainActivity).cancelAll()
+                            } else if (!hasNotificationPermission()) {
+                                val alreadyAsked = notificationPreferences.getBoolean(NOTIFICATION_PROMPT_ATTEMPTED, false)
+                                if (!alreadyAsked && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                    notificationPreferences.edit().putBoolean(NOTIFICATION_PROMPT_ATTEMPTED, true).apply()
+                                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                } else {
+                                    openAppNotificationSettings()
+                                }
+                            }
+                        }
+                    )
                 }
             }
+        }
+    }
+
+    private fun hasNotificationPermission(): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        } else {
+            NotificationManagerCompat.from(this).areNotificationsEnabled()
+        }
+
+    private fun openAppNotificationSettings() {
+        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+            putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        }
+        try {
+            startActivity(intent)
+        } catch (_: Exception) {
+            startActivity(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.parse("package:$packageName")
+                }
+            )
         }
     }
 
@@ -86,12 +166,13 @@ class MainActivity : ComponentActivity() {
         const val NOTIFICATION_PROMPT_DELAY_MS = 2_000L
         const val NOTIFICATION_PREFERENCES = "notification_permission_preferences"
         const val NOTIFICATION_PROMPT_ATTEMPTED = "notification_prompt_attempted"
+        const val DARK_THEME_ENABLED = "dark_theme_enabled"
+        const val NOTIFICATIONS_ENABLED = "notifications_enabled"
     }
 }
 
 @Composable
-private fun AnimatedIntroScreen() {
-    val darkIntro = androidx.compose.foundation.isSystemInDarkTheme()
+private fun AnimatedIntroScreen(darkIntro: Boolean) {
     val introBackground = if (darkIntro) listOf(Color(0xFF032F29), Color(0xFF075B45), Color(0xFF0B7655), Color(0xFF063D35), Color(0xFF032F29)) else listOf(Color(0xFFE8F3EA), Color(0xFFD2E8D8), Color(0xFFB8D9C5), Color(0xFFDCEDE0), Color(0xFFE8F3EA))
     val introText = if (darkIntro) Color(0xFFFFF4D2) else Color(0xFF174B36)
     val transition = rememberInfiniteTransition(label = "intro-motion")
