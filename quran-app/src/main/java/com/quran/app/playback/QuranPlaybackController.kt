@@ -159,7 +159,6 @@ class QuranPlaybackController(context: Context) : Player.Listener, AutoCloseable
     }
 
     override fun close() {
-        pendingMediaItem = null
         pendingPlaylist = null
         controller?.removeListener(this)
         controller = null
