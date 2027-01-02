@@ -63,6 +63,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.quran.app.data.remote.AlQuranCloudTafsirRepository
+import com.quran.app.data.local.PlaybackAutoSaveStore
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -591,6 +592,35 @@ private fun ReaderStep(
         if (playbackState.currentSurahNumber == surahNumber &&
             playbackState.currentVerseNumber in 1..286
         ) selectedVerseNumber = playbackState.currentVerseNumber
+    }
+
+    // Playback-driven local saving: persist the current ayah and the next two
+    // only while audio is actively playing. Pausing releases this automatic work.
+    val autoSaveStore = remember(context) {
+        PlaybackAutoSaveStore(context.applicationContext)
+    }
+    LaunchedEffect(
+        playbackState.isPlaying,
+        playbackState.currentSurahNumber,
+        playbackState.currentVerseNumber,
+        surahNumber,
+        riwayaId,
+        ayahs,
+        tafsirState.verses
+    ) {
+        if (
+            playbackState.isPlaying &&
+            playbackState.currentSurahNumber == surahNumber &&
+            playbackState.currentVerseNumber in 1..ayahs.size
+        ) {
+            autoSaveStore.savePlaybackWindow(
+                surahNumber = surahNumber,
+                riwayaId = riwayaId,
+                currentVerseNumber = playbackState.currentVerseNumber,
+                verses = ayahs,
+                tafsirByVerse = tafsirState.verses
+            )
+        }
     }
     var ayahs by remember(surahNumber) { mutableStateOf<List<CloudAyah>>(emptyList()) }
     var loadingAyahs by remember(surahNumber) { mutableStateOf(true) }
