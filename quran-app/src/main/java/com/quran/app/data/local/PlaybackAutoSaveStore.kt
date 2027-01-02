@@ -45,15 +45,15 @@ class PlaybackAutoSaveStore(context: Context) {
                 tafsir.verseNumber != verseNumber ||
                 tafsir.text.isBlank() ||
                 !tafsir.isVerified ||
-                tafsir.edition != TAfsir_EDITION ||
-                tafsir.sourceId != TAfsir_SOURCE
+                !tafsir.edition.matches(Regex("[A-Za-z0-9._-]{1,80}")) ||
+                tafsir.sourceId != "AlQuran Cloud · ${tafsir.edition}"
             ) continue
 
             val directory = File(
                 File(root, riwayaId),
                 "surah-$surahNumber"
             ).apply { mkdirs() }
-            val target = File(directory, "ayah-$verseNumber.json")
+            val target = File(directory, "tafsir-${tafsir.edition}-ayah-$verseNumber.json")
             val payload = JSONObject().apply {
                 put("schemaVersion", SCHEMA_VERSION)
                 put("surahNumber", surahNumber)
@@ -87,8 +87,5 @@ class PlaybackAutoSaveStore(context: Context) {
         const val PREFETCH_AHEAD = 2
         const val SCHEMA_VERSION = 1
         const val TEXT_SOURCE = "AlQuran Cloud · quran-uthmani"
-        const val TAfsir_EDITION = "ar.muyassar"
-        const val TAfsir_SOURCE =
-            "AlQuran Cloud · King Fahd Complex · ar.muyassar"
     }
 }

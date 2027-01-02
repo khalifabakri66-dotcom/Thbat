@@ -33,7 +33,7 @@ class AlQuranCloudTafsirParserTest {
         assertEquals(listOf(1, 2), result.map { it.verseNumber })
         assertEquals("تفسير الآية الأولى", result.first().text)
         assertEquals("ar.muyassar", result.first().edition)
-        assertEquals("AlQuran Cloud · King Fahd Complex · ar.muyassar", result.first().sourceId)
+        assertEquals("AlQuran Cloud · ar.muyassar", result.first().sourceId)
     }
 
     @Test fun rejectsDifferentSurah() {

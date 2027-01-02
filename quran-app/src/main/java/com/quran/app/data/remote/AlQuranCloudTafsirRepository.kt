@@ -12,20 +12,23 @@ import org.json.JSONObject
 
 data class TafsirSurahContent(val verses: List<VerseTafsir>, val fromCache: Boolean)
 
-/** AlQuran Cloud adapter for the King Fahd Complex's Al-Muyassar tafsir. */
+/** AlQuran Cloud adapter for one selected Arabic tafsir edition. */
 class AlQuranCloudTafsirRepository(
     context: Context,
+    val editionId: String = DEFAULT_EDITION_ID,
     private val baseUrl: String = DEFAULT_BASE_URL
 ) {
-    private val cacheDirectory = File(context.applicationContext.filesDir, "tafsir/$EDITION_ID")
+    init { require(editionId.matches(Regex("[A-Za-z0-9._-]{1,80}"))) }
+    private val sourceId = "AlQuran Cloud · $editionId"
+    private val cacheDirectory = File(context.applicationContext.filesDir, "tafsir/$editionId")
 
     suspend fun getSurahTafsir(surahNumber: Int, forceRefresh: Boolean = false): TafsirSurahContent = withContext(Dispatchers.IO) {
         require(surahNumber in 1..114) { "رقم السورة غير صحيح" }
         val cached = readCache(surahNumber)
         if (cached != null && !forceRefresh) return@withContext TafsirSurahContent(cached, fromCache = true)
         try {
-            val root = request("$baseUrl/surah/$surahNumber/$EDITION_ID")
-            val fresh = AlQuranCloudTafsirParser.parse(root, surahNumber)
+            val root = request("$baseUrl/surah/$surahNumber/$editionId")
+            val fresh = AlQuranCloudTafsirParser.parse(root, surahNumber, editionId, sourceId)
             writeCache(surahNumber, fresh)
             TafsirSurahContent(fresh, fromCache = false)
         } catch (error: Exception) {
@@ -36,7 +39,7 @@ class AlQuranCloudTafsirRepository(
     private fun readCache(surahNumber: Int): List<VerseTafsir>? = runCatching {
         val root = AtomicFile(cacheFile(surahNumber)).openRead().bufferedReader(Charsets.UTF_8)
             .use { JSONObject(it.readText()) }
-        require(root.getString("source") == SOURCE_ID && root.getString("edition") == EDITION_ID)
+        require(root.getString("source") == sourceId && root.getString("edition") == editionId)
         require(root.getInt("surah") == surahNumber)
         val array = root.getJSONArray("verses")
         val count = root.getInt("verseCount")
@@ -48,7 +51,7 @@ class AlQuranCloudTafsirRepository(
                 require(verseNumber == index + 1)
                 val text = item.getString("text")
                 require(text.isNotBlank())
-                add(VerseTafsir(surahNumber, verseNumber, text, EDITION_ID, SOURCE_ID, true))
+                add(VerseTafsir(surahNumber, verseNumber, text, editionId, sourceId, true))
             }
         }
     }.getOrNull()
@@ -56,8 +59,8 @@ class AlQuranCloudTafsirRepository(
     private fun writeCache(surahNumber: Int, verses: List<VerseTafsir>) {
         cacheDirectory.mkdirs()
         val root = JSONObject().apply {
-            put("source", SOURCE_ID)
-            put("edition", EDITION_ID)
+            put("source", sourceId)
+            put("edition", editionId)
             put("surah", surahNumber)
             put("verseCount", verses.size)
             put("verses", org.json.JSONArray().apply {
@@ -105,15 +108,14 @@ class AlQuranCloudTafsirRepository(
     }
 
     companion object {
-        const val EDITION_ID = "ar.muyassar"
-        const val SOURCE_ID = "AlQuran Cloud · King Fahd Complex · ar.muyassar"
+        const val DEFAULT_EDITION_ID = "ar.muyassar"
         const val DEFAULT_BASE_URL = "https://api.alquran.cloud/v1"
     }
 }
 
 /** Pure response validation, kept separate so completeness and numbering are unit-testable. */
 internal object AlQuranCloudTafsirParser {
-    fun parse(root: JSONObject, expectedSurah: Int): List<VerseTafsir> {
+    fun parse(root: JSONObject, expectedSurah: Int, editionId: String = AlQuranCloudTafsirRepository.DEFAULT_EDITION_ID, sourceId: String = "AlQuran Cloud · $editionId"): List<VerseTafsir> {
         require(root.optInt("code") == 200 && root.optString("status") == "OK") {
             "استجابة مصدر التفسير غير ناجحة"
         }
@@ -133,8 +135,8 @@ internal object AlQuranCloudTafsirParser {
                     surahNumber = expectedSurah,
                     verseNumber = verseNumber,
                     text = text,
-                    edition = AlQuranCloudTafsirRepository.EDITION_ID,
-                    sourceId = AlQuranCloudTafsirRepository.SOURCE_ID,
+                    edition = editionId,
+                    sourceId = sourceId,
                     isVerified = true
                 ))
             }

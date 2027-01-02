@@ -92,6 +92,7 @@ import com.quran.app.ui.online.OnlineFlowScreen
 import com.quran.app.ui.settings.AppearanceSettingsScreen
 import com.quran.app.ui.settings.ReciterPreferenceScreen
 import com.quran.app.ui.settings.RiwayaPreferenceScreen
+import com.quran.app.ui.settings.TafsirPreferenceScreen
 import com.quran.app.ui.theme.QuranTheme
 
 class MainActivity : ComponentActivity() {
@@ -150,9 +151,16 @@ private fun StartupGate() {
         splashFinished = true
     }
 
+    val userPreferencesRepository = remember(context) {
+        (context.applicationContext as QuranApplication).container.userPreferencesRepository
+    }
+    val userPreferences by userPreferencesRepository.preferences.collectAsStateWithLifecycle(
+        initialValue = QuranUserPreferences()
+    )
     val startupScreen = when {
         !splashFinished -> StartupScreen.SPLASH
         !permissionFlowFinished -> StartupScreen.PERMISSION
+        !userPreferences.hasCompletedTafsirSelection -> StartupScreen.TAFSIR
         else -> StartupScreen.APP
     }
 
@@ -202,12 +210,13 @@ private fun StartupGate() {
                     permissionFlowFinished = true
                 }
             )
+            StartupScreen.TAFSIR -> TafsirPreferenceScreen(initialSetup = true)
             StartupScreen.APP -> QuranApp()
         }
     }
 }
 
-private enum class StartupScreen { SPLASH, PERMISSION, APP }
+private enum class StartupScreen { SPLASH, PERMISSION, TAFSIR, APP }
 
 private const val STARTUP_SPLASH_DURATION_MS = 3_000L
 
@@ -301,13 +310,13 @@ private fun NotificationPermissionIntro(
 }
 
 private enum class Destination {
-    HOME, ONLINE_FLOW, PHONE, SETTINGS, RIWAYA_CHOICES, RECITER_CHOICES, APPEARANCE, SOURCES, ABOUT
+    HOME, ONLINE_FLOW, PHONE, SETTINGS, RIWAYA_CHOICES, RECITER_CHOICES, TAFSIR_CHOICES, APPEARANCE, SOURCES, ABOUT
 }
 
 private fun parentOf(destination: Destination): Destination = when (destination) {
     Destination.HOME -> Destination.HOME
     Destination.ONLINE_FLOW, Destination.PHONE, Destination.SETTINGS -> Destination.HOME
-    Destination.RIWAYA_CHOICES, Destination.RECITER_CHOICES, Destination.APPEARANCE, Destination.SOURCES, Destination.ABOUT -> Destination.SETTINGS
+    Destination.RIWAYA_CHOICES, Destination.RECITER_CHOICES, Destination.TAFSIR_CHOICES, Destination.APPEARANCE, Destination.SOURCES, Destination.ABOUT -> Destination.SETTINGS
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -333,6 +342,7 @@ private fun QuranApp() {
         Destination.SETTINGS -> "الإعدادات"
         Destination.RIWAYA_CHOICES -> "الرواية المفضلة"
         Destination.RECITER_CHOICES -> "القارئ المفضل"
+        Destination.TAFSIR_CHOICES -> "اختيار المفسّر"
         Destination.APPEARANCE -> "المظهر واللغة"
         Destination.SOURCES -> "مصادر المحتوى"
         Destination.ABOUT -> "حول التطبيق"
@@ -382,17 +392,19 @@ private fun QuranApp() {
                         listOf(
                             "الرواية المفضلة" to Icons.Rounded.Headphones,
                             "القارئ المفضل" to Icons.Rounded.Headphones,
+                            "اختيار المفسّر" to Icons.Rounded.Cloud,
                             "المظهر واللغة" to Icons.Rounded.Palette,
                             "مصادر المحتوى" to Icons.Rounded.Cloud,
                             "حول التطبيق" to Icons.Rounded.Info
                         )
                     ) { index ->
                         destination = listOf(
-                            Destination.RIWAYA_CHOICES, Destination.RECITER_CHOICES, Destination.APPEARANCE, Destination.SOURCES, Destination.ABOUT
+                            Destination.RIWAYA_CHOICES, Destination.RECITER_CHOICES, Destination.TAFSIR_CHOICES, Destination.APPEARANCE, Destination.SOURCES, Destination.ABOUT
                         )[index]
                     }
                     Destination.RIWAYA_CHOICES -> RiwayaPreferenceScreen(Modifier.padding(padding))
                     Destination.RECITER_CHOICES -> ReciterPreferenceScreen(Modifier.padding(padding))
+                    Destination.TAFSIR_CHOICES -> TafsirPreferenceScreen()
                     Destination.APPEARANCE -> AppearanceSettingsScreen(Modifier.padding(padding))
                     Destination.SOURCES -> PlaceholderScreen(
                         Modifier.padding(padding), "مصادر المحتوى",

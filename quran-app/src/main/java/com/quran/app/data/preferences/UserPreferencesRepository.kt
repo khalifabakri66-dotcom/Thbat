@@ -18,7 +18,10 @@ data class QuranUserPreferences(
     val showTafsirByDefault: Boolean = false,
     val showMediaNotification: Boolean = true,
     val preferredRiwaya: String = "hafs",
-    val preferredReciter: String = "husary"
+    val preferredReciter: String = "husary",
+    val preferredTafsir: String = "ar.muyassar",
+    val preferredTafsirName: String = "التفسير الميسّر",
+    val hasCompletedTafsirSelection: Boolean = false
 )
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
@@ -35,7 +38,10 @@ class UserPreferencesRepository(context: Context) {
             showTafsirByDefault = values[Keys.SHOW_TAFSIR] ?: false,
             showMediaNotification = values[Keys.SHOW_MEDIA_NOTIFICATION] ?: true,
             preferredRiwaya = values[Keys.PREFERRED_RIWAYA] ?: "hafs",
-            preferredReciter = values[Keys.PREFERRED_RECITER] ?: "husary"
+            preferredReciter = values[Keys.PREFERRED_RECITER] ?: "husary",
+            preferredTafsir = values[Keys.PREFERRED_TAFSIR] ?: "ar.muyassar",
+            preferredTafsirName = values[Keys.PREFERRED_TAFSIR_NAME] ?: "التفسير الميسّر",
+            hasCompletedTafsirSelection = values[Keys.TAFSIR_SELECTION_COMPLETED] ?: false
         )
     }
 
@@ -63,6 +69,19 @@ class UserPreferencesRepository(context: Context) {
         dataStore.edit { it[Keys.PREFERRED_RECITER] = value }
     }
 
+    suspend fun setPreferredTafsir(identifier: String, displayName: String) {
+        require(identifier.matches(Regex("[A-Za-z0-9._-]{1,80}")))
+        require(displayName.isNotBlank() && displayName.length <= 160)
+        dataStore.edit {
+            it[Keys.PREFERRED_TAFSIR] = identifier
+            it[Keys.PREFERRED_TAFSIR_NAME] = displayName
+        }
+    }
+
+    suspend fun setTafsirSelectionCompleted(completed: Boolean) {
+        dataStore.edit { it[Keys.TAFSIR_SELECTION_COMPLETED] = completed }
+    }
+
     private object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val LANGUAGE = stringPreferencesKey("interface_language")
@@ -70,5 +89,8 @@ class UserPreferencesRepository(context: Context) {
         val SHOW_MEDIA_NOTIFICATION = booleanPreferencesKey("show_media_notification")
         val PREFERRED_RIWAYA = stringPreferencesKey("preferred_riwaya")
         val PREFERRED_RECITER = stringPreferencesKey("preferred_reciter")
+        val PREFERRED_TAFSIR = stringPreferencesKey("preferred_tafsir")
+        val PREFERRED_TAFSIR_NAME = stringPreferencesKey("preferred_tafsir_name")
+        val TAFSIR_SELECTION_COMPLETED = booleanPreferencesKey("tafsir_selection_completed")
     }
 }

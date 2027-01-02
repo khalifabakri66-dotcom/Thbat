@@ -560,16 +560,22 @@ private fun ReaderStep(
     val repository = remember { AlQuranCloudRepository() }
     val audioRepository = remember { AlQuranCloudAudioRepository() }
     val context = LocalContext.current
-    val tafsirRepository = remember(context) { AlQuranCloudTafsirRepository(context.applicationContext) }
+    val app = remember(context) { context.applicationContext as QuranApplication }
+    val userPreferences by app.container.userPreferencesRepository.preferences.collectAsStateWithLifecycle(
+        initialValue = QuranUserPreferences()
+    )
+    val tafsirRepository = remember(context, userPreferences.preferredTafsir) {
+        AlQuranCloudTafsirRepository(context.applicationContext, userPreferences.preferredTafsir)
+    }
     val tafsirViewModel: TafsirViewModel = viewModel(
-        key = "tafsir-$surahNumber",
+        key = "tafsir-$surahNumber-${userPreferences.preferredTafsir}",
         factory = remember(tafsirRepository) { TafsirViewModelFactory(tafsirRepository) }
     )
     val tafsirState by tafsirViewModel.uiState.collectAsStateWithLifecycle()
     var selectedVerseNumber by androidx.compose.runtime.saveable.rememberSaveable(surahNumber) { mutableStateOf(1) }
     // 1, 2, 3, 5 show a window beginning at the selected ayah; 0 shows the full surah.
     var displayAyahCount by androidx.compose.runtime.saveable.rememberSaveable(surahNumber) { mutableStateOf(1) }
-    LaunchedEffect(surahNumber) { tafsirViewModel.load(surahNumber) }
+    LaunchedEffect(surahNumber, userPreferences.preferredTafsir) { tafsirViewModel.load(surahNumber, forceRefresh = true) }
     LaunchedEffect(playbackState.currentSurahNumber, playbackState.currentVerseNumber) {
         if (playbackState.currentSurahNumber == surahNumber &&
             playbackState.currentVerseNumber in 1..286
@@ -845,7 +851,7 @@ private fun ReaderStep(
                     containerColor = MaterialTheme.colorScheme.secondaryContainer
                 )) {
                     Column(Modifier.fillMaxWidth().padding(12.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("التفسير الميسّر · الآية $selectedVerseNumber", fontWeight = FontWeight.Bold)
+                        Text("${userPreferences.preferredTafsirName} · الآية $selectedVerseNumber", fontWeight = FontWeight.Bold)
                         when {
                             tafsirState.isLoading -> Row(
                                 verticalAlignment = Alignment.CenterVertically,
