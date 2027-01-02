@@ -23,8 +23,8 @@ class QuranAppSmokeTest {
         enterHome()
 
         composeRule.onNodeWithText("الإعدادات").performClick()
-        composeRule.onNodeWithText("الرواية المفضلة").performClick()
-        composeRule.onNodeWithText("الرواية المفضلة").assertIsDisplayed()
+        composeRule.onNodeWithText("القارئ المفضل").performClick()
+        composeRule.onNodeWithText("القارئ المفضل").assertIsDisplayed()
     }
 
     @Test
