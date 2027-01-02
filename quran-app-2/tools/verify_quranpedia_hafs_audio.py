@@ -30,7 +30,7 @@ assert len(SURAH_AYAH_COUNTS) == 114 and sum(SURAH_AYAH_COUNTS) == 6236
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SOURCE = ROOT / "src/main/assets/الروايات صوت/حفص عن عاصم/source.json"
-USER_AGENT = "Thbat-Quran-Audio-Verifier/1.0"
+USER_AGENT = "Thbat-Quran-Audio-Verifier/1.0"  # HTTP reachability checks only
 
 
 def render_url(template: str, surah: int, ayah: int) -> str:
