@@ -8,6 +8,7 @@ import com.quran.app.domain.model.AppDownload
 import com.quran.app.domain.model.DownloadStatus
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -21,8 +22,7 @@ class DownloadRegistryRepository(context: Context) {
         decode(prefs[REGISTRY].orEmpty())
     }
 
-    suspend fun get(id: String): AppDownload? = downloads.map { list -> list.firstOrNull { it.id == id } }
-        .let { flow -> kotlinx.coroutines.flow.first(flow) }
+    suspend fun get(id: String): AppDownload? = downloads.first().firstOrNull { it.id == id }
 
     suspend fun upsert(item: AppDownload) {
         store.edit { prefs ->
