@@ -15,7 +15,7 @@ private val Context.quranDataStore: DataStore<Preferences> by preferencesDataSto
 data class QuranUserPreferences(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val interfaceLanguage: String = "ar",
-    val showTafsirByDefault: Boolean = true,
+    val showTafsirByDefault: Boolean = false,
     val showMediaNotification: Boolean = true,
     val preferredRiwaya: String = "hafs",
     val preferredReciter: String = "husary"
@@ -32,7 +32,7 @@ class UserPreferencesRepository(context: Context) {
                 ThemeMode.entries.firstOrNull { it.name == stored }
             } ?: ThemeMode.SYSTEM,
             interfaceLanguage = values[Keys.LANGUAGE] ?: "ar",
-            showTafsirByDefault = values[Keys.SHOW_TAFSIR] ?: true,
+            showTafsirByDefault = values[Keys.SHOW_TAFSIR] ?: false,
             showMediaNotification = values[Keys.SHOW_MEDIA_NOTIFICATION] ?: true,
             preferredRiwaya = values[Keys.PREFERRED_RIWAYA] ?: "hafs",
             preferredReciter = values[Keys.PREFERRED_RECITER] ?: "husary"
