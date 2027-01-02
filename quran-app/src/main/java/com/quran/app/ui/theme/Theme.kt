@@ -2,10 +2,23 @@ package com.quran.app.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import com.quran.app.R
+
+private val QuranFontFamily = FontFamily(
+    Font(R.font.noto_kufi_arabic, weight = FontWeight.Normal)
+)
+
+private val QuranTypography = Typography(
+    defaultFontFamily = QuranFontFamily
+)
 
 private val Emerald = Color(0xFF176B4D)
 private val Gold = Color(0xFFB18A42)
@@ -34,5 +47,9 @@ fun QuranTheme(
             surfaceVariant = Color(0xFFEAF1EB)
         )
     }
-    MaterialTheme(colorScheme = colors, content = content)
+    MaterialTheme(
+        colorScheme = colors,
+        typography = QuranTypography,
+        content = content
+    )
 }
