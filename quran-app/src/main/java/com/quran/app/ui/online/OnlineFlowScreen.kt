@@ -327,7 +327,9 @@ fun OnlineFlowScreen(
                     ?: QuranAudioEditionPolicy.reciterNameFor(selectedReciter) ?: selectedReciter,
                 showTafsir = showTafsir,
                 onToggleTafsir = { showTafsir = !showTafsir },
-                onDownload = { },
+                onDownload = {
+                    notice = "التنزيل الصوتي المحلي لم يُفعّل بعد؛ نحتاج تأكيد حق حفظ كل تسجيل من صاحبه أو مصدره. التشغيل المباشر متاح عند اكتمال التحقق."
+                },
                 onShare = { notice = "ستتاح مشاركة الآيات كصورة بعد ربط نص قرآني موثّق وعرضه في الشاشة." },
                 playbackController = playbackController
             )
