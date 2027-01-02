@@ -22,7 +22,11 @@ data class AudioReciterEdition(
     val direction: String? = null,
     val rawDataJson: String = "{}",
     val riwayaId: String? = null,
-    val riwayaEvidence: String? = null
+    val riwayaEvidence: String? = null,
+    val sourceId: String = "AlQuran Cloud",
+    val surahNumbers: List<Int> = emptyList(),
+    val surahAudioUrls: Map<Int, String> = emptyMap(),
+    val ayahAudioUrlsBySurah: Map<Int, List<String>> = emptyMap()
 ) {
     val displayName: String
         get() = name.ifBlank { englishName.ifBlank { identifier } }
