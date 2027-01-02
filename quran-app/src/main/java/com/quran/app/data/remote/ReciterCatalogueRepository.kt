@@ -267,6 +267,7 @@ class ReciterCatalogueRepository(
                         riwayaId = riwayaId,
                         riwayaEvidence = "$quranpediaBaseUrl/v2/reciters?riwayah=$apiRiwaya",
                         sourceId = "Quranpedia",
+                        recitationStyle = item.optString("style").takeIf { it.isNotBlank() && it != "null" },
                         surahNumbers = coverage,
                         surahAudioUrls = surahUrls
                     )
