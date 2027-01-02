@@ -59,7 +59,7 @@ fun SettingsScreen(
                 description = if (darkThemeEnabled)
                     "الوضع الداكن مفعّل في جميع شاشات التطبيق."
                 else
-                    "الوضع الفاتح مفعّل. يمكنك التحويل إلى المظهر الداكن."
+                    "الوضع الفاتح مفعّل. يمكنك التحويل إلى المظهر الداكن.",
                 checked = darkThemeEnabled,
                 onCheckedChange = onDarkThemeChanged,
                 icon = { androidx.compose.material3.Icon(Icons.Filled.DarkMode, contentDescription = null) }
