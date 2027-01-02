@@ -3,6 +3,7 @@ package com.quran.app2
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.net.Uri
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -60,7 +61,9 @@ private object QuranRoutes {
     const val AUDIO_SOURCE_SELECTION = "audio_source_selection"
     const val ONLINE_CHECK = "online_check"
     const val AUDIO_SURAH_SELECTION = "audio_surah_selection"
-    const val AUDIO_PLAYER = "audio_player/{surahNumber}"
+    const val AUDIO_RECITER_SELECTION = "audio_reciter_selection/{surahNumber}"
+    const val AUDIO_SURAH_CHANGE = "audio_surah_change/{surahNumber}/{reciterId}"
+    const val AUDIO_PLAYER = "audio_player/{surahNumber}/{reciterId}"
     const val LOCAL_AUDIO = "local_audio"
     const val SURAH_SELECTION = "surah_selection"
     const val QURAN_READING = "quran_reading/{surahNumber}"
@@ -141,14 +144,61 @@ fun QuranNavigation(
         }
         composable(QuranRoutes.AUDIO_SURAH_SELECTION) {
             SurahSelectionScreen(onSurahSelected = { number ->
-                navController.navigate("audio_player/$number") { launchSingleTop = true }
+                navController.navigate("audio_reciter_selection/$number") { launchSingleTop = true }
+            })
+        }
+        composable(
+            route = QuranRoutes.AUDIO_RECITER_SELECTION,
+            arguments = listOf(navArgument("surahNumber") { type = NavType.IntType })
+        ) { entry ->
+            val number = entry.arguments?.getInt("surahNumber") ?: 1
+            ReciterSelectionScreen(onReciterSelected = { reciter ->
+                navController.navigate("audio_player/$number/${Uri.encode(reciter.id)}") {
+                    popUpTo(QuranRoutes.AUDIO_RECITER_SELECTION) { inclusive = true }
+                    launchSingleTop = true
+                }
+            })
+        }
+        composable(
+            route = QuranRoutes.AUDIO_SURAH_CHANGE,
+            arguments = listOf(
+                navArgument("surahNumber") { type = NavType.IntType },
+                navArgument("reciterId") { type = NavType.StringType }
+            )
+        ) { entry ->
+            val reciterId = entry.arguments?.getString("reciterId").orEmpty()
+            SurahSelectionScreen(onSurahSelected = { number ->
+                navController.navigate("audio_player/$number/${Uri.encode(reciterId)}") {
+                    popUpTo(QuranRoutes.AUDIO_PLAYER) { inclusive = true }
+                    launchSingleTop = true
+                }
             })
         }
         composable(
             route = QuranRoutes.AUDIO_PLAYER,
-            arguments = listOf(navArgument("surahNumber") { type = NavType.IntType })
+            arguments = listOf(
+                navArgument("surahNumber") { type = NavType.IntType },
+                navArgument("reciterId") { type = NavType.StringType }
+            )
         ) { entry ->
-            AudioPlayerScreen(surahNumber = entry.arguments?.getInt("surahNumber") ?: 1)
+            val number = entry.arguments?.getInt("surahNumber") ?: 1
+            val reciterId = entry.arguments?.getString("reciterId").orEmpty()
+            AudioPlayerScreen(
+                surahNumber = number,
+                reciterId = reciterId,
+                onChooseSurah = {
+                    navController.navigate("audio_surah_change/$number/${Uri.encode(reciterId)}")
+                },
+                onChooseReciter = {
+                    navController.navigate("audio_reciter_selection/$number")
+                },
+                onMoveSurah = { nextNumber ->
+                    navController.navigate("audio_player/$nextNumber/${Uri.encode(reciterId)}") {
+                        popUpTo(QuranRoutes.AUDIO_PLAYER) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+            )
         }
         composable(QuranRoutes.LOCAL_AUDIO) {
             LocalAudioScreen()
