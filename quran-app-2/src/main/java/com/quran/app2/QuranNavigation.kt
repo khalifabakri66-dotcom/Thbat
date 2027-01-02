@@ -56,7 +56,9 @@ import kotlinx.coroutines.withContext
 private object QuranRoutes {
     const val HOME = "home"
     const val SETTINGS = "settings"
+    const val AUDIO_SOURCE_SELECTION = "audio_source_selection"
     const val ONLINE_CHECK = "online_check"
+    const val LOCAL_AUDIO = "local_audio"
     const val SURAH_SELECTION = "surah_selection"
     const val QURAN_READING = "quran_reading/{surahNumber}"
 }
@@ -102,7 +104,7 @@ fun QuranNavigation(
         composable(QuranRoutes.HOME) {
             AppHomeScreen(
                 onOpenSettings = { navController.navigate(QuranRoutes.SETTINGS) { launchSingleTop = true } },
-                onOpenListening = { navController.navigate(QuranRoutes.ONLINE_CHECK) { launchSingleTop = true } },
+                onOpenListening = { navController.navigate(QuranRoutes.AUDIO_SOURCE_SELECTION) { launchSingleTop = true } },
                 onOpenReading = { navController.navigate(QuranRoutes.SURAH_SELECTION) { launchSingleTop = true } },
                 onOpenReadingAndListening = {
                     navController.navigate(QuranRoutes.SURAH_SELECTION) { launchSingleTop = true }
@@ -118,8 +120,17 @@ fun QuranNavigation(
                 onNotificationsChanged = onNotificationsChanged
             )
         }
+        composable(QuranRoutes.AUDIO_SOURCE_SELECTION) {
+            AudioSourceSelectionScreen(
+                onOpenInternet = { navController.navigate(QuranRoutes.ONLINE_CHECK) { launchSingleTop = true } },
+                onOpenPhone = { navController.navigate(QuranRoutes.LOCAL_AUDIO) { launchSingleTop = true } }
+            )
+        }
         composable(QuranRoutes.ONLINE_CHECK) {
             OnlineConnectionScreen()
+        }
+        composable(QuranRoutes.LOCAL_AUDIO) {
+            LocalAudioScreen()
         }
         composable(QuranRoutes.SURAH_SELECTION) {
             SurahSelectionScreen(onSurahSelected = { number ->
@@ -204,6 +215,98 @@ private fun HomeTile(
                 androidx.compose.material3.LocalContentColor provides contentColor
             ) { icon() }
             Text(title, style = MaterialTheme.typography.titleMedium, color = contentColor)
+        }
+    }
+}
+
+@Composable
+private fun AudioSourceSelectionScreen(
+    onOpenInternet: () -> Unit,
+    onOpenPhone: () -> Unit
+) {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Column(
+            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text("اختر مصدر الاستماع", style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.padding(bottom = 28.dp))
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                AudioSourceTile(
+                    title = "من الإنترنت",
+                    description = "استمع إلى التلاوات عبر الإنترنت",
+                    icon = { Icon(Icons.Filled.Cloud, null, Modifier.size(38.dp)) },
+                    modifier = Modifier.weight(1f),
+                    onClick = onOpenInternet
+                )
+                AudioSourceTile(
+                    title = "من الهاتف",
+                    description = "استمع إلى التسجيلات المحفوظة على هاتفك",
+                    icon = { Icon(Icons.Filled.MenuBook, null, Modifier.size(38.dp)) },
+                    modifier = Modifier.weight(1f),
+                    onClick = onOpenPhone
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AudioSourceTile(
+    title: String,
+    description: String,
+    icon: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Card(
+        onClick = onClick,
+        modifier = modifier.size(height = 176.dp, width = 1.dp),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(
+            Modifier.fillMaxSize().padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalAlignment = Alignment.Start
+        ) {
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onPrimaryContainer
+            ) { icon() }
+            Text(title, style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer)
+            Text(description, style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onPrimaryContainer)
+        }
+    }
+}
+
+@Composable
+private fun LocalAudioScreen() {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Column(
+            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Icon(Icons.Filled.MenuBook, null, Modifier.size(64.dp),
+                tint = MaterialTheme.colorScheme.primary)
+            Text("من الهاتف", Modifier.padding(top = 18.dp),
+                style = MaterialTheme.typography.headlineSmall)
+            Text(
+                "ستظهر هنا التسجيلات الصوتية التي تم تنزيلها وحفظها على الهاتف.",
+                Modifier.padding(top = 10.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
