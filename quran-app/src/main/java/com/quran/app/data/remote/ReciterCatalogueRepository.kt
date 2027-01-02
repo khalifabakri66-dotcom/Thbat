@@ -108,16 +108,22 @@ class ReciterCatalogueRepository(
                 require(audioUrl.startsWith("https://")) { "رابط التسجيل غير آمن" }
                 val timings = data.optJSONArray("ayahs")
                     ?: error("توقيت الآيات غير متاح لهذا التسجيل")
-                require(timings.length() == expectedAyahs.size) {
-                    "عدد توقيتات الآيات لا يطابق نص الرواية"
+                require(timings.length() >= expectedAyahs.size) {
+                    "توقيتات التسجيل لا تغطي جميع آيات الرواية"
                 }
-                buildList(timings.length()) {
+                var previousVerse = 0
+                val timedTracks = buildList(timings.length()) {
                     for (index in 0 until timings.length()) {
                         val timing = timings.getJSONObject(index)
-                        val expected = expectedAyahs[index]
-                        require(timing.optString("key") == "$surahNumber:${expected.verseNumber}") {
+                        val key = timing.optString("key")
+                        val keySurah = key.substringBefore(":").toIntOrNull()
+                        val verseNumber = key.substringAfter(":", "").toIntOrNull()
+                        require(keySurah == surahNumber && verseNumber in 1..expectedAyahs.size &&
+                            verseNumber >= previousVerse) {
                             "ترتيب توقيت الآيات لا يطابق نص الرواية"
                         }
+                        previousVerse = verseNumber
+                        val expected = expectedAyahs[verseNumber - 1]
                         val start = timing.optLong("start_ms", -1L)
                         val end = timing.optLong("end_ms", -1L)
                         require(start >= 0L && end > start) { "توقيت آية غير صالح" }
@@ -140,6 +146,11 @@ class ReciterCatalogueRepository(
                         )
                     }
                 }
+                require(timedTracks.map { it.verseNumber }.distinct().sorted() ==
+                    (1..expectedAyahs.size).toList()) {
+                    "التسجيل لا يحتوي توقيتاً لكل آيات السورة"
+                }
+                timedTracks
             }
             else -> error("الرواية المختارة غير مدعومة")
         }
