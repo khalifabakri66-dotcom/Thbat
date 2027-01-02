@@ -171,7 +171,9 @@ fun OnlineFlowScreen(
             }
         }
     }
-    var selectedRiwaya by remember(savedPreferences.preferredRiwaya) { mutableStateOf("hafs") }
+    var selectedRiwaya by remember(savedPreferences.preferredRiwaya) {
+        mutableStateOf(savedPreferences.preferredRiwaya)
+    }
     var selectedReciter by remember(savedPreferences.preferredReciter) { mutableStateOf(savedPreferences.preferredReciter) }
     var showTafsir by remember(savedPreferences.showTafsirByDefault) { mutableStateOf(savedPreferences.showTafsirByDefault) }
     var notice by remember { mutableStateOf<String?>(null) }
@@ -264,7 +266,8 @@ fun OnlineFlowScreen(
                 onSelect = {
                     selectedSurah = it.arabicName
                     selectedSurahNumber = it.number
-                    stage = OnlineStage.RIWAYA
+                    // Reader and riwaya preferences are changed only in Settings.
+                    stage = OnlineStage.READER
                 }
             )
             OnlineStage.RIWAYA -> RiwayaStep(
