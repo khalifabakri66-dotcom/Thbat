@@ -43,6 +43,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +56,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.quran.app.data.remote.AlQuranCloudRepository
+import com.quran.app.data.remote.CloudAyah
 import com.quran.app.data.preferences.QuranUserPreferences
 import com.quran.app.data.preferences.UserPreferencesRepository
 import kotlinx.coroutines.launch
@@ -186,6 +189,7 @@ fun OnlineFlowScreen(
             OnlineStage.READER -> ReaderStep(
                 modeTitle = selectedModeTitle,
                 surah = selectedSurah.orEmpty(),
+                surahNumber = (surahNames.indexOf(selectedSurah).takeIf { it >= 0 } ?: 0) + 1,
                 riwaya = riwayat.first { it.id == selectedRiwaya }.title,
                 reciter = reciters.first { it.id == selectedReciter }.name,
                 showTafsir = showTafsir,
@@ -397,6 +401,7 @@ private fun ReciterStep(selected: String, onSelect: (String) -> Unit, onContinue
 private fun ReaderStep(
     modeTitle: String,
     surah: String,
+    surahNumber: Int,
     riwaya: String,
     reciter: String,
     showTafsir: Boolean,
@@ -408,8 +413,25 @@ private fun ReaderStep(
     onTourStep: (Int) -> Unit,
     onTourFinished: () -> Unit
 ) {
+    val repository = remember { AlQuranCloudRepository() }
+    var ayahs by remember(surahNumber) { mutableStateOf<List<CloudAyah>>(emptyList()) }
+    var loadingAyahs by remember(surahNumber) { mutableStateOf(true) }
+    var ayahError by remember(surahNumber) { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(surahNumber) {
+        loadingAyahs = true
+        ayahError = null
+        try {
+            ayahs = repository.getSurahText(surahNumber)
+        } catch (error: Exception) {
+            ayahError = error.message ?: "تعذر تحميل نص السورة"
+        } finally {
+            loadingAyahs = false
+        }
+    }
+
     val tour = listOf(
-        "عرض الآيات" to "هذه المساحة مخصصة للآيات. يمكنك تغيير عدد الآيات المعروضة والتنقل بالسحب بين الآيات.",
+        "عرض الآيات" to "هذه الآيات محمّلة من AlQuran Cloud. أدوات التنقل المتقدمة ستُفعّل في مرحلة القراءة التالية.",
         "إظهار التفسير وإخفاؤه" to "يظهر التفسير أسفل الآيات. عند إخفائه تختفي مساحته وتتوسع مساحة عرض الآيات تلقائياً.",
         "تشغيل التلاوة وإيقافها" to "توجد أدوات تشغيل التلاوة وإيقافها مؤقتاً والتنقل بين الآيات. ستعمل عند ربط تسجيل موثوق ومتوافق.",
         "مشاركة الآيات" to "يمكنك إنشاء صورة للآية أو الآيات المعروضة، مع اختيار تضمين التفسير أو استبعاده.",
@@ -435,12 +457,42 @@ private fun ReaderStep(
             Card(Modifier.weight(if (showTafsir) 0.68f else 1f).fillMaxWidth(), colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceVariant
             )) {
-                Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("منطقة عرض الآيات", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(12.dp))
-                    Text("سيظهر النص القرآني هنا بعد ربط مصدر موثوق والتحقق من الرواية وترقيم الآيات.",
-                        textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                when {
+                    loadingAyahs -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            CircularProgressIndicator()
+                            Text("جارٍ تحميل نص السورة من AlQuran Cloud")
+                        }
+                    }
+                    ayahError != null -> Column(
+                        Modifier.fillMaxSize().padding(20.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text("تعذر تحميل السورة", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
+                        Spacer(Modifier.height(8.dp))
+                        Text(ayahError.orEmpty(), textAlign = TextAlign.Center,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    else -> Column(
+                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        ayahs.forEach { ayah ->
+                            Text(
+                                text = "${ayah.text} ۞ ${ayah.numberInSurah}",
+                                style = MaterialTheme.typography.headlineSmall,
+                                textAlign = TextAlign.Center,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                        Text(
+                            "المصدر: AlQuran Cloud · الإصدار: quran-uthmani",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
             if (showTafsir) {
