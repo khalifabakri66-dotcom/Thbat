@@ -67,3 +67,11 @@ Do not ship placeholder Quran text as real scripture. Before enabling content:
 ## Saved reciter and riwaya behavior
 
 The online surah list is the only repeated selection step. Opening a surah uses the saved preferred riwaya and reciter automatically; the app does not reopen the riwaya or reciter picker for each surah. Both preferences are changed from Settings only. Android Back from the reading screen returns directly to the surah list.
+
+## Riwaya-filtered reciter preference
+
+- Settings has separate destinations for the preferred riwaya and preferred reciter.
+- The reciter catalogue is fetched from AlQuran Cloud's Arabic audio/verse-by-verse edition endpoint. The provider's returned order is preserved; search filters that order without sorting.
+- The reciter screen observes the saved preferred riwaya. Changing the riwaya updates the compatible-edition list automatically.
+- The provider's public edition schema does not identify riwaya. Therefore an edition is shown only when the app has an explicit compatibility record for that riwaya; the app must not infer riwaya from the edition name, language, or mere presence in the catalogue.
+- At present, the compatibility policy contains the six curated Hafs editions only. Other riwayat intentionally show no selectable editions until their text/audio provenance and riwaya compatibility have been independently verified. A previously saved reciter is retained when switching riwayat, but is not presented as compatible while excluded by the current filter.
