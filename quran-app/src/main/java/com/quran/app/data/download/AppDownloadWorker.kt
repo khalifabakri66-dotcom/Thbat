@@ -11,6 +11,7 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.quran.app.domain.model.DownloadStatus
 import java.io.File
+import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
@@ -51,7 +52,7 @@ class AppDownloadWorker(appContext: Context, params: WorkerParameters) : Corouti
             else if (connection!!.contentLengthLong > 0) connection!!.contentLengthLong + offset else item.expectedBytes
             registry.update(id) { it.copy(expectedBytes = total) }
             connection!!.inputStream.use { input ->
-                part.outputStream(append = offset > 0).buffered().use { output ->
+                FileOutputStream(part, offset > 0).buffered().use { output ->
                     val buffer = ByteArray(64 * 1024)
                     var last = offset
                     while (true) {
