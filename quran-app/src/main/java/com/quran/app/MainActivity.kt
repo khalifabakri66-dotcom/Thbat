@@ -1,7 +1,6 @@
 package com.quran.app
 
 import android.os.Bundle
-import android.os.SystemClock
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
