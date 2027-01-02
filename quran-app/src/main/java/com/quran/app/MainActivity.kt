@@ -63,18 +63,17 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class Destination {
-    HOME, ONLINE, ONLINE_FLOW, PHONE, SETTINGS, CHOICES, APPEARANCE, SOURCES, ABOUT
+    HOME, ONLINE_FLOW, PHONE, SETTINGS, CHOICES, APPEARANCE, SOURCES, ABOUT
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun QuranApp() {
     var destination by remember { mutableStateOf(Destination.HOME) }
-    var selectedOnlineMode by remember { mutableStateOf("قراءة فقط") }
 
     val title = when (destination) {
         Destination.HOME -> "القرآن الكريم"
-        Destination.ONLINE, Destination.ONLINE_FLOW -> "من الإنترنت"
+        Destination.ONLINE_FLOW -> "من الإنترنت"
         Destination.PHONE -> "من الهاتف"
         Destination.SETTINGS -> "الإعدادات"
         Destination.CHOICES -> "القارئ والرواية المفضلان"
@@ -94,8 +93,7 @@ private fun QuranApp() {
                             "رجوع",
                             modifier = Modifier.clickable {
                                 destination = when (destination) {
-                                    Destination.ONLINE_FLOW -> Destination.ONLINE
-                                    Destination.ONLINE, Destination.PHONE, Destination.SETTINGS -> Destination.HOME
+                                    Destination.ONLINE_FLOW, Destination.PHONE, Destination.SETTINGS -> Destination.HOME
                                     Destination.CHOICES, Destination.APPEARANCE, Destination.SOURCES, Destination.ABOUT -> Destination.SETTINGS
                                     Destination.HOME -> Destination.HOME
                                 }
@@ -110,25 +108,13 @@ private fun QuranApp() {
         when (destination) {
             Destination.HOME -> HomeScreen(
                 Modifier.padding(padding),
-                onOnline = { destination = Destination.ONLINE },
+                onOnline = { destination = Destination.ONLINE_FLOW },
                 onPhone = { destination = Destination.PHONE },
                 onSettings = { destination = Destination.SETTINGS }
             )
-            Destination.ONLINE -> SectionMenu(
-                Modifier.padding(padding),
-                listOf(
-                    "قراءة فقط" to Icons.Rounded.Book,
-                    "قراءة واستماع" to Icons.Rounded.Book,
-                    "استماع فقط" to Icons.Rounded.Headphones
-                )
-            ) { index ->
-                selectedOnlineMode = listOf("قراءة فقط", "قراءة واستماع", "استماع فقط")[index]
-                destination = Destination.ONLINE_FLOW
-            }
             Destination.ONLINE_FLOW -> OnlineFlowScreen(
                 modifier = Modifier.padding(padding),
-                modeTitle = selectedOnlineMode,
-                onBack = { destination = Destination.ONLINE }
+                onBack = { destination = Destination.HOME }
             )
             Destination.PHONE -> DownloadsScreen(Modifier.padding(padding))
             Destination.SETTINGS -> SectionMenu(
