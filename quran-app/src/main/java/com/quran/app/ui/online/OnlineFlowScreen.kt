@@ -96,6 +96,7 @@ private data class NetworkCheck(
 
 private data class RiwayaOption(val id: String, val title: String)
 
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 private data class ReaderScreenArgs(
     val modeTitle: String,
     val surah: String,
