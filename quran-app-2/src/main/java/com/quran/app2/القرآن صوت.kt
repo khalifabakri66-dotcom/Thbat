@@ -18,7 +18,8 @@ object QuranAudioRepository {
         val name: String,
         val provider: Provider = Provider.ALQURAN_CLOUD,
         val editionIdentifier: String = id,
-        val englishName: String = ""
+        val englishName: String = "",
+        val audioBitrate: Int = 128
     )
 
     /** ملف واحد كامل للسورة، وليس قائمة مقاطع آيات. */
