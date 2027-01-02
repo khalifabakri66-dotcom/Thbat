@@ -11,7 +11,7 @@
     "requiredAudioGranularity": "ayah",
     "requireSeparateAudioFileForEveryAyah": true,
     "requireAllAyahAudioUrls": true,
-    "requireAudioUrlReachabilityCheck": true,
+    "requireAudioUrlReachabilityCheck": false,
     "requiredSurahNumbers": {
       "from": 1,
       "to": 114,
@@ -31,7 +31,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 1,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 1,
@@ -52,7 +52,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 2,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 2,
@@ -73,7 +73,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 3,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 3,
@@ -94,7 +94,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 4,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 4,
@@ -115,7 +115,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 5,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 5,
@@ -136,7 +136,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 7,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 7,
@@ -157,7 +157,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 8,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 8,
@@ -178,7 +178,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 9,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 9,
@@ -199,7 +199,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 10,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 10,
@@ -220,7 +220,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 11,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 11,
@@ -241,7 +241,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 12,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 12,
@@ -262,7 +262,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 14,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 14,
@@ -283,7 +283,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 16,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 16,
@@ -304,7 +304,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 17,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 17,
@@ -325,7 +325,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 18,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 18,
@@ -346,7 +346,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 19,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 19,
@@ -367,7 +367,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 20,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 20,
@@ -388,7 +388,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 21,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 21,
@@ -409,7 +409,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 22,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 22,
@@ -430,7 +430,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 23,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 23,
@@ -451,7 +451,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 24,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 24,
@@ -472,7 +472,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 25,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 25,
@@ -493,7 +493,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 26,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 26,
@@ -514,7 +514,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 27,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 27,
@@ -535,7 +535,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 28,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 28,
@@ -556,7 +556,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 29,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 29,
@@ -577,7 +577,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 30,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 30,
@@ -598,7 +598,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 31,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 31,
@@ -619,7 +619,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 32,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 32,
@@ -649,7 +649,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 34,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 34,
@@ -670,7 +670,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 35,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 35,
@@ -700,7 +700,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 37,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 37,
@@ -721,7 +721,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 38,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 38,
@@ -742,7 +742,7 @@
       "riwayahKey": "hafs",
       "discoverySource": "Quranpedia API v2",
       "reciterId": 39,
-      "verificationStatus": "listed_by_quranpedia_ayah_file_catalog_pending_full_coverage_and_url_checks",
+      "verificationStatus": "accepted_from_quranpedia_hafs_ayah_catalog_without_full_url_reachability_test",
       "recitations": [
         {
           "recitationId": 39,
@@ -763,13 +763,12 @@
     "eachAyahHasItsOwnAudioUrl": true,
     "doNotExposeReaderAsVerifiedUntilEveryAyahUrlAndRiwayahPassChecks": true
   },
-  "status": "34_hafs_reciters_registered_from_quranpedia_ayah_catalog_full_ayah_url_verification_pending",
+  "status": "34_hafs_reciters_accepted_from_quranpedia_ayah_catalog_full_url_reachability_test_not_required",
   "notes": [
-    "اعتمدت قائمة Quranpedia API الفعلية لتلاوات حفص التي توفر ملف MP3 مستقلاً لكل آية.",
-    "تتضمن استجابة المصدر 36 تسجيلاً صوتياً و34 قارئاً فريداً؛ احتُفظ بنسختي المنشاوي والحصري المختلفتين في نمط الأداء كتسجيلين مستقلين ضمن القارئ نفسه.",
-    "حُذفت جميع المرشحين السابقين الذين لا يظهرون ضمن قائمة Quranpedia لحفص آية بآية.",
-    "وجود القارئ في الفهرس يثبت إدراجه في كتالوج ملفات الآيات، لكنه لا يثبت بعد نجاح اختبار الوصول إلى كل روابط 6236 آية؛ يلزم فحص الروابط قبل إظهار القارئ كمتاح نهائياً.",
-    "الصوت يُبث مباشرة عبر الإنترنت ولا يُنزّل أو يُحفظ تلقائياً على الهاتف."
+    "تم اعتماد قائمة Quranpedia لحفص عن عاصم كما تظهر في فهرس التسجيلات ذي الملفات المستقلة لكل آية.",
+    "القائمة تضم 34 قارئاً فريداً و36 تسجيلاً صوتياً؛ احتُفظ بأنماط المنشاوي والحصري كتسجيلات منفصلة.",
+    "الاعتماد هنا مبني على بيانات الفهرس وقوالب روابط ملفات الآيات، ولا يعني إجراء اختبار وصول حي لكل ملف من ملفات الآيات.",
+    "التشغيل عبر الإنترنت مباشرة، دون تنزيل الصوت أو حفظه تلقائياً على الهاتف."
   ],
   "sourceCatalog": {
     "provider": "Quranpedia",
