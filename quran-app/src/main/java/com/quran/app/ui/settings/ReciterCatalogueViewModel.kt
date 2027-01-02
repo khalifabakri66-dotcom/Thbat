@@ -17,9 +17,8 @@ import kotlinx.coroutines.launch
 /**
  * Screen-level state holder for the live reciter catalogue.
  *
- * The provider catalogue is fetched by the data layer; this ViewModel applies
- * the app's explicit compatibility policy and exposes immutable UI state.
- * Unknown riwaya compatibility is fail-closed by QuranAudioEditionPolicy.
+ * The data layer selects the provider by riwaya and returns only recordings
+ * with verified coverage of all 114 surahs.
  */
 data class ReciterCatalogueUiState(
     val riwayaId: String = "hafs",
@@ -55,6 +54,7 @@ class ReciterCatalogueViewModel(
                     riwayaId = riwayaId,
                     editions = emptyList(),
                     compatibleEditions = emptyList(),
+                    completeReciterCount = 0,
                     isLoading = true,
                     error = null
                 )
