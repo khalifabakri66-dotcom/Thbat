@@ -17,6 +17,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -146,29 +150,64 @@ private fun StartupGate() {
         splashFinished = true
     }
 
-    when {
-        !splashFinished -> QuranStartupSplash()
-        !permissionFlowFinished -> NotificationPermissionIntro(
-            onRequestPermission = {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                } else {
+    val startupScreen = when {
+        !splashFinished -> StartupScreen.SPLASH
+        !permissionFlowFinished -> StartupScreen.PERMISSION
+        else -> StartupScreen.APP
+    }
+
+    AnimatedContent(
+        targetState = startupScreen,
+        modifier = Modifier.fillMaxSize(),
+        transitionSpec = {
+            (
+                fadeIn(animationSpec = tween(durationMillis = 560, delayMillis = 50)) +
+                    scaleIn(
+                        initialScale = 0.965f,
+                        animationSpec = tween(durationMillis = 560, delayMillis = 50)
+                    ) +
+                    slideInVertically(
+                        animationSpec = tween(durationMillis = 560, delayMillis = 50)
+                    ) { fullHeight -> fullHeight / 36 }
+                ) togetherWith (
+                fadeOut(animationSpec = tween(durationMillis = 460)) +
+                    scaleOut(
+                        targetScale = 1.025f,
+                        animationSpec = tween(durationMillis = 460)
+                    ) +
+                    slideOutVertically(
+                        animationSpec = tween(durationMillis = 460)
+                    ) { fullHeight -> -fullHeight / 48 }
+                )
+        },
+        label = "startup_screen_transition"
+    ) { targetScreen ->
+        when (targetScreen) {
+            StartupScreen.SPLASH -> QuranStartupSplash()
+            StartupScreen.PERMISSION -> NotificationPermissionIntro(
+                onRequestPermission = {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        startupPreferences.edit()
+                            .putBoolean("notification_prompt_completed", true)
+                            .apply()
+                        permissionFlowFinished = true
+                    }
+                },
+                onContinueWithout = {
                     startupPreferences.edit()
                         .putBoolean("notification_prompt_completed", true)
                         .apply()
                     permissionFlowFinished = true
                 }
-            },
-            onContinueWithout = {
-                startupPreferences.edit()
-                    .putBoolean("notification_prompt_completed", true)
-                    .apply()
-                permissionFlowFinished = true
-            }
-        )
-        else -> QuranApp()
+            )
+            StartupScreen.APP -> QuranApp()
+        }
     }
 }
+
+private enum class StartupScreen { SPLASH, PERMISSION, APP }
 
 private const val STARTUP_SPLASH_DURATION_MS = 3_000L
 
