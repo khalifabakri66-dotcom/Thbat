@@ -568,6 +568,7 @@ private fun ReaderStep(
     val repository = remember { AlQuranCloudRepository() }
     val riwayaTextRepository = remember { QuranpediaRiwayaTextRepository() }
     var activeReciterName by remember(reciterId, riwayaId) { mutableStateOf(reciterName) }
+    var quranFontFamily by remember(riwayaId) { mutableStateOf(FontFamily.Default) }
     val context = LocalContext.current
     val app = remember(context) { context.applicationContext as QuranApplication }
     val userPreferences by app.container.userPreferencesRepository.preferences.collectAsStateWithLifecycle(
@@ -638,11 +639,14 @@ private fun ReaderStep(
         ayahError = null
         audioError = null
         audioTracks = emptyList()
+        quranFontFamily = FontFamily.Default
         try {
             val loadedAyahs = if (riwayaId == "hafs") {
                 repository.getSurahText(surahNumber)
             } else {
-                riwayaTextRepository.getSurahText(surahNumber, riwayaId)
+                val riwayaText = riwayaTextRepository.getSurahText(surahNumber, riwayaId)
+                quranFontFamily = riwayaTextRepository.loadFontFamily(riwayaText.fontUrl, context.cacheDir)
+                riwayaText.ayahs
             }
             ayahs = loadedAyahs
             loadingAyahs = false
@@ -820,7 +824,7 @@ private fun ReaderStep(
                                         modifier = Modifier.fillMaxWidth()
                                             .padding(horizontal = 14.dp, vertical = 16.dp),
                                         style = MaterialTheme.typography.bodyLarge.copy(
-                                            fontFamily = FontFamily.Default,
+                                            fontFamily = quranFontFamily,
                                             fontWeight = FontWeight.Normal
                                         ),
                                         textAlign = TextAlign.Center,
