@@ -14,6 +14,11 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Tab
@@ -44,7 +49,7 @@ private enum class PhoneLibraryTab(val label: String) {
 fun DownloadsScreen(modifier: Modifier = Modifier, viewModel: DownloadsViewModel = viewModel()) {
     val downloads by viewModel.downloads.collectAsStateWithLifecycle()
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tab = PhoneLibraryTab.entries[selectedTab]
+    var managerOpen by remember { mutableStateOf(false) }
     val completed = downloads.filter { it.status == DownloadStatus.COMPLETED }
     val active = downloads.filter {
         it.status in setOf(DownloadStatus.QUEUED, DownloadStatus.DOWNLOADING,
@@ -53,6 +58,7 @@ fun DownloadsScreen(modifier: Modifier = Modifier, viewModel: DownloadsViewModel
     val notReady = downloads.filter {
         it.status in setOf(DownloadStatus.FAILED, DownloadStatus.CANCELLED)
     }
+    val tab = PhoneLibraryTab.entries[selectedTab]
     val visible = when (tab) {
         PhoneLibraryTab.AVAILABLE -> completed
         PhoneLibraryTab.DOWNLOADING -> active
@@ -60,46 +66,87 @@ fun DownloadsScreen(modifier: Modifier = Modifier, viewModel: DownloadsViewModel
     }
 
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("مكتبة الهاتف", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text("المحتوى المكتمل يعمل من الهاتف دون اتصال. يمكنك متابعة التنزيلات وإدارة الملفات المحلية من هنا.",
-                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("${completed.size} مكتمل · ${active.size} قيد التنزيل · ${notReady.size} لم يكتمل",
-                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            if (managerOpen) {
+                IconButton(onClick = { managerOpen = false }) {
+                    Icon(Icons.Rounded.ArrowBack, contentDescription = "العودة إلى السور المنزّلة")
+                }
+            }
+            Column(Modifier.weight(1f)) {
+                Text(if (managerOpen) "مدير التنزيلات" else "من الهاتف",
+                    style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(if (managerOpen) "حالات التنزيل وإدارتها" else "السور المكتملة والمتاحة دون إنترنت",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (!managerOpen) {
+                IconButton(onClick = { managerOpen = true }) {
+                    Icon(Icons.Rounded.Download, contentDescription = "مدير التنزيلات")
+                }
             }
         }
-        TabRow(selectedTabIndex = selectedTab) {
-            PhoneLibraryTab.entries.forEachIndexed { index, item ->
-                Tab(selected = selectedTab == index, onClick = { selectedTab = index },
-                    text = { Text(item.label) })
+
+        if (!managerOpen) {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("يمكنك مراجعة التنزيلات وحالاتها بالضغط على أيقونة مدير التنزيلات أعلى الصفحة.",
+                        modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                    Icon(Icons.Rounded.Download, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                }
             }
-        }
-        if (visible.isEmpty()) {
-            Spacer(Modifier.weight(1f))
-            val message = when (tab) {
-                PhoneLibraryTab.AVAILABLE -> "لا توجد حزم مكتملة على الهاتف حتى الآن."
-                PhoneLibraryTab.DOWNLOADING -> "لا توجد تنزيلات جارية حالياً."
-                PhoneLibraryTab.NOT_DOWNLOADED ->
-                    "لا توجد عناصر فاشلة أو ملغاة في سجل التنزيلات. كتالوج السور ومصادر المحتوى الموثّقة لم يُربطا بعد؛ لذلك لن نعرض سوراً أو روابط تنزيل غير متحقّق منها."
-            }
-            Text(message, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            if (tab == PhoneLibraryTab.NOT_DOWNLOADED) {
-                Text("ستظهر هنا العناصر غير المتاحة محلياً بعد ربط كتالوج موثوق للنص والتفسير والتلاوات.",
+            if (completed.isEmpty()) {
+                Spacer(Modifier.weight(1f))
+                Text("لا توجد سور مكتملة التنزيل على الهاتف حتى الآن.",
+                    modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("السور التي يكتمل تنزيلها ستظهر هنا لتكون متاحة دون إنترنت.",
                     modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.weight(1f))
+            } else {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(completed, key = { it.id }) { item ->
+                        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                            Column(Modifier.fillMaxWidth().padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(item.title, style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold)
+                                Text("متاحة دون إنترنت", color = MaterialTheme.colorScheme.primary,
+                                    style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
+                    }
+                }
             }
-            Spacer(Modifier.weight(1f))
         } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(visible, key = { it.id }) { item ->
-                    DownloadRow(item,
-                        onPause = { viewModel.pause(item.id) },
-                        onResume = { viewModel.resume(item.id) },
-                        onRetry = { viewModel.retry(item.id) },
-                        onCancel = { viewModel.cancel(item.id) },
-                        onRemove = { viewModel.remove(item.id) })
+            Text("${completed.size} مكتمل · ${active.size} قيد التنزيل · ${notReady.size} لم يكتمل",
+                style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            TabRow(selectedTabIndex = selectedTab) {
+                PhoneLibraryTab.entries.forEachIndexed { index, item ->
+                    Tab(selected = selectedTab == index, onClick = { selectedTab = index },
+                        text = { Text(item.label) })
+                }
+            }
+            if (visible.isEmpty()) {
+                Spacer(Modifier.weight(1f))
+                val message = when (tab) {
+                    PhoneLibraryTab.AVAILABLE -> "لا توجد تنزيلات مكتملة."
+                    PhoneLibraryTab.DOWNLOADING -> "لا توجد تنزيلات جارية حالياً."
+                    PhoneLibraryTab.NOT_DOWNLOADED ->
+                        "لا توجد عناصر فاشلة أو ملغاة في سجل التنزيلات. ستُعرض السور غير المنزّلة بعد ربط كتالوج موثوق."
+                }
+                Text(message, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.weight(1f))
+            } else {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(visible, key = { it.id }) { item ->
+                        DownloadRow(item,
+                            onPause = { viewModel.pause(item.id) },
+                            onResume = { viewModel.resume(item.id) },
+                            onRetry = { viewModel.retry(item.id) },
+                            onCancel = { viewModel.cancel(item.id) },
+                            onRemove = { viewModel.remove(item.id) })
+                    }
                 }
             }
         }
