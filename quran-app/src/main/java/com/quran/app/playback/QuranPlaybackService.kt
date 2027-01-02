@@ -2,27 +2,35 @@ package com.quran.app.playback
 
 import android.app.PendingIntent
 import android.content.Intent
-import com.quran.app.MainActivity
+import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
+import com.quran.app.MainActivity
+import com.quran.app.R
 
 /**
- * Owns the one Quran playback engine independently from Activity and Compose lifecycles.
- *
- * Media3 publishes and maintains the system media notification from this session.
- * The service is intentionally not given a placeholder MediaItem: playback must only
- * start after a verified recording compatible with the selected riwaya and reciter
- * has been supplied by the content layer.
+ * Owns the single Quran playback engine independently from Activity and Compose lifecycles.
+ * Media3 owns notification actions and synchronizes them with this real playback session.
  */
+@OptIn(UnstableApi::class)
 class QuranPlaybackService : MediaSessionService() {
     private var player: ExoPlayer? = null
     private var mediaSession: MediaSession? = null
 
     override fun onCreate() {
         super.onCreate()
+
+        val notificationProvider = DefaultMediaNotificationProvider.Builder(this)
+            .setChannelId(QURAN_PLAYBACK_CHANNEL_ID)
+            .setChannelName(R.string.quran_playback_channel)
+            .build()
+            .apply { setSmallIcon(R.drawable.ic_stat_quran) }
+        setMediaNotificationProvider(notificationProvider)
 
         val speechAudioAttributes = AudioAttributes.Builder()
             .setUsage(C.USAGE_MEDIA)
@@ -58,5 +66,9 @@ class QuranPlaybackService : MediaSessionService() {
         player?.release()
         player = null
         super.onDestroy()
+    }
+
+    private companion object {
+        const val QURAN_PLAYBACK_CHANNEL_ID = "quran_playback"
     }
 }
