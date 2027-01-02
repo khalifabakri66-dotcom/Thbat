@@ -1,7 +1,6 @@
 package com.quran.app.data.download
 import android.content.Context
 import androidx.work.CoroutineWorker
-import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.quran.app.domain.model.DownloadStatus
