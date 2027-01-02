@@ -98,7 +98,7 @@ class QuranPlaybackController(context: Context) : Player.Listener, AutoCloseable
                 .setClippingConfiguration(
                     MediaItem.ClippingConfiguration.Builder()
                         .setStartPositionMs(track.clipStartMs)
-                        .apply { track.clipEndMs?.let(::setEndPositionMs) }
+                        .apply { track.clipEndMs?.let { endPosition -> setEndPositionMs(endPosition) } }
                         .build()
                 )
                 .setMediaMetadata(
