@@ -2,7 +2,7 @@
 <resources>
     <style name="Theme.Quran.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/quran_icon_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/quran_launcher_foreground</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/quran_splash_transparent_icon</item>
         <item name="postSplashScreenTheme">@android:style/Theme.Material.Light.NoActionBar</item>
     </style>
 </resources>
