@@ -293,7 +293,8 @@ fun OnlineFlowScreen(
                 riwaya = riwayat.first { it.id == selectedRiwaya }.title,
                 riwayaId = selectedRiwaya,
                 reciterId = selectedReciter,
-                reciterName = reciters.firstOrNull { it.id == selectedReciter }?.name.orEmpty(),
+                reciterName = reciters.firstOrNull { it.id == selectedReciter }?.name
+                    ?: QuranAudioEditionPolicy.reciterNameFor(selectedReciter).orEmpty(),
                 showTafsir = showTafsir,
                 onToggleTafsir = { showTafsir = !showTafsir },
                 onDownload = { showDownloadConsent = true },
