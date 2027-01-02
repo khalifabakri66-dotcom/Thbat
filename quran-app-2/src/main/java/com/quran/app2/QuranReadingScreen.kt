@@ -275,7 +275,7 @@ fun QuranReadingScreen(surahNumber: Int) {
                                 }
                             }
                             if (controlsExpanded) Column(
-                                Modifier.fillMaxWidth().heightIn(max = 235.dp).verticalScroll(rememberScrollState()),
+                                Modifier.fillMaxWidth().heightIn(max = 155.dp).verticalScroll(rememberScrollState()),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
