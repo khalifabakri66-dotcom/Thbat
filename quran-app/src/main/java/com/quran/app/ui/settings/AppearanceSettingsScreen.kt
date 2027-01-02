@@ -14,26 +14,19 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.quran.app.data.preferences.QuranUserPreferences
 import com.quran.app.data.preferences.ThemeMode
-import com.quran.app.data.preferences.UserPreferencesRepository
-import kotlinx.coroutines.launch
 
 @Composable
 fun AppearanceSettingsScreen(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val repository = remember(context) { UserPreferencesRepository(context) }
-    val preferences by repository.preferences.collectAsStateWithLifecycle(
-        initialValue = QuranUserPreferences()
-    )
-    val scope = rememberCoroutineScope()
+    val settingsViewModel: SettingsViewModel = viewModel()
+    val preferences by settingsViewModel.preferences.collectAsStateWithLifecycle()
 
     Column(
         modifier = modifier.fillMaxSize().padding(20.dp),
@@ -51,7 +44,7 @@ fun AppearanceSettingsScreen(modifier: Modifier = Modifier) {
             }
             Row(
                 modifier = Modifier.fillMaxWidth()
-                    .clickable { scope.launch { repository.setThemeMode(mode) } }
+                    .clickable { settingsViewModel.setThemeMode(mode) }
                     .padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -79,7 +72,7 @@ fun AppearanceSettingsScreen(modifier: Modifier = Modifier) {
             Switch(
                 checked = preferences.showTafsirByDefault,
                 onCheckedChange = { enabled ->
-                    scope.launch { repository.setShowTafsirByDefault(enabled) }
+                    settingsViewModel.setShowTafsirByDefault(enabled)
                 }
             )
         }
