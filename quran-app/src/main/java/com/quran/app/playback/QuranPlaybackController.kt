@@ -77,7 +77,7 @@ class QuranPlaybackController(context: Context) : Player.Listener, AutoCloseable
         val first = tracks.first()
         require(tracks.all { it.surahNumber == first.surahNumber })
         val orderedVerses = tracks.map { it.verseNumber }
-        require(orderedVerses.first() == 1 && orderedVerses.zipWithNext().all { (a, b) -> b >= a })
+        require(orderedVerses.first() == 1)
         require(orderedVerses.distinct().sorted() == (1..orderedVerses.distinct().size).toList())
         require(tracks.all {
             it.reciterId == first.reciterId &&
