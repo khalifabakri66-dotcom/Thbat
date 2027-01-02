@@ -93,9 +93,11 @@ class ReciterCatalogueViewModel(
         }
     }
 
-    fun completeSelection() {
+    fun completeSelection(selectedEditionId: String) {
         val state = _uiState.value
-        if (state.isLoading || state.error != null || state.compatibleEditions.isEmpty()) return
+        if (state.isLoading || state.error != null ||
+            state.compatibleEditions.none { it.identifier == selectedEditionId }
+        ) return
         viewModelScope.launch {
             preferencesRepository.setReciterSelectionCompleted(true)
         }
