@@ -11,10 +11,6 @@
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <service
-            android:name="androidx.work.impl.foreground.SystemForegroundService"
-            android:foregroundServiceType="dataSync"
-            tools:node="merge" />
-        <service
             android:name=".playback.QuranPlaybackService"
             android:exported="true"
             android:foregroundServiceType="mediaPlayback">
