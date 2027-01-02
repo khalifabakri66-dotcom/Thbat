@@ -32,14 +32,13 @@ class AppDownloadWorker(appContext: Context, params: WorkerParameters) : Corouti
             require(item.url.startsWith("https://")) { "مصدر التنزيل يجب أن يستخدم HTTPS" }
             require(item.sha256.matches(Regex("[a-fA-F0-9]{64}"))) { "بصمة SHA-256 غير صالحة" }
             registry.update(id) { it.copy(status = DownloadStatus.DOWNLOADING, error = null) }
-            setForeground(foreground(item.title, 0))
+            setForeground(foreground(id, item.title, 0))
             var offset = if (part.exists()) part.length() else 0L
             connection = open(item.url, offset)
             if (offset > 0 && connection!!.responseCode != HttpURLConnection.HTTP_PARTIAL) {
                 connection!!.disconnect(); part.delete(); offset = 0
                 connection = open(item.url, 0)
             }
-            check(connection!!.url.protocol == "https") { "رفض التحويل إلى اتصال غير آمن" }
             check(connection!!.url.protocol == "https") { "رفض التحويل إلى اتصال غير آمن" }
             val code = connection!!.responseCode
             check(code == HttpURLConnection.HTTP_OK || code == HttpURLConnection.HTTP_PARTIAL) { "HTTP $code" }
@@ -59,7 +58,7 @@ class AppDownloadWorker(appContext: Context, params: WorkerParameters) : Corouti
                             last = offset
                             registry.update(id) { it.copy(downloadedBytes = offset) }
                             setProgress(workDataOf("downloaded" to offset, "total" to total))
-                            setForeground(foreground(item.title, if (total > 0) (offset * 100 / total).toInt() else 0))
+                            setForeground(foreground(id, item.title, if (total > 0) (offset * 100 / total).toInt() else 0))
                         }
                     }
                 }
@@ -96,7 +95,7 @@ class AppDownloadWorker(appContext: Context, params: WorkerParameters) : Corouti
         connect()
     }
 
-    private fun foreground(title: String, percent: Int): ForegroundInfo {
+    private fun foreground(id: String, title: String, percent: Int): ForegroundInfo {
         val channel = "quran_downloads"
         val manager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(NotificationChannel(channel, "تنزيلات القرآن الكريم", NotificationManager.IMPORTANCE_LOW))
@@ -104,8 +103,8 @@ class AppDownloadWorker(appContext: Context, params: WorkerParameters) : Corouti
             .setSmallIcon(android.R.drawable.stat_sys_download)
             .setContentTitle("تنزيل: $title").setContentText("$percent%")
             .setProgress(100, percent.coerceIn(0, 100), false).setOngoing(true).build()
-        return if (Build.VERSION.SDK_INT >= 29) ForegroundInfo(id.hashCode(), notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
-        else ForegroundInfo(id.hashCode(), notification)
+        return if (Build.VERSION.SDK_INT >= 29) ForegroundInfo(id.hashCode() and 0x7fffffff, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        else ForegroundInfo(id.hashCode() and 0x7fffffff, notification)
     }
 
     companion object { const val KEY_ID = "download_id" }
