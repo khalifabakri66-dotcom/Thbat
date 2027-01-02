@@ -73,7 +73,15 @@ fun RiwayaPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean 
                         selected = preferences.preferredRiwaya == id,
                         enabled = true,
                         modifier = Modifier.weight(1f),
-                        onClick = { scope.launch { repository.setPreferredRiwaya(id) } }
+                        onClick = {
+                            scope.launch {
+                                if (preferences.preferredRiwaya != id) {
+                                    repository.setPreferredRiwaya(id)
+                                    repository.setPreferredReciter("")
+                                    repository.setReciterSelectionCompleted(false)
+                                }
+                            }
+                        }
                     )
                 }
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
