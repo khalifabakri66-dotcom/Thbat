@@ -7,9 +7,10 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Complete metadata for one Arabic verse-by-verse audio edition returned by
- * AlQuran Cloud. rawDataJson retains every provider field, including fields
- * this app does not currently interpret.
+ * Full metadata for one Arabic audio edition returned by AlQuran Cloud.
+ *
+ * riwayaId is intentionally not inferred: the provider's edition catalogue
+ * does not expose a riwaya field. rawDataJson preserves every provider field.
  */
 data class AudioReciterEdition(
     val identifier: String,
@@ -19,25 +20,32 @@ data class AudioReciterEdition(
     val format: String = "audio",
     val type: String,
     val direction: String? = null,
-    val rawDataJson: String = "{}"
+    val rawDataJson: String = "{}",
+    val riwayaId: String? = null,
+    val riwayaEvidence: String? = null
 ) {
     val displayName: String
         get() = name.ifBlank { englishName.ifBlank { identifier } }
 }
 
 /**
- * Imports the full Arabic verse-by-verse audio edition catalogue.
+ * Imports every Arabic audio edition exposed by AlQuran Cloud, regardless of
+ * the provider's audio type (for example versebyverse or translation).
  *
- * The provider's original ordering is preserved. No popularity ranking,
- * local sorting, or guessed riwaya classification is applied here.
+ * The provider's order is preserved exactly. The API does not publish
+ * recitation-riwaya metadata, so riwayaId and riwayaEvidence remain null
+ * until independently verified evidence is added to the catalogue.
  */
 class AlQuranCloudRecitersRepository(
     private val baseUrl: String = "https://api.alquran.cloud/v1"
 ) {
     suspend fun getArabicVerseByVerseEditions(): List<AudioReciterEdition> =
+        getArabicAudioEditions()
+
+    suspend fun getArabicAudioEditions(): List<AudioReciterEdition> =
         withContext(Dispatchers.IO) {
             val connection = (URL(
-                "$baseUrl/edition?format=audio&language=ar&type=versebyverse"
+                "$baseUrl/edition?format=audio&language=ar"
             ).openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
                 connectTimeout = 12_000
@@ -65,10 +73,8 @@ class AlQuranCloudRecitersRepository(
                         val format = item.optString("format").trim()
                         val type = item.optString("type").trim()
 
-                        // Validate the requested catalogue without dropping valid provider metadata.
-                        if (identifier.isNotBlank() && language == "ar" &&
-                            format == "audio" && type == "versebyverse"
-                        ) {
+                        // Keep all Arabic audio editions, not only verse-by-verse entries.
+                        if (identifier.isNotBlank() && language == "ar" && format == "audio") {
                             add(
                                 AudioReciterEdition(
                                     identifier = identifier,
