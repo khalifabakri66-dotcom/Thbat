@@ -29,10 +29,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,7 +38,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -95,12 +90,7 @@ class MainActivity : ComponentActivity() {
                 if (showIntro) {
                     AnimatedIntroScreen()
                 } else {
-                    var showSettings by remember { mutableStateOf(false) }
-                    if (showSettings) {
-                        SettingsScreen(onBack = { showSettings = false })
-                    } else {
-                        AppHomeScreen(onOpenSettings = { showSettings = true })
-                    }
+                    QuranNavigation()
                 }
             }
         }
@@ -216,34 +206,6 @@ private fun AnimatedIntroScreen() {
                 fontWeight = FontWeight.Bold,
                 color = introText
             )
-        }
-    }
-}
-
-@Composable
-private fun AppHomeScreen(onOpenSettings: () -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-        ) {
-            IconButton(
-                onClick = onOpenSettings,
-                modifier = Modifier
-                    .align(AbsoluteAlignment.TopRight)
-                    .size(48.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Settings,
-                    contentDescription = "الإعدادات",
-                    modifier = Modifier.size(27.dp),
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
         }
     }
 }
