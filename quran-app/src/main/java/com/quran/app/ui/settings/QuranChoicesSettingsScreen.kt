@@ -20,7 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,7 +52,7 @@ private val riwayaChoices = listOf(
 fun RiwayaPreferenceScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repository = remember(context) { UserPreferencesRepository(context) }
-    val preferences by repository.preferences.collectAsState(initial = QuranUserPreferences())
+    val preferences by repository.preferences.collectAsStateWithLifecycle(initialValue = QuranUserPreferences())
     val scope = rememberCoroutineScope()
 
     Column(
@@ -85,7 +85,7 @@ fun RiwayaPreferenceScreen(modifier: Modifier = Modifier) {
 fun ReciterPreferenceScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val preferencesRepository = remember(context) { UserPreferencesRepository(context) }
-    val preferences by preferencesRepository.preferences.collectAsState(initial = QuranUserPreferences())
+    val preferences by preferencesRepository.preferences.collectAsStateWithLifecycle(initialValue = QuranUserPreferences())
     val catalogueRepository = remember { AlQuranCloudRecitersRepository() }
     val scope = rememberCoroutineScope()
     var editions by remember { mutableStateOf<List<AudioReciterEdition>>(emptyList()) }
