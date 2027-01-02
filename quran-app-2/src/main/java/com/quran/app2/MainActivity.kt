@@ -1,7 +1,11 @@
 package com.quran.app2
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -46,10 +50,25 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val notificationPermissionLauncher = registerForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { /* The user's choice is respected; the prompt is not repeated. */ }
+        val notificationPreferences = getSharedPreferences(NOTIFICATION_PREFERENCES, MODE_PRIVATE)
         setContent {
             QuranAppTheme {
                 var showIntro by remember { mutableStateOf(true) }
                 LaunchedEffect(Unit) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                        !notificationPreferences.getBoolean(NOTIFICATION_PROMPT_ATTEMPTED, false)
+                    ) {
+                        delay(NOTIFICATION_PROMPT_DELAY_MS)
+                        notificationPreferences.edit()
+                            .putBoolean(NOTIFICATION_PROMPT_ATTEMPTED, true)
+                            .apply()
+                        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    }
                     delay(INTRO_DURATION_MS)
                     showIntro = false
                 }
@@ -64,6 +83,9 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val INTRO_DURATION_MS = 3_000L
+        const val NOTIFICATION_PROMPT_DELAY_MS = 2_000L
+        const val NOTIFICATION_PREFERENCES = "notification_permission_preferences"
+        const val NOTIFICATION_PROMPT_ATTEMPTED = "notification_prompt_attempted"
     }
 }
 
