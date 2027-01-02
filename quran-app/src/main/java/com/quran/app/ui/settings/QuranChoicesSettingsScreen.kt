@@ -10,13 +10,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.weight
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,7 +33,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.quran.app.data.preferences.QuranUserPreferences
 import com.quran.app.data.preferences.UserPreferencesRepository
+import com.quran.app.data.remote.AlQuranCloudRecitersRepository
+import com.quran.app.data.remote.AudioReciterEdition
 import kotlinx.coroutines.launch
 
 private val riwayaChoices = listOf(
@@ -41,97 +48,136 @@ private val riwayaChoices = listOf(
     "susi" to "السوسي عن أبي عمرو"
 )
 
-private val reciterChoices = listOf(
-    "husary" to "محمود خليل الحصري",
-    "minshawi" to "محمد صديق المنشاوي",
-    "abdulbasit" to "عبد الباسط عبد الصمد",
-    "afasy" to "مشاري العفاسي",
-    "muaiqly" to "ماهر المعيقلي",
-    "sudais" to "عبد الرحمن السديس"
-)
-
 @Composable
-fun QuranChoicesSettingsScreen(modifier: Modifier = Modifier) {
+fun RiwayaPreferenceScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repository = remember(context) { UserPreferencesRepository(context) }
-    val preferences by repository.preferences.collectAsState(
-        initial = com.quran.app.data.preferences.QuranUserPreferences()
-    )
+    val preferences by repository.preferences.collectAsState(initial = QuranUserPreferences())
     val scope = rememberCoroutineScope()
-    var reciterExpanded by remember { mutableStateOf(false) }
 
-    val selectedRiwaya = preferences.preferredRiwaya
-    val selectedReciter = preferences.preferredReciter
-    val reciterName = reciterChoices.firstOrNull { it.first == selectedReciter }?.second
-        ?: reciterChoices.first().second
+    Column(
+        modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text("الرواية المفضلة", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(
+            "اختر الرواية التي يستخدمها التطبيق تلقائياً عند فتح السور. لا يعني اختيارها أن نصها أو تسجيلاتها متاحة.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        riwayaChoices.chunked(2).forEach { pair ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEach { (id, name) ->
+                    RiwayaChoiceCard(
+                        option = id to name,
+                        selected = preferences.preferredRiwaya == id,
+                        modifier = Modifier.weight(1f),
+                        onClick = { scope.launch { repository.setPreferredRiwaya(id) } }
+                    )
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+fun ReciterPreferenceScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val preferencesRepository = remember(context) { UserPreferencesRepository(context) }
+    val preferences by preferencesRepository.preferences.collectAsState(initial = QuranUserPreferences())
+    val catalogueRepository = remember { AlQuranCloudRecitersRepository() }
+    val scope = rememberCoroutineScope()
+    var editions by remember { mutableStateOf<List<AudioReciterEdition>>(emptyList()) }
+    var loading by remember { mutableStateOf(true) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var search by remember { mutableStateOf("") }
+
+    fun loadCatalogue() {
+        scope.launch {
+            loading = true
+            error = null
+            try {
+                editions = catalogueRepository.getArabicVerseByVerseEditions()
+            } catch (failure: Exception) {
+                error = failure.message ?: "تعذر تحميل قائمة القراء"
+            } finally {
+                loading = false
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) { loadCatalogue() }
+
+    val selectedId = canonicalEditionId(preferences.preferredReciter)
+    val query = search.trim()
+    val visibleEditions = remember(editions, query) {
+        if (query.isBlank()) editions else editions.filter { edition ->
+            edition.name.contains(query, ignoreCase = true) ||
+                edition.englishName.contains(query, ignoreCase = true) ||
+                edition.identifier.contains(query, ignoreCase = true)
+        }
+    }
 
     Column(
         modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        Text("القارئ المفضل", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Text(
-            "تفضيلات القراءة والاستماع",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            "اختر الرواية المفضلة؛ سيستخدمها التطبيق تلقائياً عند فتح السور.",
+            "القائمة تُحمّل من AlQuran Cloud وتحتفظ بالترتيب الأصلي للمصدر. قد يظهر للقارئ أكثر من إصدار صوتي.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Text("الرواية المفضلة", fontWeight = FontWeight.SemiBold)
-        RiwayaRow(
-            first = riwayaChoices[0],
-            second = riwayaChoices[1],
-            selected = selectedRiwaya,
-            onSelect = { id -> scope.launch { repository.setPreferredRiwaya(id) } }
+        OutlinedTextField(
+            value = search,
+            onValueChange = { search = it },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            label = { Text("ابحث عن قارئ") }
         )
-        RiwayaRow(
-            first = riwayaChoices[2],
-            second = riwayaChoices[3],
-            selected = selectedRiwaya,
-            onSelect = { id -> scope.launch { repository.setPreferredRiwaya(id) } }
-        )
-        RiwayaRow(
-            first = riwayaChoices[4],
-            second = riwayaChoices[5],
-            selected = selectedRiwaya,
-            onSelect = { id -> scope.launch { repository.setPreferredRiwaya(id) } }
-        )
-
-        Spacer(Modifier.height(4.dp))
-        Text("القارئ المفضل", fontWeight = FontWeight.SemiBold)
-        Card(
-            Modifier.fillMaxWidth().clickable { reciterExpanded = true },
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant
-            )
-        ) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
+        when {
+            loading -> Column(
+                Modifier.fillMaxWidth().weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
             ) {
-                Text(reciterName, modifier = Modifier.weight(1f))
-                Text("تغيير", color = MaterialTheme.colorScheme.primary)
+                CircularProgressIndicator()
+                Text("جارٍ تحميل قائمة القراء…", modifier = Modifier.padding(top = 12.dp))
+            }
+            error != null -> Column(
+                Modifier.fillMaxWidth().weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(error.orEmpty(), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
+                TextButton(onClick = { loadCatalogue() }) { Text("إعادة المحاولة") }
+            }
+            visibleEditions.isEmpty() -> Column(
+                Modifier.fillMaxWidth().weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(if (editions.isEmpty()) "لا توجد إصدارات صوتية متاحة حالياً" else "لا توجد نتائج مطابقة")
+                if (editions.isEmpty()) TextButton(onClick = { loadCatalogue() }) { Text("تحديث القائمة") }
+            }
+            else -> LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(visibleEditions, key = { it.identifier }) { edition ->
+                    ReciterEditionCard(
+                        edition = edition,
+                        selected = selectedId == edition.identifier,
+                        onClick = {
+                            scope.launch { preferencesRepository.setPreferredReciter(edition.identifier) }
+                        }
+                    )
+                }
             }
         }
-        DropdownMenu(
-            expanded = reciterExpanded,
-            onDismissRequest = { reciterExpanded = false }
-        ) {
-            reciterChoices.forEach { (id, name) ->
-                DropdownMenuItem(
-                    text = { Text(name) },
-                    onClick = {
-                        reciterExpanded = false
-                        scope.launch { repository.setPreferredReciter(id) }
-                    }
-                )
-            }
-        }
-        Spacer(Modifier.weight(1f))
         Text(
-            "تنبيه: اختيار الرواية يحفظ تفضيلك فقط؛ لا يُتاح التشغيل إلا عند توثيق نص الرواية والتسجيل الصوتي وتوافقهما.",
+            "تُعرض الإصدارات العربية المتاحة بنمط آية بآية. اختيار إصدار يحفظ التفضيل، لكنه لا يثبت وحده الرواية أو الترخيص ولا يضمن أن تشغيله معتمد داخل التطبيق.",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -139,28 +185,36 @@ fun QuranChoicesSettingsScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun RiwayaRow(
-    first: Pair<String, String>,
-    second: Pair<String, String>,
-    selected: String,
-    onSelect: (String) -> Unit
+private fun ReciterEditionCard(
+    edition: AudioReciterEdition,
+    selected: Boolean,
+    onClick: () -> Unit
 ) {
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(
+            containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer
+            else MaterialTheme.colorScheme.surfaceVariant
+        )
     ) {
-        RiwayaChoiceCard(
-            option = first,
-            selected = selected == first.first,
-            modifier = Modifier.weight(1f),
-            onClick = { onSelect(first.first) }
-        )
-        RiwayaChoiceCard(
-            option = second,
-            selected = selected == second.first,
-            modifier = Modifier.weight(1f),
-            onClick = { onSelect(second.first) }
-        )
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    edition.displayName,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                )
+                Text(
+                    edition.identifier,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (selected) Text("✓ محدد", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+        }
     }
 }
 
@@ -172,36 +226,35 @@ private fun RiwayaChoiceCard(
     onClick: () -> Unit
 ) {
     Card(
-        modifier.height(58.dp).clickable(onClick = onClick),
+        modifier = modifier.height(70.dp).clickable(onClick = onClick),
         colors = CardDefaults.cardColors(
             containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer
             else MaterialTheme.colorScheme.surfaceVariant
         )
     ) {
-        BoxlessRiwayaLabel(option.second, selected)
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 5.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                option.second,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                textAlign = TextAlign.Center,
+                maxLines = 2
+            )
+            if (selected) Text("✓ محددة", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+        }
     }
 }
 
-@Composable
-private fun BoxlessRiwayaLabel(name: String, selected: Boolean) {
-    Column(
-        Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 5.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            name,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            textAlign = TextAlign.Center,
-            maxLines = 2
-        )
-        if (selected) {
-            Text(
-                "✓ محددة",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary
-            )
-        }
-    }
+private fun canonicalEditionId(storedId: String): String = when (storedId) {
+    "husary" -> "ar.husary"
+    "minshawi" -> "ar.minshawi"
+    "abdulbasit" -> "ar.abdulbasit"
+    "afasy" -> "ar.alafasy"
+    "muaiqly" -> "ar.mahermuaiqly"
+    "sudais" -> "ar.sudais"
+    else -> storedId
 }
