@@ -58,6 +58,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.quran.app.data.remote.AlQuranCloudRepository
 import com.quran.app.data.remote.CloudAyah
+import com.quran.app.data.remote.CloudSurah
 import com.quran.app.data.preferences.QuranUserPreferences
 import com.quran.app.data.preferences.UserPreferencesRepository
 import kotlinx.coroutines.launch
@@ -122,7 +123,26 @@ fun OnlineFlowScreen(
     val selectedModeTitle = "قراءة واستماع"
     var network by remember { mutableStateOf<NetworkCheck?>(null) }
     var selectedSurah by remember { mutableStateOf<String?>(null) }
+    var selectedSurahNumber by remember { mutableStateOf(1) }
+    var cloudSurahs by remember { mutableStateOf<List<CloudSurah>>(emptyList()) }
+    var loadingSurahs by remember { mutableStateOf(false) }
+    var surahCatalogError by remember { mutableStateOf<String?>(null) }
+    val cloudRepository = remember { AlQuranCloudRepository() }
     var search by remember { mutableStateOf("") }
+
+    LaunchedEffect(stage) {
+        if (stage == OnlineStage.SURAH && cloudSurahs.isEmpty()) {
+            loadingSurahs = true
+            surahCatalogError = null
+            try {
+                cloudSurahs = cloudRepository.getSurahs()
+            } catch (error: Exception) {
+                surahCatalogError = error.message ?: "تعذر تحميل فهرس السور"
+            } finally {
+                loadingSurahs = false
+            }
+        }
+    }
     var selectedRiwaya by remember(savedPreferences.preferredRiwaya) { mutableStateOf(savedPreferences.preferredRiwaya) }
     var selectedReciter by remember(savedPreferences.preferredReciter) { mutableStateOf(savedPreferences.preferredReciter) }
     var showTafsir by remember(savedPreferences.showTafsirByDefault) { mutableStateOf(savedPreferences.showTafsirByDefault) }
@@ -167,8 +187,28 @@ fun OnlineFlowScreen(
             )
             OnlineStage.SURAH -> SurahStep(
                 search = search,
+                surahs = cloudSurahs,
+                loading = loadingSurahs,
+                error = surahCatalogError,
+                onRetry = {
+                    scope.launch {
+                        loadingSurahs = true
+                        surahCatalogError = null
+                        try {
+                            cloudSurahs = cloudRepository.getSurahs()
+                        } catch (error: Exception) {
+                            surahCatalogError = error.message ?: "تعذر تحميل فهرس السور"
+                        } finally {
+                            loadingSurahs = false
+                        }
+                    }
+                },
                 onSearch = { search = it },
-                onSelect = { selectedSurah = it; stage = OnlineStage.RIWAYA }
+                onSelect = {
+                    selectedSurah = it.arabicName
+                    selectedSurahNumber = it.number
+                    stage = OnlineStage.RIWAYA
+                }
             )
             OnlineStage.RIWAYA -> RiwayaStep(
                 selected = selectedRiwaya,
@@ -189,7 +229,7 @@ fun OnlineFlowScreen(
             OnlineStage.READER -> ReaderStep(
                 modeTitle = selectedModeTitle,
                 surah = selectedSurah.orEmpty(),
-                surahNumber = selectedSurah?.let { surahNames.indexOf(it) }?.takeIf { it >= 0 }?.plus(1) ?: 1,
+                surahNumber = selectedSurahNumber,
                 riwaya = riwayat.first { it.id == selectedRiwaya }.title,
                 reciter = reciters.first { it.id == selectedReciter }.name,
                 showTafsir = showTafsir,
@@ -301,10 +341,18 @@ private fun inspectNetwork(context: Context): NetworkCheck {
 }
 
 @Composable
-private fun SurahStep(search: String, onSearch: (String) -> Unit, onSelect: (String) -> Unit) {
+private fun SurahStep(
+    search: String,
+    surahs: List<CloudSurah>,
+    loading: Boolean,
+    error: String?,
+    onRetry: () -> Unit,
+    onSearch: (String) -> Unit,
+    onSelect: (CloudSurah) -> Unit
+) {
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("اختر السورة", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text("ابحث باسم السورة أو اخترها من القائمة المرتبة حسب المصحف.",
+        Text("فهرس السور وأعداد الآيات من AlQuran Cloud.",
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(
             value = search, onValueChange = onSearch, modifier = Modifier.fillMaxWidth(),
@@ -312,22 +360,47 @@ private fun SurahStep(search: String, onSearch: (String) -> Unit, onSelect: (Str
             placeholder = { Text("ابحث باسم السورة") },
             singleLine = true
         )
-        val filtered = surahNames.withIndex().filter { it.value.contains(search.trim(), ignoreCase = true) }
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(9.dp),
-            horizontalArrangement = Arrangement.spacedBy(9.dp)
-        ) {
-            items(filtered) { item ->
-                Card(
-                    Modifier.fillMaxWidth().clickable { onSelect(item.value) },
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        when {
+            loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    CircularProgressIndicator()
+                    Text("جارٍ تحميل فهرس السور")
+                }
+            }
+            error != null -> Column(
+                Modifier.weight(1f).fillMaxWidth(),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text("تعذر تحميل فهرس السور", color = MaterialTheme.colorScheme.error)
+                Text(error, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Button(onClick = onRetry) { Text("إعادة المحاولة") }
+            }
+            else -> {
+                val filtered = surahs.filter {
+                    it.arabicName.contains(search.trim(), ignoreCase = true) ||
+                        it.englishName.contains(search.trim(), ignoreCase = true) ||
+                        it.number.toString() == search.trim()
+                }
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(9.dp),
+                    horizontalArrangement = Arrangement.spacedBy(9.dp)
                 ) {
-                    Column(Modifier.fillMaxWidth().padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("السورة ${item.index + 1}", style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary)
-                        Text(item.value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    items(filtered) { item ->
+                        Card(
+                            Modifier.fillMaxWidth().clickable { onSelect(item) },
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("السورة ${item.number}", style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary)
+                                Text(item.arabicName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text("${item.verseCount} آية", style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
                     }
                 }
             }
