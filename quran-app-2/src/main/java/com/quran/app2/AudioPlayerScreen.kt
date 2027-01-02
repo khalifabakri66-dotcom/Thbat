@@ -49,6 +49,7 @@ fun AudioPlayerScreen(
     var position by remember { mutableLongStateOf(0L) }
     var duration by remember { mutableLongStateOf(0L) }
     var seekPosition by remember { mutableFloatStateOf(0f) }
+    var isSeeking by remember { mutableStateOf(false) }
     var downloading by remember { mutableStateOf(false) }
     var repeatEnabled by remember { mutableStateOf(false) }
 
@@ -76,7 +77,7 @@ fun AudioPlayerScreen(
         try {
             val selectedReciter = withContext(Dispatchers.IO) {
                 QuranAudioRepository.getReciters().firstOrNull { it.id == reciterId }
-                    ?: error("لم يعد هذا القارئ متاحاً في المصدر.")
+                    ?: throw IllegalStateException("لم يعد هذا القارئ متاحاً في المصدر.")
             }
             reciter = selectedReciter
             val audio = withContext(Dispatchers.IO) {
@@ -110,9 +111,7 @@ fun AudioPlayerScreen(
                 isPlaying = player.isPlaying
                 duration = player.duration.takeIf { it > 0 } ?: 0L
                 position = player.currentPosition.coerceAtLeast(0L)
-                if (!seekPosition.isNaN() && duration > 0 && !sliderIsBeingDragged(seekPosition, position, duration)) {
-                    seekPosition = position.toFloat()
-                }
+                if (!isSeeking) seekPosition = position.toFloat()
                 repeatEnabled = player.repeatMode == Player.REPEAT_MODE_ONE
             }
             delay(500)
@@ -158,9 +157,12 @@ fun AudioPlayerScreen(
                     textAlign = TextAlign.Center)
             }
             Slider(
-                value = if (duration > 0) position.toFloat().coerceIn(0f, duration.toFloat()) else 0f,
-                onValueChange = { seekPosition = it },
-                onValueChangeFinished = { controller?.seekTo(seekPosition.toLong()) },
+                value = if (duration > 0) seekPosition.coerceIn(0f, duration.toFloat()) else 0f,
+                onValueChange = { isSeeking = true; seekPosition = it },
+                onValueChangeFinished = {
+                    controller?.seekTo(seekPosition.toLong())
+                    isSeeking = false
+                },
                 valueRange = 0f..(duration.coerceAtLeast(1L).toFloat()),
                 enabled = duration > 0 && !loading
             )
@@ -260,5 +262,3 @@ private fun formatTime(milliseconds: Long): String {
     return String.format(Locale.ROOT, "%02d:%02d", totalSeconds / 60, totalSeconds % 60)
 }
 
-private fun sliderIsBeingDragged(slider: Float, position: Long, duration: Long): Boolean =
-    kotlin.math.abs(slider - position.toFloat()) > 1_500f && duration > 0
