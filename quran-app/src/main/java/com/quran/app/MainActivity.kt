@@ -1,6 +1,7 @@
 package com.quran.app
 
 import android.os.Bundle
+import android.os.SystemClock
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -60,7 +61,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
@@ -83,7 +83,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextAlign
-import kotlinx.coroutines.delay
 import com.quran.app.data.preferences.QuranUserPreferences
 import com.quran.app.data.preferences.ThemeMode
 import com.quran.app.playback.QuranMiniPlayer
@@ -98,7 +97,11 @@ import com.quran.app.ui.theme.QuranTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        val splashScreen = installSplashScreen()
+        val splashStartTime = SystemClock.elapsedRealtime()
+        splashScreen.setKeepOnScreenCondition {
+            SystemClock.elapsedRealtime() - splashStartTime < STARTUP_SPLASH_DURATION_MS
+        }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
@@ -127,7 +130,6 @@ private fun StartupGate() {
     val startupPreferences = remember(context) {
         context.getSharedPreferences("startup_permissions", android.content.Context.MODE_PRIVATE)
     }
-    var splashFinished by rememberSaveable { mutableStateOf(false) }
     var permissionFlowFinished by rememberSaveable {
         mutableStateOf(
             Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
@@ -147,11 +149,6 @@ private fun StartupGate() {
         permissionFlowFinished = true
     }
 
-    LaunchedEffect(Unit) {
-        delay(STARTUP_SPLASH_DURATION_MS)
-        splashFinished = true
-    }
-
     val userPreferencesRepository = remember(context) {
         (context.applicationContext as QuranApplication).container.userPreferencesRepository
     }
@@ -159,7 +156,6 @@ private fun StartupGate() {
         initialValue = QuranUserPreferences()
     )
     val startupScreen = when {
-        !splashFinished -> StartupScreen.SPLASH
         !permissionFlowFinished -> StartupScreen.PERMISSION
         !userPreferences.hasCompletedRiwayaSelection -> StartupScreen.RIWAYA
         !userPreferences.hasCompletedReciterSelection -> StartupScreen.RECITER
@@ -194,7 +190,6 @@ private fun StartupGate() {
         label = "startup_screen_transition"
     ) { targetScreen ->
         when (targetScreen) {
-            StartupScreen.SPLASH -> QuranStartupSplash()
             StartupScreen.PERMISSION -> NotificationPermissionIntro(
                 onRequestPermission = {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -221,51 +216,9 @@ private fun StartupGate() {
     }
 }
 
-private enum class StartupScreen { SPLASH, PERMISSION, RIWAYA, RECITER, TAFSIR, APP }
+private enum class StartupScreen { PERMISSION, RIWAYA, RECITER, TAFSIR, APP }
 
 private const val STARTUP_SPLASH_DURATION_MS = 3_000L
-
-@Composable
-private fun QuranStartupSplash() {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(androidx.compose.ui.graphics.Color(0xFF102C25))
-            .padding(horizontal = 28.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Image(
-                painter = painterResource(R.drawable.quran_launcher_foreground),
-                contentDescription = "مصحف مفتوح داخل محراب",
-                modifier = Modifier.size(124.dp)
-            )
-            Spacer(Modifier.height(26.dp))
-            Text(
-                text = "القرآن الكريم",
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Bold,
-                color = androidx.compose.ui.graphics.Color(0xFFE4C47A)
-            )
-            Spacer(Modifier.height(26.dp))
-            Text(
-                text = "وَمَا فَرَّطْنَا فِي الْكِتَابِ مِن شَيْءٍ",
-                style = MaterialTheme.typography.headlineSmall,
-                color = androidx.compose.ui.graphics.Color(0xFFFFF9E9),
-                textAlign = TextAlign.Center
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = "سورة الأنعام · الآية ٣٨",
-                style = MaterialTheme.typography.bodyMedium,
-                color = androidx.compose.ui.graphics.Color(0xFFE4C47A)
-            )
-        }
-    }
-}
 
 @Composable
 private fun NotificationPermissionIntro(
