@@ -122,6 +122,7 @@ fun OnlineFlowScreen(
     var stage by remember { mutableStateOf(OnlineStage.CONNECTION) }
     val selectedModeTitle = "قراءة واستماع"
     var network by remember { mutableStateOf<NetworkCheck?>(null) }
+    var apiAvailable by remember { mutableStateOf<Boolean?>(null) }
     var selectedSurah by remember { mutableStateOf<String?>(null) }
     var selectedSurahNumber by remember { mutableStateOf(1) }
     var cloudSurahs by remember { mutableStateOf<List<CloudSurah>>(emptyList()) }
@@ -182,7 +183,23 @@ fun OnlineFlowScreen(
         when (stage) {
             OnlineStage.CONNECTION -> ConnectionStep(
                 network = network,
-                onCheck = { network = inspectNetwork(context) },
+                apiAvailable = apiAvailable,
+                onCheck = {
+                    scope.launch {
+                        val status = inspectNetwork(context)
+                        network = status
+                        apiAvailable = false
+                        if (status.validated) {
+                            try {
+                                val catalogue = cloudRepository.getSurahs()
+                                cloudSurahs = catalogue
+                                apiAvailable = catalogue.size == 114
+                            } catch (_: Exception) {
+                                apiAvailable = false
+                            }
+                        }
+                    }
+                },
                 onContinue = { stage = OnlineStage.SURAH }
             )
             OnlineStage.SURAH -> SurahStep(
@@ -278,6 +295,7 @@ fun OnlineFlowScreen(
 @Composable
 private fun ConnectionStep(
     network: NetworkCheck?,
+    apiAvailable: Boolean?,
     onCheck: () -> Unit,
     onContinue: () -> Unit
 ) {
@@ -298,6 +316,12 @@ private fun ConnectionStep(
                 Divider()
                 StatusLine("الوصول إلى الإنترنت", network?.let { if (it.validated) "تم التحقق" else "غير مؤكد" } ?: "بانتظار الفحص")
                 Divider()
+                StatusLine("خادم القرآن AlQuran Cloud", when (apiAvailable) {
+                    true -> "متاح"
+                    false -> "غير متاح"
+                    null -> "بانتظار الاختبار"
+                })
+                Divider()
                 StatusLine("تقدير جودة الشبكة", network?.quality ?: "بانتظار الفحص")
                 if (network != null && network.validated) {
                     Text("تقدير الجودة يعتمد على معلومات الشبكة التي يوفرها Android، وليس اختبار سرعة شاملًا.", 
@@ -306,11 +330,15 @@ private fun ConnectionStep(
             }
         }
         Button(onClick = onCheck, modifier = Modifier.fillMaxWidth()) { Text("فحص الاتصال") }
-        if (network?.validated == true) {
+        if (network?.validated == true && apiAvailable == true) {
             Button(onClick = onContinue, modifier = Modifier.fillMaxWidth()) { Text("متابعة إلى اختيار السورة") }
         } else if (network != null) {
-            Text("تحقق من اتصال Wi-Fi أو بيانات الهاتف ثم أعد الفحص.", color = MaterialTheme.colorScheme.error,
-                textAlign = TextAlign.Center)
+            Text(
+                if (network.validated) "تعذر الوصول إلى خادم القرآن. تحقق من الاتصال ثم أعد الفحص."
+                else "تحقق من اتصال Wi-Fi أو بيانات الهاتف ثم أعد الفحص.",
+                color = MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
