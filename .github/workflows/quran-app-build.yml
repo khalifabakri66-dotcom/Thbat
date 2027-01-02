@@ -1,4 +1,4 @@
-name: Quran App Code Checks and APK
+name: Quran App Release APK
 
 on:
   push:
@@ -8,7 +8,6 @@ on:
       - "settings.gradle.kts"
       - "build.gradle.kts"
       - "gradle.properties"
-      - "docs/QURAN_APP_TEST_PLAN.md"
       - ".github/workflows/quran-app-build.yml"
   pull_request:
     branches: [ "main" ]
@@ -17,7 +16,6 @@ on:
       - "settings.gradle.kts"
       - "build.gradle.kts"
       - "gradle.properties"
-      - "docs/QURAN_APP_TEST_PLAN.md"
       - ".github/workflows/quran-app-build.yml"
   workflow_dispatch:
 
@@ -25,12 +23,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: quran-app-code-checks-${{ github.ref }}
+  group: quran-app-release-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  code-checks-and-apk:
-    name: Android Lint, unit tests and APK
+  release-apk:
+    name: Android Lint, unit tests and Release APK
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
@@ -48,20 +46,20 @@ jobs:
           gradle-version: "8.13"
 
       - name: Run Android Lint
-        run: gradle --no-daemon :quran-app:lintDebug
+        run: gradle --no-daemon :quran-app:lintRelease
 
       - name: Run local unit tests
-        run: gradle --no-daemon :quran-app:testDebugUnitTest
+        run: gradle --no-daemon :quran-app:testReleaseUnitTest
 
-      - name: Assemble debug APK
-        run: gradle --no-daemon :quran-app:assembleDebug
+      - name: Assemble Release APK
+        run: gradle --no-daemon :quran-app:assembleRelease
 
-      - name: Upload debug APK
+      - name: Upload Release APK
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: quran-app-debug
-          path: quran-app/build/outputs/apk/debug/quran-app-debug.apk
+          name: quran-app-release
+          path: quran-app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -69,10 +67,10 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: quran-app-code-check-reports
+          name: quran-app-release-reports
           path: |
-            quran-app/build/reports/lint-results-debug.html
-            quran-app/build/reports/tests/testDebugUnitTest/**
-            quran-app/build/test-results/testDebugUnitTest/**
+            quran-app/build/reports/lint-results-release.html
+            quran-app/build/reports/tests/testReleaseUnitTest/**
+            quran-app/build/test-results/testReleaseUnitTest/**
           if-no-files-found: ignore
           retention-days: 14
