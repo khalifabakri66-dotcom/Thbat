@@ -45,3 +45,29 @@ will use Media3 with a MediaSessionService and the system media notification.
 - تحفظ الملفات في مساحة التطبيق الخاصة `filesDir/offline` ولا تحتاج إلى صلاحية تخزين عامة.
 
 لا تُضاف روابط تنزيل أو بصمات تجريبية. يجب أن يزوّد كتالوج المصادر لاحقاً المدير برابط HTTPS وبصمة SHA-256 موثوقة لكل حزمة قبل إتاحتها للتنزيل.
+
+## Online Quran flow
+
+The online entry opens a full-screen connectivity check first. It checks Android's
+active network capabilities and requires `NET_CAPABILITY_VALIDATED` before allowing
+the user to continue. The displayed network quality is explicitly an estimate based
+on Android's reported downstream bandwidth, not a synthetic speed test.
+
+After connection validation, the user chooses one of the three Quran modes, searches
+or selects a surah, selects one of six requested riwayat, and chooses a preferred
+reciter. The preferred riwaya and reciter are persisted in DataStore and can be changed
+from Settings.
+
+The six riwaya and reciter names are selection metadata only at this stage. Audio previews
+are intentionally disabled until each recording's riwaya, source, completeness and
+licensing have been verified. Likewise, the reader currently exposes the agreed UI
+controls, but real ayah text, tafsir, audio, image sharing and complete-sura download
+remain blocked until trusted content sources and checksums are integrated. No sample
+audio, Quran text, download URL or checksum is fabricated.
+
+Android does not define a general runtime permission named "background download".
+The app displays an in-app explanation before a future download request. The actual
+transfer implementation must select the Android-supported background transfer API
+for the device version and task duration (for example WorkManager for deferrable,
+interruptible work, or a user-initiated data transfer job for eligible longer transfers
+on Android 14+).
