@@ -570,7 +570,7 @@ private fun ReaderStep(
     val repository = remember { AlQuranCloudRepository() }
     val riwayaTextRepository = remember { QuranpediaRiwayaTextRepository() }
     var activeReciterName by remember(reciterId, riwayaId) { mutableStateOf(reciterName) }
-    var quranFontFamily by remember(riwayaId) { mutableStateOf(FontFamily.Default) }
+    var quranFontFamily by remember(riwayaId) { mutableStateOf<FontFamily>(FontFamily.Default) }
     val context = LocalContext.current
     val app = remember(context) { context.applicationContext as QuranApplication }
     val userPreferences by app.container.userPreferencesRepository.preferences.collectAsStateWithLifecycle(
