@@ -207,6 +207,11 @@ class ReciterCatalogueRepository(
                 "duri_abu_amr" -> "duri_an_abu_amr"
                 else -> riwayaId
             }
+            val mushafProbe = requestJson("$quranpediaBaseUrl/v2/surahs/1/ayahs?mushaf=$apiRiwaya")
+                ?: error("تعذر التحقق من مصحف الرواية")
+            val expectedMushafId = mushafProbe.optJSONObject("meta")?.optJSONObject("mushaf")
+                ?.optInt("id", -1) ?: -1
+            require(expectedMushafId > 0) { "هوية مصحف الرواية غير متاحة" }
             val root = requestJson("$quranpediaBaseUrl/v2/reciters?riwayah=$apiRiwaya")
                 ?: error("تعذر تحميل قراء الرواية من Quranpedia")
             val reciters = root.optJSONArray("data") ?: JSONArray()
@@ -217,7 +222,8 @@ class ReciterCatalogueRepository(
                 for (recitationIndex in 0 until recitations.length()) {
                     val item = recitations.optJSONObject(recitationIndex) ?: continue
                     if (item.optString("riwayah") != apiRiwaya ||
-                        item.optString("files") != "surah"
+                        item.optString("files") != "surah" ||
+                        item.optInt("mushaf_id", -1) != expectedMushafId
                     ) continue
                     val recitationId = item.optInt("id", -1)
                     if (recitationId <= 0) continue
