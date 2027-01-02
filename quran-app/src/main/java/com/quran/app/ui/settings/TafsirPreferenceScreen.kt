@@ -75,7 +75,7 @@ fun TafsirPreferenceScreen(
         )
 
         when {
-            state.isLoading -> Column(
+            state.isLoading || (!state.hasLoaded && state.error == null) -> Column(
                 Modifier.fillMaxWidth().weight(1f),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
@@ -197,6 +197,13 @@ fun TafsirPreferenceScreen(
             }
         }
 
+        if (state.error != null && state.editions.isNotEmpty()) {
+            Text(
+                state.error.orEmpty(),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
         Text(
             "اختيار المفسّر لا يغيّر نص الآيات أو الرواية أو القارئ. ويُتحقق من اكتمال التفسير وترقيم الآيات قبل عرضه.",
             style = MaterialTheme.typography.labelSmall,
