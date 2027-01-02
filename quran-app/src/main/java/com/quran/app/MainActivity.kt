@@ -33,19 +33,25 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.quran.app.playback.QuranMiniPlayer
+import com.quran.app.playback.QuranPlaybackController
 import com.quran.app.ui.downloads.DownloadsScreen
 import com.quran.app.ui.online.OnlineFlowScreen
 import com.quran.app.ui.settings.QuranChoicesSettingsScreen
@@ -76,6 +82,14 @@ private fun parentOf(destination: Destination): Destination = when (destination)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun QuranApp() {
+    val context = LocalContext.current
+    val playbackController = remember(context) { QuranPlaybackController(context) }
+    val playbackState by playbackController.state.collectAsState()
+    val saveableStateHolder = rememberSaveableStateHolder()
+    DisposableEffect(playbackController) {
+        onDispose { playbackController.close() }
+    }
+
     var destination by remember { mutableStateOf(Destination.HOME) }
     BackHandler(enabled = destination != Destination.HOME) {
         destination = parentOf(destination)
@@ -93,6 +107,16 @@ private fun QuranApp() {
     }
 
     Scaffold(
+        bottomBar = {
+            if (playbackState.hasMediaItem) {
+                QuranMiniPlayer(
+                    state = playbackState,
+                    onOpen = { destination = Destination.ONLINE_FLOW },
+                    onToggle = { playbackController.togglePlayPause() },
+                    onClose = { playbackController.closePlayback() }
+                )
+            }
+        },
         topBar = {
             if (destination != Destination.HOME && destination != Destination.ONLINE_FLOW) {
                 TopAppBar(
@@ -101,6 +125,7 @@ private fun QuranApp() {
             }
         }
     ) { padding ->
+        saveableStateHolder.SaveableStateProvider(destination.name) {
         when (destination) {
             Destination.HOME -> HomeScreen(
                 Modifier.padding(padding),
@@ -110,7 +135,8 @@ private fun QuranApp() {
             )
             Destination.ONLINE_FLOW -> OnlineFlowScreen(
                 modifier = Modifier.padding(padding),
-                onBack = { destination = Destination.HOME }
+                onBack = { destination = Destination.HOME },
+                playbackController = playbackController
             )
             Destination.PHONE -> DownloadsScreen(Modifier.padding(padding))
             Destination.SETTINGS -> SectionMenu(
@@ -139,6 +165,7 @@ private fun QuranApp() {
                 Modifier.padding(padding), "حول التطبيق",
                 "القرآن الكريم · الإصدار 0.1.0\nتطبيق مستقل داخل مستودع ثبات، بحزمة Android ومعمارية وموارد منفصلة."
             )
+        }
         }
     }
 }
