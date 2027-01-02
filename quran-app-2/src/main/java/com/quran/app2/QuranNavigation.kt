@@ -59,7 +59,8 @@ private object QuranRoutes {
     const val SETTINGS = "settings"
     const val AUDIO_SOURCE_SELECTION = "audio_source_selection"
     const val ONLINE_CHECK = "online_check"
-    const val AUDIO_PLAYER = "audio_player"
+    const val AUDIO_SURAH_SELECTION = "audio_surah_selection"
+    const val AUDIO_PLAYER = "audio_player/{surahNumber}"
     const val LOCAL_AUDIO = "local_audio"
     const val SURAH_SELECTION = "surah_selection"
     const val QURAN_READING = "quran_reading/{surahNumber}"
@@ -131,15 +132,23 @@ fun QuranNavigation(
         composable(QuranRoutes.ONLINE_CHECK) {
             OnlineConnectionScreen(
                 onConnectionAvailable = {
-                    navController.navigate(QuranRoutes.AUDIO_PLAYER) {
+                    navController.navigate(QuranRoutes.AUDIO_SURAH_SELECTION) {
                         popUpTo(QuranRoutes.ONLINE_CHECK) { inclusive = true }
                         launchSingleTop = true
                     }
                 }
             )
         }
-        composable(QuranRoutes.AUDIO_PLAYER) {
-            AudioPlayerScreen()
+        composable(QuranRoutes.AUDIO_SURAH_SELECTION) {
+            SurahSelectionScreen(onSurahSelected = { number ->
+                navController.navigate("audio_player/$number") { launchSingleTop = true }
+            })
+        }
+        composable(
+            route = QuranRoutes.AUDIO_PLAYER,
+            arguments = listOf(navArgument("surahNumber") { type = NavType.IntType })
+        ) { entry ->
+            AudioPlayerScreen(surahNumber = entry.arguments?.getInt("surahNumber") ?: 1)
         }
         composable(QuranRoutes.LOCAL_AUDIO) {
             LocalAudioScreen()
@@ -384,7 +393,7 @@ private fun OnlineConnectionScreen(onConnectionAvailable: () -> Unit) {
 }
 
 @Composable
-private fun AudioPlayerScreen() {
+private fun AudioPlayerScreen(surahNumber: Int) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
             Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
@@ -401,7 +410,7 @@ private fun AudioPlayerScreen() {
                 color = MaterialTheme.colorScheme.onBackground
             )
             Text(
-                "تم الاتصال بالإنترنت بنجاح. صفحة المشغل جاهزة لعرض التلاوات.",
+                "السورة المختارة: ${quranSurahNames.getOrNull(surahNumber - 1) ?: "الفاتحة"}. صفحة المشغل جاهزة لعرض التلاوة.",
                 Modifier.padding(top = 10.dp),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
