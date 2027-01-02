@@ -118,7 +118,9 @@ fun ReciterPreferenceScreen(
     val preferences by preferencesRepository.preferences.collectAsStateWithLifecycle(
         initialValue = QuranUserPreferences()
     )
+    val activeRiwayaId = riwayaId ?: preferences.preferredRiwaya
     val viewModel: ReciterCatalogueViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
+        key = "reciter-catalogue-$activeRiwayaId",
         factory = remember(app) {
             ReciterCatalogueViewModel.Factory(
                 app.container.reciterCatalogueRepository,
@@ -129,7 +131,6 @@ fun ReciterPreferenceScreen(
     val catalogueState by viewModel.uiState.collectAsStateWithLifecycle()
     var search by remember { mutableStateOf("") }
 
-    val activeRiwayaId = riwayaId ?: preferences.preferredRiwaya
     LaunchedEffect(activeRiwayaId) {
         viewModel.loadForRiwaya(activeRiwayaId)
     }
