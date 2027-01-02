@@ -598,12 +598,26 @@ private fun ReaderStep(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         ayahs.forEach { ayah ->
-                            Text(
-                                text = "${ayah.text} ۞ ${ayah.numberInSurah}",
-                                style = MaterialTheme.typography.headlineSmall,
-                                textAlign = TextAlign.Center,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
+                            val isCurrentPlaybackAyah =
+                                playbackState.currentSurahNumber == surahNumber &&
+                                    playbackState.currentVerseNumber == ayah.numberInSurah
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(14.dp),
+                                color = if (isCurrentPlaybackAyah)
+                                    MaterialTheme.colorScheme.primaryContainer
+                                else MaterialTheme.colorScheme.surfaceVariant
+                            ) {
+                                Text(
+                                    text = "${ayah.text} ۞ ${ayah.numberInSurah}",
+                                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    textAlign = TextAlign.Center,
+                                    color = if (isCurrentPlaybackAyah)
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    else MaterialTheme.colorScheme.onSurface
+                                )
+                            }
                         }
                         Text(
                             "المصدر: AlQuran Cloud · الإصدار: quran-uthmani",
