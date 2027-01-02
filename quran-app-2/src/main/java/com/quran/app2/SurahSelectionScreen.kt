@@ -22,7 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
+import org.json.JSONArray
 
 private val quranSurahNames = listOf(
     "الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس",
@@ -51,7 +51,11 @@ fun SurahSelectionScreen(onSurahSelected: (Int) -> Unit) {
     var query by remember { mutableStateOf("") }
     val history = remember {
         mutableStateListOf<String>().apply {
-            addAll(preferences.getStringSet(SEARCH_HISTORY_KEY, emptySet()).orEmpty().toList().sorted())
+            val stored = runCatching {
+                val array = JSONArray(preferences.getString(SEARCH_HISTORY_KEY, "[]"))
+                List(array.length()) { index -> array.getString(index) }
+            }.getOrDefault(emptyList())
+            addAll(stored)
         }
     }
     val filteredSurahs = remember(query) {
@@ -61,7 +65,7 @@ fun SurahSelectionScreen(onSurahSelected: (Int) -> Unit) {
     }
 
     fun persistHistory() {
-        preferences.edit().putStringSet(SEARCH_HISTORY_KEY, history.toSet()).apply()
+        preferences.edit().putString(SEARCH_HISTORY_KEY, JSONArray(history.toList()).toString()).apply()
     }
     fun saveSearch() {
         val value = query.trim()
