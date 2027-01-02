@@ -459,7 +459,7 @@ private fun createQuranShareImage(
     val range = if (ayahs.size == 1) "$surahName - $start" else "$surahName - $start–$end"
     canvas.drawText(range, width / 2f, 1775f, footer)
 
-    val file = File(context.cacheDir, "shared_quran_ayahs.png")
+    val file = File(context.cacheDir, "quran-ayahs-" + System.currentTimeMillis() + ".png")
     FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     bitmap.recycle()
     return FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
