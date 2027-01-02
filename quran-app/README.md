@@ -97,3 +97,17 @@ The selectable reciter list is fail-closed. A recitation appears only after all 
 - AlQuran Cloud does not publish a surah-coverage field, so every surah endpoint is checked against its expected ayah count and every ayah audio URL must be HTTPS. The per-surah ayah URLs are retained in the catalogue entry.
 
 The catalogue retains provider identifiers, names, riwaya, source, raw recitation metadata, and the audio URLs. Incomplete recitations are excluded from the selection list. The catalogue is fetched live when the reciter screen is opened; a persistent offline cache and integration of these new provider URLs into the playback/download pipeline remain separate follow-up work.
+
+
+## Riwaya-aware reader and audio playback
+
+The online reader now follows the saved riwaya and recitation selection:
+
+- Hafs text and ayah-by-ayah audio are loaded from AlQuran Cloud.
+- Shubah, Warsh, Qalun, al-Duri 'an Abi Amr, and al-Susi text are loaded from Quranpedia using the matching mushaf parameter. The returned mushaf identity and its Hafs ayah cross-reference are validated before display.
+- The Quranpedia mushaf font URL is loaded and cached for the selected non-Hafs riwaya; the source text is displayed unchanged.
+- A selected Quranpedia audio edition is accepted only when its explicit riwaya and mushaf ID match the displayed text. Its surah audio file is split into ayah clips using the provider's timing data. Repeated ayah passages are retained in heard order.
+- Hafs playback continues to use AlQuran Cloud's per-ayah audio URLs. The app applies the explicitly selected Hafs provider policy while acknowledging that AlQuran Cloud's edition metadata does not itself expose a riwaya field.
+- The playback controller rejects playlists that mix reciters, riwayat, or providers.
+
+A provider's public API usage policy is not treated as permission to mirror or redistribute recordings. Offline audio downloads remain disabled for these newly connected provider URLs until source-specific download rights and integrity metadata are confirmed.
