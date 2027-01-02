@@ -13,14 +13,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cloud
@@ -57,13 +53,7 @@ private object QuranRoutes {
     const val HOME = "home"
     const val SETTINGS = "settings"
     const val ONLINE_CHECK = "online_check"
-    const val RIWAYAT = "riwayat"
 }
-
-private val quranRiwayat = listOf(
-    "حفص عن عاصم", "شعبة عن عاصم", "ورش عن نافع",
-    "قالون عن نافع", "الدوري عن أبي عمرو", "السوسي عن أبي عمرو"
-)
 
 @Composable
 fun QuranNavigation(
@@ -119,14 +109,8 @@ fun QuranNavigation(
             )
         }
         composable(QuranRoutes.ONLINE_CHECK) {
-            OnlineConnectionScreen {
-                navController.navigate(QuranRoutes.RIWAYAT) {
-                    popUpTo(QuranRoutes.ONLINE_CHECK) { inclusive = true }
-                    launchSingleTop = true
-                }
-            }
+            OnlineConnectionScreen()
         }
-        composable(QuranRoutes.RIWAYAT) { RiwayatSelectionScreen() }
     }
 }
 
@@ -179,7 +163,7 @@ private fun HomeTile(
 }
 
 @Composable
-private fun OnlineConnectionScreen(onConnected: () -> Unit) {
+private fun OnlineConnectionScreen() {
     val context = LocalContext.current
     var retryKey by remember { mutableIntStateOf(0) }
     var isChecking by remember { mutableStateOf(true) }
@@ -188,10 +172,8 @@ private fun OnlineConnectionScreen(onConnected: () -> Unit) {
     LaunchedEffect(retryKey) {
         isChecking = true
         isConnected = false
-        val connected = withContext(Dispatchers.IO) { hasValidatedInternet(context) }
-        isConnected = connected
+        isConnected = withContext(Dispatchers.IO) { hasValidatedInternet(context) }
         isChecking = false
-        if (connected) onConnected()
     }
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -201,21 +183,31 @@ private fun OnlineConnectionScreen(onConnected: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            if (isChecking) {
-                CircularProgressIndicator(Modifier.size(66.dp), strokeWidth = 5.dp)
-                Icon(Icons.Filled.Wifi, "جارٍ فحص الاتصال", Modifier.padding(top = 18.dp).size(30.dp))
-                Text("جارٍ التحقق من الاتصال بالإنترنت",
-                    Modifier.padding(top = 14.dp), style = MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center)
-            } else if (!isConnected) {
-                Icon(Icons.Filled.WifiOff, "لا يوجد اتصال بالإنترنت",
-                    Modifier.size(76.dp), tint = MaterialTheme.colorScheme.error)
-                Text("تعذّر الاتصال بالإنترنت", Modifier.padding(top = 18.dp),
-                    style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.error)
-                Text("تحقق من اتصالك ثم أعد المحاولة.",
-                    Modifier.padding(top = 8.dp, bottom = 20.dp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-                Button(onClick = { retryKey++ }) { Text("إعادة المحاولة") }
+            when {
+                isChecking -> {
+                    CircularProgressIndicator(Modifier.size(66.dp), strokeWidth = 5.dp)
+                    Icon(Icons.Filled.Wifi, "جارٍ فحص الاتصال", Modifier.padding(top = 18.dp).size(30.dp))
+                    Text("جارٍ التحقق من الاتصال بالإنترنت",
+                        Modifier.padding(top = 14.dp), style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center)
+                }
+                isConnected -> {
+                    Icon(Icons.Filled.Wifi, "متصل بالإنترنت",
+                        Modifier.size(76.dp), tint = MaterialTheme.colorScheme.primary)
+                    Text("الاتصال بالإنترنت متاح",
+                        Modifier.padding(top = 18.dp), style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.primary)
+                }
+                else -> {
+                    Icon(Icons.Filled.WifiOff, "لا يوجد اتصال بالإنترنت",
+                        Modifier.size(76.dp), tint = MaterialTheme.colorScheme.error)
+                    Text("تعذّر الاتصال بالإنترنت", Modifier.padding(top = 18.dp),
+                        style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.error)
+                    Text("تحقق من اتصالك ثم أعد المحاولة.",
+                        Modifier.padding(top = 8.dp, bottom = 20.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                    Button(onClick = { retryKey++ }) { Text("إعادة المحاولة") }
+                }
             }
             Text("وَاصْبِرْ وَمَا صَبْرُكَ إِلَّا بِاللَّهِ",
                 Modifier.padding(top = 38.dp), style = MaterialTheme.typography.titleLarge,
@@ -233,42 +225,4 @@ private fun hasValidatedInternet(context: Context): Boolean {
     val capabilities = manager.getNetworkCapabilities(network) ?: return false
     return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
         capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
-}
-
-@Composable
-private fun RiwayatSelectionScreen() {
-    var selectedRiwaya by remember { mutableStateOf<String?>(null) }
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
-            .padding(horizontal = 18.dp, vertical = 24.dp)) {
-            Text("اختر الرواية", Modifier.fillMaxWidth().padding(bottom = 20.dp),
-                style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2), modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(quranRiwayat) { riwaya ->
-                    val selected = selectedRiwaya == riwaya
-                    Card(
-                        onClick = { selectedRiwaya = riwaya },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor =
-                            if (selected) MaterialTheme.colorScheme.primaryContainer
-                            else MaterialTheme.colorScheme.surfaceVariant),
-                        elevation = CardDefaults.cardElevation(if (selected) 3.dp else 1.dp)
-                    ) {
-                        Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 24.dp),
-                            contentAlignment = Alignment.Center) {
-                            Text(riwaya, style = MaterialTheme.typography.titleMedium,
-                                textAlign = TextAlign.Center,
-                                color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
-                                else MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                }
-            }
-        }
-    }
 }
