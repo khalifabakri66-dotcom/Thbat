@@ -142,7 +142,7 @@ private fun QuranApp() {
             )
             Destination.SOURCES -> PlaceholderScreen(
                 Modifier.padding(padding), "مصادر المحتوى",
-                "تعرض هذه الصفحة مصادر النص القرآني والتفسير والتلاوات ومعلومات التوثيق والترخيص."
+                "مصدر فهرس السور والنص المتصل حالياً: AlQuran Cloud (quran-uthmani). التفسير الميسر والتلاوات والتنزيل الكامل لن تُعرض كخدمات متاحة حتى نتحقق من إصداراتها ومصادرها وحقوق استخدامها ونربطها فعلياً."
             )
             Destination.ABOUT -> PlaceholderScreen(
                 Modifier.padding(padding), "حول التطبيق",
