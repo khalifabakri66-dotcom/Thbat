@@ -14,6 +14,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -322,7 +324,9 @@ private fun SectionMenu(
     onSelect: (Int) -> Unit
 ) {
     Column(
-        modifier.fillMaxSize().padding(18.dp),
+        modifier.fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         items.forEachIndexed { index, item ->
@@ -334,7 +338,7 @@ private fun SectionMenu(
                 label = "section-card-press"
             )
             Card(
-                Modifier.fillMaxWidth().weight(1f)
+                Modifier.fillMaxWidth().height(72.dp)
                     .graphicsLayer { scaleX = scale; scaleY = scale }
                     .clickable(
                         interactionSource = interaction,
