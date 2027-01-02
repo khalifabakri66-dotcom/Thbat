@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -55,7 +58,7 @@ import com.quran.app.ui.theme.QuranTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { QuranTheme { QuranApp() } }
+        setContent { CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { QuranTheme { QuranApp() } } }
     }
 }
 
@@ -65,7 +68,6 @@ private enum class Destination { HOME, ONLINE, PHONE, SETTINGS, READ_ONLY, READ_
 @Composable
 private fun QuranApp() {
     var destination by remember { mutableStateOf(Destination.HOME) }
-    var selectedMode by remember { mutableStateOf(Destination.READ_ONLY) }
 
     val title = when (destination) {
         Destination.HOME -> "القرآن الكريم"
@@ -81,7 +83,7 @@ private fun QuranApp() {
     }
 
     Scaffold(
-        contentWindowInsets = WindowInsets(0),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             if (destination != Destination.HOME) {
                 TopAppBar(
@@ -94,7 +96,7 @@ private fun QuranApp() {
                                     Destination.READ_ONLY, Destination.READ_LISTEN, Destination.LISTEN_ONLY -> Destination.ONLINE
                                     Destination.APPEARANCE, Destination.SOURCES, Destination.ABOUT -> Destination.SETTINGS
                                     else -> Destination.HOME
-                                }.let { it }
+                                }
                             }.padding(horizontal = 16.dp),
                             color = MaterialTheme.colorScheme.primary
                         )
