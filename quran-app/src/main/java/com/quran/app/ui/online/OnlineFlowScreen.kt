@@ -22,7 +22,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.Mic
@@ -183,10 +182,6 @@ fun OnlineFlowScreen(
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
         if (stage != OnlineStage.CONNECTION) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            TextButton(onClick = handleFlowBack) {
-                Icon(Icons.Rounded.ArrowBack, contentDescription = "رجوع")
-                Text("رجوع")
-            }
             Spacer(Modifier.weight(1f))
             Text(
                 when (stage) {
