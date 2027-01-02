@@ -2,12 +2,15 @@ package com.quran.app.playback
 
 import android.content.ComponentName
 import android.content.Context
+import android.os.Bundle
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
+import com.quran.app.domain.model.VerifiedAudioTrack
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,6 +31,8 @@ class QuranPlaybackController(context: Context) : Player.Listener, AutoCloseable
     private var controller: MediaController? = null
     @Volatile
     private var pendingMediaItem: MediaItem? = null
+    @Volatile
+    private var pendingPlaylist: List<MediaItem>? = null
 
     init {
         val token = SessionToken(
@@ -42,7 +47,12 @@ class QuranPlaybackController(context: Context) : Player.Listener, AutoCloseable
                     controller = connected
                     connected.addListener(this)
                     publish(connected)
-                    pendingMediaItem?.let { item ->
+                    pendingPlaylist?.let { items ->
+                        pendingPlaylist = null
+                        connected.setMediaItems(items, true)
+                        connected.prepare()
+                        connected.play()
+                    } ?: pendingMediaItem?.let { item ->
                         pendingMediaItem = null
                         startVerifiedItem(connected, item)
                     }
@@ -70,6 +80,54 @@ class QuranPlaybackController(context: Context) : Player.Listener, AutoCloseable
         current.play()
     }
 
+    /**
+     * Plays a complete, ordered ayah playlist. The caller must provide tracks
+     * carrying riwaya and licence evidence; unverified CDN candidates are not accepted.
+     */
+    fun playVerifiedSurah(
+        tracks: List<VerifiedAudioTrack>,
+        surahName: String,
+        riwayaName: String
+    ) {
+        require(tracks.isNotEmpty())
+        val first = tracks.first()
+        require(tracks.all { it.surahNumber == first.surahNumber })
+        require(tracks.map { it.verseNumber } == (1..tracks.size).toList())
+        require(tracks.map { it.globalAyahNumber }.zipWithNext().all { (a, b) -> b == a + 1 })
+        require(tracks.all { it.reciterId == first.reciterId && it.riwayaId == first.riwayaId })
+        val items = tracks.map { track ->
+            val extras = Bundle().apply {
+                putInt("quran.surah_number", track.surahNumber)
+                putInt("quran.verse_number", track.verseNumber)
+                putInt("quran.global_ayah_number", track.globalAyahNumber)
+                putString("quran.reciter_id", track.reciterId)
+                putString("quran.riwaya_id", track.riwayaId)
+                putString("quran.source_id", track.sourceId)
+            }
+            MediaItem.Builder()
+                .setMediaId("quran:${track.surahNumber}:${track.verseNumber}")
+                .setUri(track.audioUrl)
+                .setMediaMetadata(
+                    MediaMetadata.Builder()
+                        .setTitle("$surahName · الآية ${track.verseNumber}")
+                        .setArtist(track.reciterName)
+                        .setAlbumTitle(riwayaName)
+                        .setExtras(extras)
+                        .build()
+                )
+                .build()
+        }
+        val current = controller
+        if (current == null) {
+            // Controller connection is asynchronous. Keep only a validated playlist.
+            pendingPlaylist = items
+            return
+        }
+        current.setMediaItems(items, true)
+        current.prepare()
+        current.play()
+    }
+
     fun togglePlayPause() {
         val current = controller ?: return
         if (current.isPlaying) {
@@ -88,6 +146,7 @@ class QuranPlaybackController(context: Context) : Player.Listener, AutoCloseable
 
     fun closePlayback() {
         pendingMediaItem = null
+        pendingPlaylist = null
         controller?.run {
             pause()
             clearMediaItems()
@@ -114,12 +173,16 @@ class QuranPlaybackController(context: Context) : Player.Listener, AutoCloseable
             subtitle = metadata.artist?.toString().orEmpty(),
             currentPositionMs = player.currentPosition.coerceAtLeast(0L),
             durationMs = duration,
-            playbackState = player.playbackState
+            playbackState = player.playbackState,
+            currentSurahNumber = player.currentMediaItem?.mediaMetadata?.extras?.getInt("quran.surah_number") ?: 0,
+            currentVerseNumber = player.currentMediaItem?.mediaMetadata?.extras?.getInt("quran.verse_number") ?: 0,
+            currentGlobalAyahNumber = player.currentMediaItem?.mediaMetadata?.extras?.getInt("quran.global_ayah_number") ?: 0
         )
     }
 
     override fun close() {
         pendingMediaItem = null
+        pendingPlaylist = null
         controller?.removeListener(this)
         controller = null
         MediaController.releaseFuture(controllerFuture)
@@ -136,5 +199,8 @@ data class PlaybackSnapshot(
     val subtitle: String = "",
     val currentPositionMs: Long = 0L,
     val durationMs: Long = 0L,
-    val playbackState: Int = Player.STATE_IDLE
+    val playbackState: Int = Player.STATE_IDLE,
+    val currentSurahNumber: Int = 0,
+    val currentVerseNumber: Int = 0,
+    val currentGlobalAyahNumber: Int = 0
 )
