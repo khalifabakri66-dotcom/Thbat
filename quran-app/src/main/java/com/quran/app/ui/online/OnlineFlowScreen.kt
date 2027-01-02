@@ -64,6 +64,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.quran.app.data.remote.AlQuranCloudRepository
+import com.quran.app.data.remote.AlQuranCloudAudioRepository
+import com.quran.app.data.remote.ExpectedAyah
+import com.quran.app.data.remote.QuranAudioEditionPolicy
 import com.quran.app.data.remote.CloudAyah
 import com.quran.app.data.remote.CloudSurah
 import com.quran.app.data.preferences.QuranUserPreferences
@@ -285,6 +288,9 @@ fun OnlineFlowScreen(
                 surah = selectedSurah.orEmpty(),
                 surahNumber = selectedSurahNumber,
                 riwaya = riwayat.first { it.id == selectedRiwaya }.title,
+                riwayaId = selectedRiwaya,
+                reciterId = selectedReciter,
+                reciterName = reciters.firstOrNull { it.id == selectedReciter }?.name.orEmpty(),
                 showTafsir = showTafsir,
                 onToggleTafsir = { showTafsir = !showTafsir },
                 onDownload = { showDownloadConsent = true },
@@ -531,6 +537,9 @@ private fun ReaderStep(
     surah: String,
     surahNumber: Int,
     riwaya: String,
+    riwayaId: String,
+    reciterId: String,
+    reciterName: String,
     showTafsir: Boolean,
     onToggleTafsir: () -> Unit,
     onDownload: () -> Unit,
@@ -539,19 +548,55 @@ private fun ReaderStep(
 ) {
     val playbackState by playbackController.state.collectAsState()
     val repository = remember { AlQuranCloudRepository() }
+    val audioRepository = remember { AlQuranCloudAudioRepository() }
     var ayahs by remember(surahNumber) { mutableStateOf<List<CloudAyah>>(emptyList()) }
     var loadingAyahs by remember(surahNumber) { mutableStateOf(true) }
     var ayahError by remember(surahNumber) { mutableStateOf<String?>(null) }
+    var audioTracks by remember(surahNumber, reciterId, riwayaId) {
+        mutableStateOf(emptyList<com.quran.app.domain.model.VerifiedAudioTrack>())
+    }
+    var loadingAudio by remember(surahNumber, reciterId, riwayaId) { mutableStateOf(false) }
+    var audioError by remember(surahNumber, reciterId, riwayaId) { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(surahNumber) {
+    LaunchedEffect(surahNumber, reciterId, riwayaId) {
         loadingAyahs = true
+        loadingAudio = false
         ayahError = null
+        audioError = null
+        audioTracks = emptyList()
         try {
-            ayahs = repository.getSurahText(surahNumber)
+            val loadedAyahs = repository.getSurahText(surahNumber)
+            ayahs = loadedAyahs
+            loadingAyahs = false
+
+            loadingAudio = true
+            val editionId = QuranAudioEditionPolicy.editionIdFor(reciterId, riwayaId)
+                ?: error("لا يوجد تسجيل موثق للقارئ والرواية المختارين")
+            val candidates = audioRepository.getSurahAudioCandidates(
+                surahNumber = surahNumber,
+                expectedAyahs = loadedAyahs.map {
+                    ExpectedAyah(it.numberInSurah, it.globalNumber)
+                },
+                editionId = editionId
+            )
+            val verified = QuranAudioEditionPolicy.toVerifiedTracks(
+                candidates = candidates,
+                reciterId = reciterId,
+                riwayaId = riwayaId
+            )
+            require(verified.size == loadedAyahs.size) {
+                "لم يكتمل ربط جميع آيات السورة بالتسجيل"
+            }
+            audioTracks = verified
         } catch (error: Exception) {
-            ayahError = error.message ?: "تعذر تحميل نص السورة"
+            if (ayahs.isEmpty()) {
+                ayahError = error.message ?: "تعذر تحميل نص السورة"
+            } else {
+                audioError = error.message ?: "تعذر التحقق من تسجيل السورة"
+            }
         } finally {
             loadingAyahs = false
+            loadingAudio = false
         }
     }
 
@@ -654,18 +699,40 @@ private fun ReaderStep(
                         verticalAlignment = Alignment.CenterVertically) {
                         TextButton(onClick = {}, enabled = false) { Text("السابق") }
                         OutlinedButton(
-                            onClick = { playbackController.togglePlayPause() },
-                            enabled = playbackState.hasMediaItem
+                            onClick = {
+                                if (playbackState.currentSurahNumber == surahNumber &&
+                                    playbackState.hasMediaItem
+                                ) {
+                                    playbackController.togglePlayPause()
+                                } else {
+                                    playbackController.playVerifiedSurah(
+                                        tracks = audioTracks,
+                                        surahName = surah,
+                                        riwayaName = riwaya
+                                    )
+                                }
+                            },
+                            enabled = !loadingAudio && audioTracks.size == ayahs.size && ayahs.isNotEmpty()
                         ) {
-                            Text(if (playbackState.isPlaying) "إيقاف مؤقت" else "تشغيل")
+                            Text(
+                                if (playbackState.currentSurahNumber == surahNumber &&
+                                    playbackState.isPlaying
+                                ) "إيقاف مؤقت" else "تشغيل"
+                            )
                         }
                         TextButton(onClick = {}, enabled = false) { Text("التالي") }
                     }
                     Text(
-                        if (playbackState.hasMediaItem) "التلاوة متصلة بخدمة التشغيل في Android."
-                        else "لا توجد حالياً تلاوة موثوقة ومكتملة لهذه السورة والرواية والقارئ؛ لن نشغّل تسجيلاً غير متحقق منه.",
+                        when {
+                            loadingAudio -> "جارٍ التحقق من تسجيلات $reciterName وربط كل آية بالتسجيل المطابق…"
+                            audioTracks.size == ayahs.size && ayahs.isNotEmpty() ->
+                                "اكتمل التحقق من ${audioTracks.size} مقطعاً صوتياً متتابعاً · $reciterName · $riwaya"
+                            audioError != null -> audioError.orEmpty()
+                            else -> "لا يتوفر تسجيل مكتمل ومتحقق لهذه السورة؛ لن نشغّل تسجيلاً ناقصاً أو غير مطابق."
+                        },
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (audioError != null) MaterialTheme.colorScheme.error
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                 }
             }
