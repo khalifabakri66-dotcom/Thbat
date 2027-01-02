@@ -63,3 +63,7 @@ Do not ship placeholder Quran text as real scripture. Before enabling content:
 - The playback controller accepts only a complete ordered playlist of evidence-bearing tracks. Each Media3 item carries surah/ayah metadata, so the visible ayah follows actual item transitions rather than an estimated timer.
 - No guessed audio URL, cross-riwaya fallback, placeholder recording, or incomplete surah playlist is permitted.
 - Current implementation status: Quran Cloud per-ayah audio discovery, structural validation, Hafs policy mapping and Media3 playlist plumbing are implemented. Device playback, network-failure behavior and each edition's actual content still require runtime tests on Android devices before release.
+
+## Saved reciter and riwaya behavior
+
+The online surah list is the only repeated selection step. Opening a surah uses the saved preferred riwaya and reciter automatically; the app does not reopen the riwaya or reciter picker for each surah. Both preferences are changed from Settings only. Android Back from the reading screen returns directly to the surah list.
