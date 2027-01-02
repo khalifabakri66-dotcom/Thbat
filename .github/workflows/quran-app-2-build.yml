@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   build:
-    name: Lint, unit tests and debug APK
+    name: Lint, tests and release APK
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -39,16 +39,16 @@ jobs:
         with:
           gradle-version: "8.13"
       - name: Android lint
-        run: gradle --no-daemon :quran-app-2:lintDebug
+        run: gradle --no-daemon :quran-app-2:lintRelease
       - name: Unit tests
-        run: gradle --no-daemon :quran-app-2:testDebugUnitTest
-      - name: Build debug APK
-        run: gradle --no-daemon :quran-app-2:assembleDebug
-      - name: Upload debug APK
+        run: gradle --no-daemon :quran-app-2:testReleaseUnitTest
+      - name: Build optimized release APK
+        run: gradle --no-daemon :quran-app-2:assembleRelease
+      - name: Upload release APK
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: quran-app-2-debug
-          path: quran-app-2/build/outputs/apk/debug/quran-app-2-debug.apk
+          name: quran-app-2-release
+          path: quran-app-2/build/outputs/apk/release/quran-app-2-release.apk
           if-no-files-found: error
           retention-days: 30
