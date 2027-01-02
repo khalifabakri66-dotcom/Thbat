@@ -42,6 +42,10 @@ class AppDownloadWorker(appContext: Context, params: WorkerParameters) : Corouti
             check(connection!!.url.protocol == "https") { "رفض التحويل إلى اتصال غير آمن" }
             val code = connection!!.responseCode
             check(code == HttpURLConnection.HTTP_OK || code == HttpURLConnection.HTTP_PARTIAL) { "HTTP $code" }
+            if (code == HttpURLConnection.HTTP_PARTIAL) {
+                val rangeStart = connection!!.getHeaderField("Content-Range")?.substringAfter("bytes ")?.substringBefore("-")?.toLongOrNull()
+                check(rangeStart == offset) { "استجابة الاستكمال لا تطابق موضع الملف الجزئي" }
+            }
             val total = if (code == HttpURLConnection.HTTP_PARTIAL)
                 connection!!.getHeaderField("Content-Range")?.substringAfterLast('/')?.toLongOrNull() ?: -1L
             else if (connection!!.contentLengthLong > 0) connection!!.contentLengthLong + offset else item.expectedBytes
@@ -63,6 +67,7 @@ class AppDownloadWorker(appContext: Context, params: WorkerParameters) : Corouti
                     }
                 }
             }
+            check(total <= 0L || part.length() == total) { "اكتمل الاتصال قبل اكتمال الملف" }
             registry.update(id) { it.copy(status = DownloadStatus.VERIFYING, downloadedBytes = part.length()) }
             val digest = MessageDigest.getInstance("SHA-256")
             part.inputStream().buffered().use { input ->
