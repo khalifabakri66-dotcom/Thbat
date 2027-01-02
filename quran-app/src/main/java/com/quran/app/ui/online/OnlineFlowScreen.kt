@@ -79,6 +79,7 @@ import com.quran.app.data.remote.AlQuranCloudRepository
 import com.quran.app.data.remote.AlQuranCloudAudioRepository
 import com.quran.app.data.remote.ExpectedAyah
 import com.quran.app.data.remote.QuranAudioEditionPolicy
+import com.quran.app.data.remote.QuranpediaRiwayaTextRepository
 import com.quran.app.data.remote.CloudAyah
 import com.quran.app.data.remote.CloudSurah
 import com.quran.app.data.preferences.QuranUserPreferences
@@ -100,7 +101,12 @@ private data class RiwayaOption(val id: String, val title: String, val narrator:
 private data class ReciterOption(val id: String, val name: String)
 
 private val riwayat = listOf(
-    RiwayaOption("hafs", "حفص عن عاصم", "حفص بن سليمان")
+    RiwayaOption("hafs", "حفص عن عاصم", "حفص بن سليمان"),
+    RiwayaOption("shuba", "شعبة عن عاصم", "شعبة بن عياش"),
+    RiwayaOption("warsh", "ورش عن نافع", "ورش بن سعيد"),
+    RiwayaOption("qaloon", "قالون عن نافع", "قالون بن عيسى"),
+    RiwayaOption("duri_abu_amr", "الدوري عن أبي عمرو", "الدوري"),
+    RiwayaOption("susi", "السوسي عن أبي عمرو", "السوسي")
 )
 
 private val reciters = listOf(
@@ -562,6 +568,8 @@ private fun ReaderStep(
     val playbackState by playbackController.state.collectAsStateWithLifecycle()
     val repository = remember { AlQuranCloudRepository() }
     val audioRepository = remember { AlQuranCloudAudioRepository() }
+    val riwayaTextRepository = remember { QuranpediaRiwayaTextRepository() }
+    var activeReciterName by remember(reciterId, riwayaId) { mutableStateOf(reciterName) }
     val context = LocalContext.current
     val app = remember(context) { context.applicationContext as QuranApplication }
     val userPreferences by app.container.userPreferencesRepository.preferences.collectAsStateWithLifecycle(
@@ -631,29 +639,28 @@ private fun ReaderStep(
         audioError = null
         audioTracks = emptyList()
         try {
-            val loadedAyahs = repository.getSurahText(surahNumber)
+            val loadedAyahs = if (riwayaId == "hafs") {
+                repository.getSurahText(surahNumber)
+            } else {
+                riwayaTextRepository.getSurahText(surahNumber, riwayaId)
+            }
             ayahs = loadedAyahs
             loadingAyahs = false
 
             loadingAudio = true
-            val editionId = QuranAudioEditionPolicy.editionIdFor(reciterId, riwayaId)
-                ?: error("لا يوجد تسجيل موثق للقارئ والرواية المختارين")
-            val candidates = audioRepository.getSurahAudioCandidates(
+            val verified = app.container.reciterCatalogueRepository.getVerifiedSurahTracks(
+                riwayaId = riwayaId,
+                selectedEditionId = reciterId,
                 surahNumber = surahNumber,
                 expectedAyahs = loadedAyahs.map {
-                    ExpectedAyah(it.numberInSurah, it.globalNumber)
-                },
-                editionId = editionId
-            )
-            val verified = QuranAudioEditionPolicy.toVerifiedTracks(
-                candidates = candidates,
-                reciterId = reciterId,
-                riwayaId = riwayaId
+                    ExpectedAyah(it.numberInSurah, it.globalNumber, it.mushafId)
+                }
             )
             require(verified.size == loadedAyahs.size) {
                 "لم يكتمل ربط جميع آيات السورة بالتسجيل"
             }
             audioTracks = verified
+            activeReciterName = verified.firstOrNull()?.reciterName ?: reciterName
         } catch (error: Exception) {
             if (ayahs.isEmpty()) {
                 ayahError = error.message ?: "تعذر تحميل نص السورة"
@@ -854,6 +861,8 @@ private fun ReaderStep(
                     containerColor = MaterialTheme.colorScheme.secondaryContainer
                 )) {
                     Column(Modifier.fillMaxWidth().padding(12.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val selectedAyah = ayahs.firstOrNull { it.numberInSurah == selectedVerseNumber }
+                        val tafsirVerseNumber = selectedAyah?.hafsVerseNumber ?: selectedVerseNumber
                         Text("${userPreferences.preferredTafsirName} · الآية $selectedVerseNumber", fontWeight = FontWeight.Bold)
                         when {
                             tafsirState.isLoading -> Row(
@@ -863,8 +872,8 @@ private fun ReaderStep(
                                 CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                                 Text("جارٍ تحميل التفسير من AlQuran Cloud")
                             }
-                            tafsirState.verses[selectedVerseNumber] != null -> {
-                                Text(tafsirState.verses.getValue(selectedVerseNumber).text,
+                            tafsirState.verses[tafsirVerseNumber] != null -> {
+                                Text(tafsirState.verses.getValue(tafsirVerseNumber).text,
                                     style = MaterialTheme.typography.bodyLarge)
                                 Text(
                                     if (tafsirState.fromCache) "مصدر محفوظ على الجهاز · AlQuran Cloud"
@@ -923,7 +932,7 @@ private fun ReaderStep(
                             loadingAudio -> "جارٍ التحقق من تسجيلات $reciterName…"
                             playbackState.errorMessage.isNotBlank() -> playbackState.errorMessage
                             audioTracks.size == ayahs.size && ayahs.isNotEmpty() ->
-                                "$reciterName · $riwaya · ${audioTracks.size} آية"
+                                "$activeReciterName · $riwaya · ${audioTracks.size} آية"
                             audioError != null -> audioError.orEmpty()
                             else -> "لا يتوفر تسجيل مكتمل ومتحقق لهذه السورة."
                         },
