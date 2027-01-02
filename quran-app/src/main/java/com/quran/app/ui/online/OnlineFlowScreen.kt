@@ -4,6 +4,13 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -197,7 +204,15 @@ fun OnlineFlowScreen(
         }
         }
 
-        when (stage) {
+        AnimatedContent(
+            targetState = stage,
+            transitionSpec = {
+                (fadeIn(tween(200)) + slideInHorizontally(tween(240)) { it / 16 }) togetherWith
+                    (fadeOut(tween(150)) + slideOutHorizontally(tween(200)) { -it / 20 })
+            },
+            label = "online-flow-stage"
+        ) { currentStage ->
+        when (currentStage) {
             OnlineStage.CONNECTION -> ConnectionStep(
                 checking = checkingConnection,
                 failed = !checkingConnection && network != null &&
@@ -276,6 +291,7 @@ fun OnlineFlowScreen(
                 onShare = { notice = "ستتاح مشاركة الآيات كصورة بعد ربط نص قرآني موثّق وعرضه في الشاشة." },
                 playbackController = playbackController
             )
+        }
         }
     }
 
