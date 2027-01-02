@@ -1,0 +1,13 @@
+{
+  "key": "susi",
+  "name": "السوسي عن أبي عمرو",
+  "sourceProject": "quran-ws/quran-text",
+  "sourceVersion": "1.0.1",
+  "edition": "susi-kfgqpc-1437",
+  "printYear": "1437H",
+  "ayahCount": 6217,
+  "format": "json",
+  "downloadUrl": "https://cdn.quran.ws/text/v1.0.1/mushafs/susi-kfgqpc-1437.json",
+  "checksumSource": "https://cdn.quran.ws/text/v1.0.1/manifest.json",
+  "status": "source_registered_text_file_not_yet_bundled"
+}
