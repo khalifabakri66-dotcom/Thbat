@@ -35,6 +35,7 @@ object QuranAudioRepository {
         val name: String,
         val provider: Provider,
         val editionIdentifier: String? = null,
+        val searchName: String? = null
     )
 
     data class AudioSegment(
@@ -55,7 +56,7 @@ object QuranAudioRepository {
 
     /**
      * Loads the reciter catalogue from AlQuran Cloud first.
-     * If unavailable, it tries MP3Quran and then Quran Foundation.
+     * If unavailable, it tries MP3Quran and then Quran-API / EveryAyah.
      */
     suspend fun getReciters(): List<Reciter> = withContext(Dispatchers.IO) {
         val errors = mutableListOf<String>()
@@ -87,8 +88,8 @@ object QuranAudioRepository {
 
             val attempts = listOf<() -> SurahAudio>(
                 { fetchFromAlQuranCloud(surahNumber, reciter) },
-                { fetchFromMp3Quran(surahNumber, reciter.name) },
-                { fetchFromQuranApi(surahNumber, reciter.name) }
+                { fetchFromMp3Quran(surahNumber, reciter.searchName ?: reciter.name) },
+                { fetchFromQuranApi(surahNumber, reciter.searchName ?: reciter.name) }
             )
             for (attempt in attempts) {
                 try {
@@ -121,7 +122,8 @@ object QuranAudioRepository {
                                 item.optString("englishName", identifier)
                             },
                             provider = Provider.ALQURAN_CLOUD,
-                            editionIdentifier = identifier
+                            editionIdentifier = identifier,
+                            searchName = item.optString("englishName").ifBlank { item.optString("name") }
                         )
                     )
                 }
