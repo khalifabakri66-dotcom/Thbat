@@ -1,8 +1,13 @@
 package com.quran.app2
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -55,9 +60,33 @@ class MainActivity : ComponentActivity() {
                 )
             ) {
                 var showIntro by remember { mutableStateOf(true) }
+                var minimumIntroElapsed by remember { mutableStateOf(false) }
+                var notificationPermissionFinished by remember { mutableStateOf(false) }
+                val notificationPermissionLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.RequestPermission()
+                ) {
+                    notificationPermissionFinished = true
+                }
+
                 LaunchedEffect(Unit) {
-                    delay(INTRO_DURATION_MS)
-                    showIntro = false
+                    delay(NOTIFICATION_PERMISSION_REQUEST_AT_MS)
+                    if (
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                        checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        notificationPermissionFinished = true
+                    }
+
+                    delay(INTRO_DURATION_MS - NOTIFICATION_PERMISSION_REQUEST_AT_MS)
+                    minimumIntroElapsed = true
+                }
+
+                LaunchedEffect(minimumIntroElapsed, notificationPermissionFinished) {
+                    if (minimumIntroElapsed && notificationPermissionFinished) {
+                        showIntro = false
+                    }
                 }
                 if (showIntro) {
                     AnimatedIntroScreen()
@@ -70,6 +99,7 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val INTRO_DURATION_MS = 3_000L
+        const val NOTIFICATION_PERMISSION_REQUEST_AT_MS = 2_000L
     }
 }
 
