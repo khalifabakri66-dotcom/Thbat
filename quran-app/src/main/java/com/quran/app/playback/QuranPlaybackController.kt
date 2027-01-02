@@ -26,6 +26,8 @@ class QuranPlaybackController(context: Context) : Player.Listener, AutoCloseable
     private val controllerFuture: ListenableFuture<MediaController>
     @Volatile
     private var controller: MediaController? = null
+    @Volatile
+    private var pendingMediaItem: MediaItem? = null
 
     init {
         val token = SessionToken(
@@ -40,6 +42,10 @@ class QuranPlaybackController(context: Context) : Player.Listener, AutoCloseable
                     controller = connected
                     connected.addListener(this)
                     publish(connected)
+                    pendingMediaItem?.let { item ->
+                        pendingMediaItem = null
+                        startVerifiedItem(connected, item)
+                    }
                 } catch (_: Exception) {
                     _state.value = PlaybackSnapshot(connectionFailed = true)
                 }
@@ -50,7 +56,15 @@ class QuranPlaybackController(context: Context) : Player.Listener, AutoCloseable
 
     /** Starts a verified recording in the shared MediaSession. */
     fun playVerifiedMediaItem(item: MediaItem) {
-        val current = controller ?: return
+        val current = controller
+        if (current == null) {
+            pendingMediaItem = item
+            return
+        }
+        startVerifiedItem(current, item)
+    }
+
+    private fun startVerifiedItem(current: MediaController, item: MediaItem) {
         current.setMediaItem(item)
         current.prepare()
         current.play()
@@ -73,6 +87,7 @@ class QuranPlaybackController(context: Context) : Player.Listener, AutoCloseable
     }
 
     fun closePlayback() {
+        pendingMediaItem = null
         controller?.run {
             pause()
             clearMediaItems()
@@ -104,6 +119,7 @@ class QuranPlaybackController(context: Context) : Player.Listener, AutoCloseable
     }
 
     override fun close() {
+        pendingMediaItem = null
         controller?.removeListener(this)
         controller = null
         MediaController.releaseFuture(controllerFuture)
