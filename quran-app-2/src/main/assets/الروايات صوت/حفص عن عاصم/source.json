@@ -8,13 +8,17 @@
   "playbackMode": "stream_each_surah",
   "acceptanceRules": {
     "requireRiwayahExplicitlyInMushafOrRecordingName": true,
+    "requiredAudioGranularity": "ayah",
+    "requireSeparateAudioFileForEveryAyah": true,
+    "requireAllAyahAudioUrls": true,
+    "requireAudioUrlReachabilityCheck": true,
     "requiredSurahNumbers": {
       "from": 1,
       "to": 114,
       "count": 114
     },
-    "requireAllSurahAudioUrls": true,
-    "requireAudioUrlReachabilityCheck": true,
+    "requireEveryAyahInEverySurah": true,
+    "rejectMissingOrDuplicateAyahs": true,
     "rejectMissingOrDuplicateSurahs": true,
     "rejectMixingReadersOrRiwayat": true
   },
@@ -25,7 +29,8 @@
       "riwayah": "حفص عن عاصم",
       "discoverySource": "Way2Quran",
       "reportedSurahCount": 114,
-      "verificationStatus": "candidate_pending_live_url_and_riwayah_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "badr_al_turki",
@@ -33,7 +38,8 @@
       "riwayah": "حفص عن عاصم",
       "discoverySource": "Way2Quran",
       "reportedSurahCount": 114,
-      "verificationStatus": "candidate_pending_live_url_and_riwayah_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "mahmoud_khalil_al_hussary",
@@ -41,7 +47,8 @@
       "riwayah": "حفص عن عاصم",
       "discoverySource": "Wahy",
       "reportedSurahCount": 114,
-      "verificationStatus": "candidate_pending_live_url_and_riwayah_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "mishary_rashid_alafasy",
@@ -49,7 +56,8 @@
       "riwayah": "حفص عن عاصم",
       "discoverySource": "Assabile",
       "reportedSurahCount": 114,
-      "verificationStatus": "candidate_pending_live_url_and_riwayah_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "saad_al_ghamdi",
@@ -57,7 +65,8 @@
       "riwayah": "حفص عن عاصم",
       "discoverySource": "IQRO / Quran Foundation",
       "reportedSurahCount": 114,
-      "verificationStatus": "candidate_pending_live_url_and_riwayah_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "abdulbasit_abdulsamad",
@@ -66,7 +75,8 @@
       "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
       "reportedSurahCount": null,
       "sourceUrl": null,
-      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "abdurrahman_as_sudais",
@@ -75,7 +85,8 @@
       "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
       "reportedSurahCount": null,
       "sourceUrl": null,
-      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "saud_ash_shuraim",
@@ -84,7 +95,8 @@
       "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
       "reportedSurahCount": null,
       "sourceUrl": null,
-      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "maher_al_muaiqly",
@@ -93,7 +105,8 @@
       "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
       "reportedSurahCount": null,
       "sourceUrl": null,
-      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "yasser_ad_dosari",
@@ -102,7 +115,8 @@
       "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
       "reportedSurahCount": null,
       "sourceUrl": null,
-      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "ahmed_al_ajmi",
@@ -111,7 +125,8 @@
       "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
       "reportedSurahCount": null,
       "sourceUrl": null,
-      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "mustafa_ismail",
@@ -120,7 +135,8 @@
       "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
       "reportedSurahCount": null,
       "sourceUrl": null,
-      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "ali_al_hudhaify",
@@ -129,7 +145,8 @@
       "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
       "reportedSurahCount": null,
       "sourceUrl": null,
-      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "abdullah_awad_al_juhany",
@@ -138,7 +155,8 @@
       "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
       "reportedSurahCount": null,
       "sourceUrl": null,
-      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "abu_bakr_ash_shatri",
@@ -147,7 +165,8 @@
       "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
       "reportedSurahCount": null,
       "sourceUrl": null,
-      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "khalid_al_jalil",
@@ -156,7 +175,8 @@
       "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
       "reportedSurahCount": null,
       "sourceUrl": null,
-      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "salah_al_budair",
@@ -165,7 +185,8 @@
       "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
       "reportedSurahCount": null,
       "sourceUrl": null,
-      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "ali_jaber",
@@ -174,7 +195,8 @@
       "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
       "reportedSurahCount": null,
       "sourceUrl": null,
-      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "nasser_al_qatami",
@@ -183,7 +205,8 @@
       "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
       "reportedSurahCount": null,
       "sourceUrl": null,
-      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "muhammad_ayub",
@@ -192,7 +215,8 @@
       "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
       "reportedSurahCount": null,
       "sourceUrl": null,
-      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "muhammad_jebril",
@@ -201,7 +225,8 @@
       "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
       "reportedSurahCount": null,
       "sourceUrl": null,
-      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "mahmoud_ali_al_banna",
@@ -210,7 +235,8 @@
       "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
       "reportedSurahCount": null,
       "sourceUrl": null,
-      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "muhammad_al_tabلاوي",
@@ -219,7 +245,8 @@
       "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
       "reportedSurahCount": null,
       "sourceUrl": null,
-      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "rabi_othman_hassan_mahmoud",
@@ -228,7 +255,8 @@
       "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
       "reportedSurahCount": 114,
       "sourceUrl": "https://etilawa.com/en/reciters/",
-      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "rajab_zaki",
@@ -237,7 +265,8 @@
       "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
       "reportedSurahCount": 114,
       "sourceUrl": "https://etilawa.com/en/reciters/",
-      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "rajab_shaban_sharaf",
@@ -246,7 +275,8 @@
       "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
       "reportedSurahCount": 114,
       "sourceUrl": "https://etilawa.com/en/reciters/",
-      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "rahmatullah_ubaydov",
@@ -255,7 +285,8 @@
       "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
       "reportedSurahCount": 114,
       "sourceUrl": "https://etilawa.com/en/reciters/",
-      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "rizgar_muhammad_al_kurdi",
@@ -264,7 +295,8 @@
       "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
       "reportedSurahCount": 114,
       "sourceUrl": "https://etilawa.com/en/reciters/",
-      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "rasoul_al_amiri",
@@ -273,7 +305,8 @@
       "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
       "reportedSurahCount": 114,
       "sourceUrl": "https://etilawa.com/en/reciters/",
-      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "rashad_darwish",
@@ -282,7 +315,8 @@
       "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
       "reportedSurahCount": 114,
       "sourceUrl": "https://etilawa.com/en/reciters/",
-      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "rachid_belalia",
@@ -291,7 +325,8 @@
       "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
       "reportedSurahCount": 114,
       "sourceUrl": "https://etilawa.com/en/reciters/",
-      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "reda_abdelmohsen",
@@ -300,7 +335,8 @@
       "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
       "reportedSurahCount": 114,
       "sourceUrl": "https://etilawa.com/en/reciters/",
-      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "raad_muhammad_al_kurdi",
@@ -309,7 +345,8 @@
       "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
       "reportedSurahCount": 114,
       "sourceUrl": "https://etilawa.com/en/reciters/",
-      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "rafiq_khader",
@@ -318,7 +355,8 @@
       "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
       "reportedSurahCount": 114,
       "sourceUrl": "https://etilawa.com/en/reciters/",
-      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "ramadan_sobhi_deeb",
@@ -327,7 +365,8 @@
       "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
       "reportedSurahCount": 114,
       "sourceUrl": "https://etilawa.com/en/reciters/",
-      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "ramadan_fathy_ammar",
@@ -336,7 +375,8 @@
       "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
       "reportedSurahCount": 114,
       "sourceUrl": "https://etilawa.com/en/reciters/",
-      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "riyad_aljazairi",
@@ -345,7 +385,8 @@
       "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
       "reportedSurahCount": 114,
       "sourceUrl": "https://etilawa.com/en/reciters/",
-      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "rayan_al_muhaisni",
@@ -354,7 +395,8 @@
       "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
       "reportedSurahCount": 114,
       "sourceUrl": "https://etilawa.com/en/reciters/",
-      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "zaki_daghestani",
@@ -363,7 +405,8 @@
       "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
       "reportedSurahCount": 114,
       "sourceUrl": "https://etilawa.com/en/reciters/",
-      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "ziad_al_mansour",
@@ -372,7 +415,8 @@
       "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
       "reportedSurahCount": 114,
       "sourceUrl": "https://etilawa.com/en/reciters/",
-      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "ziad_saleem_alabbadi",
@@ -381,7 +425,8 @@
       "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
       "reportedSurahCount": 114,
       "sourceUrl": "https://etilawa.com/en/reciters/",
-      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "zaid_bin_misfer_albahri",
@@ -390,7 +435,8 @@
       "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
       "reportedSurahCount": 114,
       "sourceUrl": "https://etilawa.com/en/reciters/",
-      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "salem_abdeljalil",
@@ -399,7 +445,8 @@
       "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
       "reportedSurahCount": 114,
       "sourceUrl": "https://etilawa.com/en/reciters/",
-      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "samer_eslam",
@@ -408,7 +455,8 @@
       "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
       "reportedSurahCount": 114,
       "sourceUrl": "https://etilawa.com/en/reciters/",
-      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "sami_bin_awad_alsulami",
@@ -417,7 +465,8 @@
       "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
       "reportedSurahCount": 114,
       "sourceUrl": "https://etilawa.com/en/reciters/",
-      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "sami_sweilem",
@@ -426,7 +475,8 @@
       "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
       "reportedSurahCount": 114,
       "sourceUrl": "https://etilawa.com/en/reciters/",
-      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "sami_sabri_abdelhalim",
@@ -435,7 +485,8 @@
       "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
       "reportedSurahCount": 114,
       "sourceUrl": "https://etilawa.com/en/reciters/",
-      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "mohammed_abdul_kareem",
@@ -444,7 +495,8 @@
       "discoverySource": "Assabile",
       "sourceUrl": "https://www.assabile.com/mohammed-abdul-kareem",
       "reportedSurahCount": 114,
-      "verificationStatus": "source_lists_hafs_114_pending_audio_url_reachability_test"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "junaid_adam_abdullah",
@@ -453,7 +505,8 @@
       "discoverySource": "Assabile",
       "sourceUrl": "https://www.assabile.com/junaid-adam-abdullah",
       "reportedSurahCount": 114,
-      "verificationStatus": "source_lists_hafs_114_pending_audio_url_reachability_test"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "ahmed_nuinaa",
@@ -462,7 +515,8 @@
       "discoverySource": "Assabile",
       "sourceUrl": "https://www.assabile.com/ahmed-nuinaa",
       "reportedSurahCount": 114,
-      "verificationStatus": "source_lists_hafs_114_pending_audio_url_reachability_test"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "mohamed_tablawi",
@@ -471,7 +525,8 @@
       "discoverySource": "Assabile",
       "sourceUrl": "https://www.assabile.com/mohamed-tablawi",
       "reportedSurahCount": 114,
-      "verificationStatus": "source_lists_hafs_114_pending_audio_url_reachability_test"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "adil_al_kalbani",
@@ -480,7 +535,8 @@
       "discoverySource": "Assabile",
       "sourceUrl": "https://www.assabile.com/adil-al-kalbani",
       "reportedSurahCount": 114,
-      "verificationStatus": "source_lists_hafs_114_pending_audio_url_reachability_test"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "abdulhadi_kanakeri",
@@ -489,7 +545,8 @@
       "discoverySource": "eTilawa",
       "sourceUrl": "https://etilawa.com/en/reciters/abdulhadikanakeri/",
       "reportedSurahCount": 114,
-      "verificationStatus": "source_lists_hafs_114_pending_audio_url_reachability_test"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     },
     {
       "id": "youssef_al_fatlawi",
@@ -498,22 +555,24 @@
       "discoverySource": "eTilawa",
       "sourceUrl": "https://etilawa.com/en/reciters/youssef-al-fatlawi/",
       "reportedSurahCount": 114,
-      "verificationStatus": "source_lists_hafs_114_pending_audio_url_reachability_test"
+      "verificationStatus": "candidate_pending_ayah_by_ayah_audio_and_riwayah_verification",
+      "requiredVerification": "Must provide a separate playable audio file/URL for every ayah in all 114 surahs, explicitly Hafs an Asim."
     }
   ],
   "sourcePolicy": {
     "audioIsStreamedDirectly": true,
     "audioFilesAreNotDownloadedOrStoredLocally": true,
-    "doNotExposeReaderAsVerifiedUntilAll114SurahsAndUrlsPassChecks": true
+    "playbackGranularity": "ayah",
+    "eachAyahHasItsOwnAudioUrl": true,
+    "doNotExposeReaderAsVerifiedUntilEveryAyahUrlAndRiwayahPassChecks": true
   },
-  "status": "expanded_hafs_reader_candidates_source_audit_and_live_audio_verification_pending",
+  "status": "ayah_by_ayah_reader_candidates_registered_live_audio_verification_pending",
   "notes": [
-    "تم توسيع قائمة المرشحين بناءً على طلب المستخدم، مع الاحتفاظ بالقراء الخمسة السابقين.",
-    "الأسماء القادمة من دليل آيات القرآن أو فهرس eTilawa هي مرشحات بحث؛ لا تُعامل على أنها معتمدة نهائياً قبل فتح صفحة كل قارئ والتأكد من ذكر حفص عن عاصم و114 سورة وروابط الملفات.",
-    "أضيفت روابط صفحات فردية لبعض القراء من Assabile وeTilawa حيث توفرت نتائج بحث مباشرة تذكر حفص عن عاصم و114 سورة.",
-    "عدد 114 في سجل القارئ يعني العدد المعلن في المصدر، ولا يعني أن روابط الصوت اختُبرت حياً أو أن جميع الملفات قابلة للتشغيل.",
-    "لا توجد روابط تشغيل السور الـ114 مخزنة في هذا الملف حتى الآن؛ يجب استخراجها واختبارها قبل إظهار القارئ للمستخدم.",
-    "لا يُسمح باستكمال سورة مفقودة من قارئ آخر أو من رواية أخرى.",
-    "مصدر الفهرسة العام لا يكفي وحده لاعتماد قارئ؛ يجب توثيق مصدر فردي لكل قارئ قبل تحويل حالته إلى verified."
+    "توضيح المستخدم: شرط قائمة القراء هو أن تكون التلاوة آيةً بآية، وليس مجرد توفر تسجيل سورة كاملة.",
+    "كل قارئ في القائمة مرشح فقط إلى أن يثبت المصدر وجود ملف صوتي مستقل وقابل للتشغيل لكل آية في جميع السور الـ114 برواية حفص عن عاصم.",
+    "العدد 114 المبلغ عنه سابقاً لا يثبت توفر تسجيل آية بآية، ولا يكفي لاعتماد القارئ.",
+    "يجب اختبار اكتمال جميع روابط الآيات وعدم وجود نقص أو تكرار أو خلط بين القراء والروايات.",
+    "لا توجد حتى الآن روابط ملفات الآيات مخزنة في هذا الملف؛ يجب استخراجها واختبارها من المصدر قبل اعتماد أي قارئ.",
+    "يُشغّل الصوت مباشرة عبر الإنترنت ولا يُنزّل أو يُحفظ تلقائياً على الهاتف."
   ]
 }
