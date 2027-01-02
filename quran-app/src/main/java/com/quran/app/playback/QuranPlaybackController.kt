@@ -30,8 +30,6 @@ class QuranPlaybackController(context: Context) : Player.Listener, AutoCloseable
     @Volatile
     private var controller: MediaController? = null
     @Volatile
-    private var pendingMediaItem: MediaItem? = null
-    @Volatile
     private var pendingPlaylist: List<MediaItem>? = null
 
     init {
@@ -49,12 +47,9 @@ class QuranPlaybackController(context: Context) : Player.Listener, AutoCloseable
                     publish(connected)
                     pendingPlaylist?.let { items ->
                         pendingPlaylist = null
-                        connected.setMediaItems(items, true)
+                        connected.setMediaItems(items)
                         connected.prepare()
                         connected.play()
-                    } ?: pendingMediaItem?.let { item ->
-                        pendingMediaItem = null
-                        startVerifiedItem(connected, item)
                     }
                 } catch (_: Exception) {
                     _state.value = PlaybackSnapshot(connectionFailed = true)
@@ -62,22 +57,6 @@ class QuranPlaybackController(context: Context) : Player.Listener, AutoCloseable
             },
             ContextCompat.getMainExecutor(appContext)
         )
-    }
-
-    /** Starts a verified recording in the shared MediaSession. */
-    fun playVerifiedMediaItem(item: MediaItem) {
-        val current = controller
-        if (current == null) {
-            pendingMediaItem = item
-            return
-        }
-        startVerifiedItem(current, item)
-    }
-
-    private fun startVerifiedItem(current: MediaController, item: MediaItem) {
-        current.setMediaItem(item)
-        current.prepare()
-        current.play()
     }
 
     /**
@@ -123,7 +102,7 @@ class QuranPlaybackController(context: Context) : Player.Listener, AutoCloseable
             pendingPlaylist = items
             return
         }
-        current.setMediaItems(items, true)
+        current.setMediaItems(items)
         current.prepare()
         current.play()
     }
@@ -145,7 +124,6 @@ class QuranPlaybackController(context: Context) : Player.Listener, AutoCloseable
     }
 
     fun closePlayback() {
-        pendingMediaItem = null
         pendingPlaylist = null
         controller?.run {
             pause()
