@@ -52,3 +52,12 @@ Do not ship placeholder Quran text as real scripture. Before enabling content:
 - DataStore for preferences, behind a repository.
 - Media3 MediaSessionService for background playback and system media controls.
 - Adaptive layouts and accessibility support.
+
+## Audio integration and safety gate
+
+- The app uses Media3 `MediaSessionService` with one ExoPlayer instance for background playback.
+- AlQuran Cloud exposes audio edition identifiers and per-ayah audio URLs. The app-side adapter validates the selected edition, HTTPS CDN origin, verse ordering, global ayah numbering and exact surah completeness before returning audio candidates.
+- Audio candidates are deliberately distinct from playable tracks. The provider's public edition metadata documents reciter/edition identity, but does not provide sufficient explicit riwaya evidence or a recording licence grant. Candidates must not be passed to the player until both are independently verified and recorded in `VerifiedAudioTrack`.
+- The playback controller accepts only a complete ordered playlist of evidence-bearing tracks. Each media item carries surah/ayah metadata, allowing the current ayah to be updated on Media3 media-item transitions rather than by an estimated timer.
+- No guessed audio URL, cross-riwaya fallback, placeholder recording, or incomplete surah playlist is permitted.
+- Current implementation status: API candidate discovery and structural validation are implemented; production playback remains gated pending evidence for riwaya compatibility and licensing for each enabled edition.
