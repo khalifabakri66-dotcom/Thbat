@@ -278,6 +278,30 @@ private fun inspectNetwork(context: Context): NetworkCheck {
 }
 
 @Composable
+private fun ModeStep(onSelect: (String) -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text("اختر طريقة الاستخدام", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text("اختر القسم الذي تريد الدخول إليه، ثم حدد السورة.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        listOf(
+            "قراءة فقط" to "قراءة المصحف دون تشغيل التلاوة",
+            "قراءة واستماع" to "قراءة الآيات مع الاستماع إلى التلاوة",
+            "استماع فقط" to "الاستماع إلى التلاوة مع متابعة الآيات"
+        ).forEach { (title, description) ->
+            Card(
+                Modifier.fillMaxWidth().clickable { onSelect(title) },
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun SurahStep(search: String, onSearch: (String) -> Unit, onSelect: (String) -> Unit) {
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("اختر السورة", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
