@@ -61,7 +61,7 @@ fun RiwayaPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean 
     ) {
         Text("الرواية المفضلة", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Text(
-            "اختر الرواية التي يستخدمها التطبيق تلقائياً عند فتح السور. لا يعني اختيارها أن نصها أو تسجيلاتها متاحة.",
+            "اختر الرواية التي تريدها. سيعرض التطبيق القراء الذين تتوفر لهم تسجيلات كاملة للسور الـ114 وفق مصدر كل رواية.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -71,7 +71,7 @@ fun RiwayaPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean 
                     RiwayaChoiceCard(
                         option = id to name,
                         selected = preferences.preferredRiwaya == id,
-                        enabled = !initialSetup || id == "hafs",
+                        enabled = true,
                         modifier = Modifier.weight(1f),
                         onClick = { scope.launch { repository.setPreferredRiwaya(id) } }
                     )
@@ -81,14 +81,14 @@ fun RiwayaPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean 
         }
         if (initialSetup) {
             Text(
-                "حالياً الرواية المدعومة في تشغيل النص والتلاوة هي حفص عن عاصم. ستظهر الروايات الأخرى عند اكتمال التحقق من نصوصها وتسجيلاتها.",
+                "يمكنك اختيار أي من الروايات الست. بعد ذلك تُحمّل قائمة قرائها، ولا يظهر فيها إلا من اكتملت تسجيلاته للسور الـ114.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Button(
                 onClick = {
                     scope.launch {
-                        repository.setPreferredRiwaya("hafs")
+                        repository.setPreferredRiwaya(preferences.preferredRiwaya)
                         repository.setRiwayaSelectionCompleted(true)
                     }
                 },
