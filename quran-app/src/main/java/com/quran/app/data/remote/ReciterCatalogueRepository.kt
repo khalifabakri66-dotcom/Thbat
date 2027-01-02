@@ -77,6 +77,7 @@ class ReciterCatalogueRepository(
             val apiRiwaya = when (riwayaId) {
                 "shuba" -> "shubah"
                 "qaloon" -> "qalun"
+                "duri_abu_amr" -> "duri_an_abu_amr"
                 else -> riwayaId
             }
             val root = requestJson("$quranpediaBaseUrl/v2/reciters?riwayah=$apiRiwaya")
