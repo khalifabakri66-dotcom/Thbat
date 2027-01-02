@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import com.quran.app.data.download.AppDownloadManager
 import com.quran.app.data.preferences.UserPreferencesRepository
+import com.quran.app.data.remote.AlQuranCloudRecitersRepository
 
 /**
  * Application-scoped dependency container.
@@ -23,5 +24,6 @@ class QuranApplication : Application() {
 
 class QuranAppContainer(context: Context) {
     val userPreferencesRepository = UserPreferencesRepository(context)
+    val reciterCatalogueRepository = AlQuranCloudRecitersRepository()
     val appDownloadManager = AppDownloadManager(context)
 }
