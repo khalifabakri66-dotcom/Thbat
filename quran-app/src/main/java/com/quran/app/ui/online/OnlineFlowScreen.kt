@@ -600,6 +600,8 @@ private fun ReaderStep(
     }
     var loadingAudio by remember(surahNumber, reciterId, riwayaId) { mutableStateOf(false) }
     var audioError by remember(surahNumber, reciterId, riwayaId) { mutableStateOf<String?>(null) }
+    val audioReady = audioTracks.isNotEmpty() && ayahs.isNotEmpty() &&
+        audioTracks.map { it.verseNumber }.distinct().sorted() == (1..ayahs.size).toList()
 
     // Playback-driven local saving: persist the current ayah and the next two
     // only while audio is actively playing. Pausing releases this automatic work.
@@ -861,6 +863,8 @@ private fun ReaderStep(
                     Column(Modifier.fillMaxWidth().padding(12.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         val selectedAyah = ayahs.firstOrNull { it.numberInSurah == selectedVerseNumber }
                         val tafsirVerseNumber = selectedAyah?.hafsVerseNumber ?: selectedVerseNumber
+                        val selectedAyah = ayahs.firstOrNull { it.numberInSurah == selectedVerseNumber }
+                        val tafsirVerseNumber = selectedAyah?.hafsVerseNumber ?: selectedVerseNumber
                         Text("${userPreferences.preferredTafsirName} · الآية $selectedVerseNumber", fontWeight = FontWeight.Bold)
                         when {
                             tafsirState.isLoading -> Row(
@@ -918,7 +922,7 @@ private fun ReaderStep(
                             )
                         }
                     },
-                    enabled = !loadingAudio && audioTracks.size == ayahs.size && ayahs.isNotEmpty()
+                    enabled = !loadingAudio && audioReady
                 ) {
                     Icon(Icons.Rounded.PlayArrow, null)
                     Text(if (playbackState.currentSurahNumber == surahNumber && playbackState.isPlaying)
@@ -929,7 +933,7 @@ private fun ReaderStep(
                         when {
                             loadingAudio -> "جارٍ التحقق من تسجيلات $reciterName…"
                             playbackState.errorMessage.isNotBlank() -> playbackState.errorMessage
-                            audioTracks.size == ayahs.size && ayahs.isNotEmpty() ->
+                            audioReady ->
                                 "$activeReciterName · $riwaya · ${audioTracks.size} آية"
                             audioError != null -> audioError.orEmpty()
                             else -> "لا يتوفر تسجيل مكتمل ومتحقق لهذه السورة."
