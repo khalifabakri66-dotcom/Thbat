@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "source": "quran-ws/quran-text",
+  "sourceVersion": "1.0.1",
+  "manifestUrl": "https://cdn.quran.ws/text/v1.0.1/manifest.json",
+  "editions": [
+    {
+      "key": "hafs",
+      "name": "حفص عن عاصم",
+      "folder": "حفص عن عاصم",
+      "edition": "hafs-kfgqpc-1441",
+      "ayahCount": 6236
+    },
+    {
+      "key": "shubah",
+      "name": "شعبة عن عاصم",
+      "folder": "شعبة عن عاصم",
+      "edition": "shubah-kfgqpc-1443",
+      "ayahCount": 6236
+    },
+    {
+      "key": "warsh",
+      "name": "ورش عن نافع",
+      "folder": "ورش عن نافع",
+      "edition": "warsh-kfgqpc-1442",
+      "ayahCount": 6214
+    },
+    {
+      "key": "qalun",
+      "name": "قالون عن نافع",
+      "folder": "قالون عن نافع",
+      "edition": "qalun-kfgqpc-1443",
+      "ayahCount": 6214
+    },
+    {
+      "key": "duri",
+      "name": "الدوري عن أبي عمرو",
+      "folder": "الدوري عن أبي عمرو",
+      "edition": "duri-kfgqpc-1443",
+      "ayahCount": 6218
+    },
+    {
+      "key": "susi",
+      "name": "السوسي عن أبي عمرو",
+      "folder": "السوسي عن أبي عمرو",
+      "edition": "susi-kfgqpc-1437",
+      "ayahCount": 6217
+    }
+  ]
+}
