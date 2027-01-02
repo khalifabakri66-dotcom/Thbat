@@ -30,5 +30,5 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-    </application>
+        <service\n            android:name="androidx.work.impl.foreground.SystemForegroundService"\n            android:foregroundServiceType="dataSync"\n            tools:node="merge" />\n    </application>
 </manifest>
