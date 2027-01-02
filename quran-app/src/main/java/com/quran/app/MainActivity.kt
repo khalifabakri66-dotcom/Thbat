@@ -85,7 +85,7 @@ private fun QuranApp() {
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            if (destination != Destination.HOME) {
+            if (destination != Destination.HOME && destination != Destination.ONLINE_FLOW) {
                 TopAppBar(
                     title = { Text(title, fontWeight = FontWeight.SemiBold) },
                     navigationIcon = {
