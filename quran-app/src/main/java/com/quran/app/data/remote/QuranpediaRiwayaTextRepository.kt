@@ -26,8 +26,10 @@ class QuranpediaRiwayaTextRepository(
             }
             val root = request("$baseUrl/v2/surahs/$surahNumber/ayahs?mushaf=$mushaf")
             val meta = root.optJSONObject("meta") ?: error("بيانات المصحف غير مكتملة")
-            val returnedRiwaya = meta.optJSONObject("mushaf")?.optString("riwayah").orEmpty()
-            require(returnedRiwaya == mushaf) { "أعاد المصدر نصاً من رواية مختلفة" }
+            val mushafMeta = meta.optJSONObject("mushaf") ?: error("هوية المصحف غير متاحة")
+            val returnedRiwaya = mushafMeta.optString("riwayah")
+            val mushafId = mushafMeta.optInt("id", -1)
+            require(returnedRiwaya == mushaf && mushafId > 0) { "أعاد المصدر نصاً من رواية مختلفة" }
             val data = root.optJSONArray("data") ?: error("لم يُرجع المصدر آيات السورة")
             val total = meta.optInt("total", -1)
             require(total > 0 && data.length() == total) { "نص السورة غير مكتمل" }
@@ -52,7 +54,8 @@ class QuranpediaRiwayaTextRepository(
                             globalNumber = global,
                             numberInSurah = verse,
                             text = item.getString("text"),
-                            hafsVerseNumber = hafsVerse
+                            hafsVerseNumber = hafsVerse,
+                            mushafId = mushafId
                         )
                     )
                 }
