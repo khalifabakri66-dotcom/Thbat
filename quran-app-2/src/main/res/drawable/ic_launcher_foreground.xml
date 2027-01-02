@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Open Qur'an: restrained gold cover, pages and central binding. -->
+    <path
+        android:fillColor="#D8B45A"
+        android:pathData="M54,29 C45,22 34,21 23,25 C20,26 18,29 18,33 L18,72 C18,75 21,77 24,76 C35,72 46,75 54,83 C62,75 73,72 84,76 C87,77 90,75 90,72 L90,33 C90,29 88,26 85,25 C74,21 63,22 54,29 Z"/>
+    <path
+        android:fillColor="#FFF5D9"
+        android:pathData="M54,34 C45,28 35,27 25,31 L25,68 C36,65 46,68 54,75 Z"/>
+    <path
+        android:fillColor="#F5E7BD"
+        android:pathData="M54,34 C63,28 73,27 83,31 L83,68 C72,65 62,68 54,75 Z"/>
+    <path
+        android:fillColor="#A77B2D"
+        android:pathData="M52,33 L56,33 L56,76 L54,79 L52,76 Z"/>
+    <path
+        android:fillColor="#B58B3D"
+        android:pathData="M31,38 C37,36 43,37 48,40 L48,42 C42,39 37,39 31,41 Z M31,46 C37,44 43,45 48,48 L48,50 C42,47 37,47 31,49 Z M31,54 C37,52 43,53 48,56 L48,58 C42,55 37,55 31,57 Z M60,40 C65,37 71,36 77,38 L77,41 C71,39 66,39 60,42 Z M60,48 C65,45 71,44 77,46 L77,49 C71,47 66,47 60,50 Z M60,56 C65,53 71,52 77,54 L77,57 C71,55 66,55 60,58 Z"/>
+    <path
+        android:fillColor="#8B6425"
+        android:pathData="M54,24 L57,29 L54,34 L51,29 Z"/>
+    <path
+        android:fillColor="#8B6425"
+        android:pathData="M54,76 L57,80 L54,84 L51,80 Z"/>
+</vector>
