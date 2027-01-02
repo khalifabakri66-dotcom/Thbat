@@ -357,7 +357,7 @@ private fun parentOf(destination: Destination): Destination = when (destination)
     Destination.SOURCES, Destination.ABOUT -> Destination.SETTINGS
 }
 
-@UnstableApi
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun QuranApp() {
