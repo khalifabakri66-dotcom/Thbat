@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -22,6 +23,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -51,6 +55,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContent {
             QuranAppTheme {
                 var showIntro by remember { mutableStateOf(true) }
@@ -99,6 +104,9 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun AnimatedIntroScreen() {
+    val darkIntro = androidx.compose.foundation.isSystemInDarkTheme()
+    val introBackground = if (darkIntro) listOf(Color(0xFF032F29), Color(0xFF075B45), Color(0xFF0B7655), Color(0xFF063D35), Color(0xFF032F29)) else listOf(Color(0xFFE8F3EA), Color(0xFFD2E8D8), Color(0xFFB8D9C5), Color(0xFFDCEDE0), Color(0xFFE8F3EA))
+    val introText = if (darkIntro) Color(0xFFFFF4D2) else Color(0xFF174B36)
     val transition = rememberInfiniteTransition(label = "intro-motion")
     val backgroundMotion by transition.animateFloat(
         initialValue = 0f,
@@ -135,20 +143,14 @@ private fun AnimatedIntroScreen() {
                 val x = size.width * backgroundMotion
                 drawRect(
                     brush = Brush.linearGradient(
-                        colors = listOf(
-                            Color(0xFF032F29),
-                            Color(0xFF075B45),
-                            Color(0xFF0B7655),
-                            Color(0xFF063D35),
-                            Color(0xFF032F29)
-                        ),
+                        colors = introBackground,
                         start = androidx.compose.ui.geometry.Offset(x - size.width, 0f),
                         end = androidx.compose.ui.geometry.Offset(x + size.width, size.height)
                     )
                 )
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(Color(0x337FE6B5), Color.Transparent),
+                        colors = listOf(if (darkIntro) Color(0x337FE6B5) else Color(0x5576A989), Color.Transparent),
                         center = androidx.compose.ui.geometry.Offset(size.width * 0.5f, size.height * 0.43f),
                         radius = size.minDimension * 0.58f
                     ),
@@ -202,7 +204,7 @@ private fun AnimatedIntroScreen() {
                 text = "القرآن الكريم",
                 fontSize = 29.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFFFFF4D2)
+                color = introText
             )
         }
     }
@@ -215,7 +217,7 @@ private fun AppNameOnlyScreen() {
         color = MaterialTheme.colorScheme.background
     ) {
         Box(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
             contentAlignment = Alignment.Center
         ) {
             Text(

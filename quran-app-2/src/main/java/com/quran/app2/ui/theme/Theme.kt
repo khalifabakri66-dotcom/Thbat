@@ -1,16 +1,11 @@
 package com.quran.app2.ui.theme
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalView
-import androidx.core.view.WindowCompat
 
 private val QuranLightColors = lightColorScheme(
     primary = Color(0xFF176B50), onPrimary = Color(0xFFFFFFFF),
@@ -46,28 +41,15 @@ private val QuranDarkColors = darkColorScheme(
     inversePrimary = Color(0xFF176B50), scrim = Color(0xB3000000)
 )
 
-/** Central app theme. Follows Android light/dark setting by default. */
+/** Central Compose palette follows the Android system night mode. */
 @Composable
 fun QuranAppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    val colors = if (darkTheme) QuranDarkColors else QuranLightColors
-    val view = LocalView.current
-    if (!view.isInEditMode) {
-        SideEffect {
-            val window = (view.context as android.app.Activity).window
-            window.statusBarColor = colors.background.toArgb()
-            window.navigationBarColor = colors.background.toArgb()
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                window.isStatusBarContrastEnforced = false
-                window.isNavigationBarContrastEnforced = false
-            }
-            WindowCompat.getInsetsController(window, view).apply {
-                isAppearanceLightStatusBars = !darkTheme
-                isAppearanceLightNavigationBars = !darkTheme
-            }
-        }
-    }
-    MaterialTheme(colorScheme = colors, typography = QuranTypography, content = content)
+    MaterialTheme(
+        colorScheme = if (darkTheme) QuranDarkColors else QuranLightColors,
+        typography = QuranTypography,
+        content = content
+    )
 }

@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Quran" parent="@android:style/Theme.Material.Light.NoActionBar" />
+    <style name="Theme.Quran" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
 
     <style name="Theme.Quran.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">#064E3B</item>
+        <item name="windowSplashScreenBackground">#E8F3EA</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
         <item name="windowSplashScreenAnimationDuration">1000</item>
         <item name="postSplashScreenTheme">@style/Theme.Quran</item>
