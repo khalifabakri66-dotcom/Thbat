@@ -25,7 +25,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,12 +32,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.quran.app.QuranApplication
 import com.quran.app.data.preferences.QuranUserPreferences
-import com.quran.app.data.preferences.UserPreferencesRepository
-import com.quran.app.data.remote.AlQuranCloudRecitersRepository
-import com.quran.app.data.remote.AudioReciterEdition
 import com.quran.app.data.remote.QuranAudioEditionPolicy
-import kotlinx.coroutines.launch
 
 private val riwayaChoices = listOf(
     "hafs" to "حفص عن عاصم",
@@ -102,31 +98,24 @@ fun RiwayaPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean 
 @Composable
 fun ReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean = false) {
     val context = LocalContext.current
-    val preferencesRepository = remember(context) { UserPreferencesRepository(context) }
-    val preferences by preferencesRepository.preferences.collectAsStateWithLifecycle(initialValue = QuranUserPreferences())
-    val catalogueRepository = remember { AlQuranCloudRecitersRepository() }
-    val scope = rememberCoroutineScope()
-    var editions by remember { mutableStateOf<List<AudioReciterEdition>>(emptyList()) }
-    var loading by remember { mutableStateOf(true) }
-    var error by remember { mutableStateOf<String?>(null) }
+    val app = remember(context) { context.applicationContext as QuranApplication }
+    val preferencesRepository = app.container.userPreferencesRepository
+    val preferences by preferencesRepository.preferences.collectAsStateWithLifecycle(
+        initialValue = QuranUserPreferences()
+    )
+    val viewModel: ReciterCatalogueViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
+        factory = remember(app) {
+            ReciterCatalogueViewModel.Factory(
+                app.container.reciterCatalogueRepository,
+                preferencesRepository
+            )
+        }
+    )
+    val catalogueState by viewModel.uiState.collectAsStateWithLifecycle()
     var search by remember { mutableStateOf("") }
 
-    suspend fun loadCatalogue() {
-        loading = true
-        error = null
-        try {
-            // Refresh the provider catalogue whenever the selected riwaya changes.
-            // Compatibility filtering below remains evidence-based and preserves provider order.
-            editions = catalogueRepository.getArabicVerseByVerseEditions()
-        } catch (failure: Exception) {
-            error = failure.message ?: "تعذر تحميل قائمة القراء"
-        } finally {
-            loading = false
-        }
-    }
-
     LaunchedEffect(preferences.preferredRiwaya) {
-        loadCatalogue()
+        viewModel.loadForRiwaya(preferences.preferredRiwaya)
     }
 
     val selectedId = canonicalEditionId(preferences.preferredReciter)
@@ -135,9 +124,7 @@ fun ReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean
     }
     val riwayaName = riwayaChoices.firstOrNull { it.first == preferences.preferredRiwaya }?.second
         ?: preferences.preferredRiwaya
-    val compatibleEditions = remember(editions, preferences.preferredRiwaya) {
-        QuranAudioEditionPolicy.compatibleEditions(editions, preferences.preferredRiwaya)
-    }
+    val compatibleEditions = catalogueState.compatibleEditions
     val query = search.trim()
     val visibleEditions = remember(compatibleEditions, query) {
         if (query.isBlank()) compatibleEditions else compatibleEditions.filter { edition ->
@@ -172,7 +159,7 @@ fun ReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean
             label = { Text("ابحث عن قارئ") }
         )
         when {
-            loading -> Column(
+            catalogueState.isLoading -> Column(
                 Modifier.fillMaxWidth().weight(1f),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
@@ -180,13 +167,15 @@ fun ReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean
                 CircularProgressIndicator()
                 Text("جارٍ تحميل قائمة القراء…", modifier = Modifier.padding(top = 12.dp))
             }
-            error != null -> Column(
+            catalogueState.error != null -> Column(
                 Modifier.fillMaxWidth().weight(1f),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Text(error.orEmpty(), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
-                TextButton(onClick = { scope.launch { loadCatalogue() } }) { Text("إعادة المحاولة") }
+                Text(catalogueState.error.orEmpty(), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
+                TextButton(onClick = { viewModel.refresh(preferences.preferredRiwaya) }) {
+                    Text("إعادة المحاولة")
+                }
             }
             visibleEditions.isEmpty() -> Column(
                 Modifier.fillMaxWidth().weight(1f),
@@ -195,13 +184,17 @@ fun ReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean
             ) {
                 Text(
                     when {
-                        editions.isEmpty() -> "لا توجد إصدارات صوتية متاحة حالياً"
+                        catalogueState.editions.isEmpty() -> "لا توجد إصدارات صوتية متاحة حالياً"
                         compatibleEditions.isEmpty() -> "لا توجد حالياً إصدارات ثبت توافقها مع $riwayaName"
                         else -> "لا توجد نتائج مطابقة"
                     },
                     textAlign = TextAlign.Center
                 )
-                if (editions.isEmpty()) TextButton(onClick = { scope.launch { loadCatalogue() } }) { Text("تحديث القائمة") }
+                if (catalogueState.editions.isEmpty()) {
+                    TextButton(onClick = { viewModel.refresh(preferences.preferredRiwaya) }) {
+                        Text("تحديث القائمة")
+                    }
+                }
             }
             else -> LazyColumn(
                 modifier = Modifier.weight(1f),
@@ -211,20 +204,17 @@ fun ReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean
                     ReciterEditionCard(
                         edition = edition,
                         selected = selectedId == edition.identifier,
-                        onClick = {
-                            scope.launch { preferencesRepository.setPreferredReciter(edition.identifier) }
-                        }
+                        onClick = { viewModel.selectReciter(edition.identifier) }
                     )
                 }
             }
         }
         if (initialSetup) {
             Button(
-                onClick = {
-                    scope.launch { preferencesRepository.setReciterSelectionCompleted(true) }
-                },
+                onClick = { viewModel.completeSelection() },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = selectedId in supportedIds && !loading && error == null
+                enabled = selectedId in supportedIds &&
+                    !catalogueState.isLoading && catalogueState.error == null
             ) { Text("اعتماد القارئ والمتابعة") }
         }
         Text(
