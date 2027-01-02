@@ -84,6 +84,7 @@ class AppDownloadWorker(appContext: Context, params: WorkerParameters) : Corouti
             check(part.renameTo(target)) { "تعذر حفظ الملف" }
             registry.update(id) { it.copy(status = DownloadStatus.COMPLETED, downloadedBytes = target.length(),
                 expectedBytes = target.length(), localPath = target.absolutePath, error = null) }
+            DownloadNotification.cancel(applicationContext, id)
             Result.success()
         } catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: java.io.IOException) {
@@ -92,6 +93,7 @@ class AppDownloadWorker(appContext: Context, params: WorkerParameters) : Corouti
         }
         catch (e: Exception) {
             registry.update(id) { it.copy(status = DownloadStatus.FAILED, error = e.message ?: "تعذر إكمال التنزيل") }
+            DownloadNotification.cancel(applicationContext, id)
             Result.failure(workDataOf("error" to (e.message ?: "download_failed")))
         } finally { connection?.disconnect() }
     }
