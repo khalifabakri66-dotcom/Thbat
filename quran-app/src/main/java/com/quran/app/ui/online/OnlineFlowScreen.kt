@@ -76,7 +76,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.quran.app.data.remote.AlQuranCloudRepository
-import com.quran.app.data.remote.AlQuranCloudAudioRepository
 import com.quran.app.data.remote.ExpectedAyah
 import com.quran.app.data.remote.QuranAudioEditionPolicy
 import com.quran.app.data.remote.QuranpediaRiwayaTextRepository
@@ -567,7 +566,6 @@ private fun ReaderStep(
 ) {
     val playbackState by playbackController.state.collectAsStateWithLifecycle()
     val repository = remember { AlQuranCloudRepository() }
-    val audioRepository = remember { AlQuranCloudAudioRepository() }
     val riwayaTextRepository = remember { QuranpediaRiwayaTextRepository() }
     var activeReciterName by remember(reciterId, riwayaId) { mutableStateOf(reciterName) }
     val context = LocalContext.current
