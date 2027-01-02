@@ -1,5 +1,8 @@
 package com.quran.app.data.remote
 
+import android.graphics.Typeface
+import androidx.compose.ui.text.font.FontFamily
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -10,10 +13,12 @@ import java.net.URL
  * Retrieves Quran text in the selected riwaya's own mushaf and ayah numbering.
  * hafs_ayahs is retained as a cross-reference for the existing tafsir catalogue.
  */
+data class QuranpediaSurahText(val ayahs: List<CloudAyah>, val fontUrl: String)
+
 class QuranpediaRiwayaTextRepository(
     private val baseUrl: String = "https://api.quranpedia.net"
 ) {
-    suspend fun getSurahText(surahNumber: Int, riwayaId: String): List<CloudAyah> =
+    suspend fun getSurahText(surahNumber: Int, riwayaId: String): QuranpediaSurahText =
         withContext(Dispatchers.IO) {
             require(surahNumber in 1..114)
             val mushaf = when (riwayaId) {
@@ -34,7 +39,7 @@ class QuranpediaRiwayaTextRepository(
             val total = meta.optInt("total", -1)
             require(total > 0 && data.length() == total) { "نص السورة غير مكتمل" }
 
-            buildList(data.length()) {
+            val ayahs = buildList(data.length()) {
                 for (index in 0 until data.length()) {
                     val item = data.getJSONObject(index)
                     val verse = item.optInt("ayah", -1)
@@ -60,6 +65,41 @@ class QuranpediaRiwayaTextRepository(
                     )
                 }
             }
+            val fontUrl = mushafMeta.optString("font_url")
+            require(fontUrl.startsWith("https://")) { "خط المصحف الخاص بالرواية غير متاح" }
+            QuranpediaSurahText(ayahs, fontUrl)
+        }
+
+    suspend fun loadFontFamily(fontUrl: String, cacheDir: File): FontFamily =
+        withContext(Dispatchers.IO) {
+            require(fontUrl.startsWith("https://"))
+            val target = File(cacheDir, "quran-mushaf-${fontUrl.substringAfterLast('/').substringBefore('.')}.ttf")
+            if (!target.isFile || target.length() == 0L) {
+                val connection = (URL(fontUrl).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 12_000
+                    readTimeout = 20_000
+                    setRequestProperty("User-Agent", "QuranKareem-Android/0.1")
+                }
+                try {
+                    check(connection.responseCode in 200..299) { "تعذر تحميل خط المصحف" }
+                    val temp = File(target.parentFile, target.name + ".part")
+                    connection.inputStream.use { input -> temp.outputStream().use { output ->
+                        val buffer = ByteArray(16 * 1024)
+                        var totalBytes = 0L
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            totalBytes += count
+                            check(totalBytes <= 8L * 1024L * 1024L) { "حجم خط المصحف غير متوقع" }
+                            output.write(buffer, 0, count)
+                        }
+                    } }
+                    check(temp.length() > 0L && temp.renameTo(target)) { "تعذر حفظ خط المصحف" }
+                } finally {
+                    connection.disconnect()
+                }
+            }
+            FontFamily(Typeface.createFromFile(target))
         }
 
     private fun hafsGlobalNumber(surah: Int, verse: Int): Int {
