@@ -60,7 +60,8 @@ class QuranpediaRiwayaTextRepository(
                             numberInSurah = verse,
                             text = item.getString("text"),
                             hafsVerseNumber = hafsVerse,
-                            mushafId = mushafId
+                            mushafId = mushafId,
+                            textSource = "Quranpedia · $mushaf"
                         )
                     )
                 }
