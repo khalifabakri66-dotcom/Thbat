@@ -189,7 +189,7 @@ fun OnlineFlowScreen(
             OnlineStage.READER -> ReaderStep(
                 modeTitle = selectedModeTitle,
                 surah = selectedSurah.orEmpty(),
-                surahNumber = (surahNames.indexOf(selectedSurah).takeIf { it >= 0 } ?: 0) + 1,
+                surahNumber = selectedSurah?.let { surahNames.indexOf(it) }?.takeIf { it >= 0 }?.plus(1) ?: 1,
                 riwaya = riwayat.first { it.id == selectedRiwaya }.title,
                 reciter = reciters.first { it.id == selectedReciter }.name,
                 showTafsir = showTafsir,
