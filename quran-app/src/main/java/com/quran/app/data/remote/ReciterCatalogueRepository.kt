@@ -6,6 +6,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -22,12 +24,23 @@ class ReciterCatalogueRepository(
     private val cloud: AlQuranCloudRecitersRepository = AlQuranCloudRecitersRepository(),
     private val quranpediaBaseUrl: String = "https://api.quranpedia.net"
 ) {
+    private val catalogueMutex = Mutex()
+    private val catalogueCache = mutableMapOf<String, Pair<Long, List<AudioReciterEdition>>>()
+
     suspend fun getCompleteEditions(riwayaId: String): List<AudioReciterEdition> =
-        when (riwayaId) {
-            "hafs" -> getCompleteHafsEditions()
-            "shuba", "warsh", "qaloon", "duri_abu_amr", "susi" ->
-                getCompleteQuranpediaEditions(riwayaId)
-            else -> emptyList()
+        catalogueMutex.withLock {
+            val cached = catalogueCache[riwayaId]
+            if (cached != null && System.currentTimeMillis() - cached.first < CACHE_TTL_MS) {
+                return@withLock cached.second
+            }
+            val loaded = when (riwayaId) {
+                "hafs" -> getCompleteHafsEditions()
+                "shuba", "warsh", "qaloon", "duri_abu_amr", "susi" ->
+                    getCompleteQuranpediaEditions(riwayaId)
+                else -> emptyList()
+            }
+            catalogueCache[riwayaId] = System.currentTimeMillis() to loaded
+            loaded
         }
 
     /**
@@ -54,7 +67,7 @@ class ReciterCatalogueRepository(
                     "sudais" -> "ar.sudais"
                     else -> selectedEditionId
                 }
-                val edition = cloud.getArabicAudioEditions()
+                val edition = getCompleteEditions("hafs")
                     .firstOrNull { it.identifier == normalizedId }
                     ?: error("الإصدار المختار غير موجود في فهرس AlQuran Cloud")
                 require(edition.type == "versebyverse") {
@@ -258,6 +271,8 @@ class ReciterCatalogueRepository(
             }
             output.distinctBy { it.identifier }
         }
+
+    private companion object { const val CACHE_TTL_MS = 6L * 60L * 60L * 1000L }
 
     private fun requestJson(url: String): JSONObject? {
         val connection = (URL(url).openConnection() as HttpURLConnection).apply {
