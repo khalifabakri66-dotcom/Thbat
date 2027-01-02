@@ -115,8 +115,8 @@ fun ReciterPreferenceScreen(modifier: Modifier = Modifier) {
     }
     val riwayaName = riwayaChoices.firstOrNull { it.first == preferences.preferredRiwaya }?.second
         ?: preferences.preferredRiwaya
-    val compatibleEditions = remember(editions, supportedIds) {
-        editions.filter { it.identifier in supportedIds }
+    val compatibleEditions = remember(editions, preferences.preferredRiwaya) {
+        QuranAudioEditionPolicy.compatibleEditions(editions, preferences.preferredRiwaya)
     }
     val query = search.trim()
     val visibleEditions = remember(compatibleEditions, query) {
