@@ -23,7 +23,8 @@ data class CloudAyah(
     val numberInSurah: Int,
     val text: String,
     val hafsVerseNumber: Int? = null,
-    val mushafId: Int? = null
+    val mushafId: Int? = null,
+    val textSource: String = "AlQuran Cloud · quran-uthmani"
 )
 
 class AlQuranCloudRepository(
