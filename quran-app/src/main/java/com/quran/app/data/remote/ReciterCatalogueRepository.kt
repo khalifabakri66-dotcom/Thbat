@@ -151,8 +151,8 @@ class ReciterCatalogueRepository(
                                     .ifBlank { recitation.optString("reciter_en") },
                                 riwayaId = riwayaId,
                                 riwayaEvidenceReference = "$quranpediaBaseUrl/v2/recitations?riwayah=$apiRiwaya",
-                                licenceEvidenceReference = "https://quranpedia.net/api-docs (API usage policy; audio remains hosted by the provider)",
-                                sourceId = "Quranpedia",
+                                licenceEvidenceReference = "https://quranpedia.net/api-docs/guides/audio (Quranpedia identifies MP3Quran.net as the audio host; offline redistribution is not assumed)",
+                                sourceId = "Quranpedia / MP3Quran.net",
                                 clipStartMs = start,
                                 clipEndMs = end
                             )
@@ -300,7 +300,7 @@ class ReciterCatalogueRepository(
                         rawDataJson = item.toString(),
                         riwayaId = riwayaId,
                         riwayaEvidence = "$quranpediaBaseUrl/v2/reciters?riwayah=$apiRiwaya",
-                        sourceId = "Quranpedia",
+                        sourceId = "Quranpedia / MP3Quran.net",
                         recitationStyle = item.optString("style").takeIf { it.isNotBlank() && it != "null" },
                         surahNumbers = coverage,
                         surahAudioUrls = surahUrls
