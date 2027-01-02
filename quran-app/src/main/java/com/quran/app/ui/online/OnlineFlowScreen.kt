@@ -312,7 +312,7 @@ fun OnlineFlowScreen(
                 modeTitle = selectedModeTitle,
                 surah = selectedSurah.orEmpty(),
                 surahNumber = selectedSurahNumber,
-                riwaya = riwayat.first { it.id == selectedRiwaya }.title,
+                riwaya = riwayat.firstOrNull { it.id == selectedRiwaya }?.title ?: selectedRiwaya,
                 riwayaId = selectedRiwaya,
                 reciterId = selectedReciter,
                 reciterName = reciters.firstOrNull { it.id == selectedReciter }?.name
