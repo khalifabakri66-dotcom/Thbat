@@ -20,6 +20,19 @@ class QuranAudioEditionPolicyTest {
     }
 
     @Test
+    fun exposesOnlyRiwayaCompatibleEditions() {
+        assertEquals(
+            setOf("ar.husary", "ar.minshawi", "ar.abdulbasit", "ar.alafasy", "ar.mahermuaiqly", "ar.sudais"),
+            QuranAudioEditionPolicy.supportedEditionIdsFor("hafs")
+        )
+        listOf("shuba", "warsh", "qaloon", "duri_abu_amr", "susi").forEach { riwaya ->
+            assertEquals(emptySet<String>(), QuranAudioEditionPolicy.supportedEditionIdsFor(riwaya))
+        }
+        assertEquals(true, QuranAudioEditionPolicy.isEditionSupported("ar.husary", "hafs"))
+        assertEquals(false, QuranAudioEditionPolicy.isEditionSupported("ar.husary", "warsh"))
+    }
+
+    @Test
     fun refusesUnknownRecitersAndUnsupportedRiwayat() {
         assertNull(QuranAudioEditionPolicy.editionIdFor("unknown", "hafs"))
         assertNull(QuranAudioEditionPolicy.editionIdFor("husary", "warsh"))
