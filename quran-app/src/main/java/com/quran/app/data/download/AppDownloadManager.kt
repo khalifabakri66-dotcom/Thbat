@@ -1,6 +1,7 @@
 package com.quran.app.data.download
 
 import android.content.Context
+import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
@@ -11,6 +12,7 @@ import com.quran.app.domain.model.AppDownload
 import com.quran.app.domain.model.DownloadStatus
 import java.io.File
 import java.util.UUID
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.Flow
 
 class AppDownloadManager(context: Context) {
@@ -68,6 +70,7 @@ class AppDownloadManager(context: Context) {
         val request = OneTimeWorkRequestBuilder<AppDownloadWorker>()
             .setInputData(workDataOf(AppDownloadWorker.KEY_ID to item.id))
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
             .addTag(TAG)
             .addTag(uniqueName(item.id))
             .build()
