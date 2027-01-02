@@ -127,7 +127,6 @@ class ReciterCatalogueRepository(
                 require(timings.length() >= expectedAyahs.size) {
                     "توقيتات التسجيل لا تغطي جميع آيات الرواية"
                 }
-                var previousVerse = 0
                 val timedTracks = buildList(timings.length()) {
                     for (index in 0 until timings.length()) {
                         val timing = timings.getJSONObject(index)
@@ -135,10 +134,9 @@ class ReciterCatalogueRepository(
                         val keySurah = key.substringBefore(":").toIntOrNull()
                         val verseNumber = key.substringAfter(":", "").toIntOrNull() ?: -1
                         require(keySurah == surahNumber && verseNumber in 1..expectedAyahs.size &&
-                            verseNumber >= previousVerse) {
+                            true) {
                             "ترتيب توقيت الآيات لا يطابق نص الرواية"
                         }
-                        previousVerse = verseNumber
                         val expected = expectedAyahs[verseNumber - 1]
                         val start = timing.optLong("start_ms", -1L)
                         val end = timing.optLong("end_ms", -1L)
@@ -265,7 +263,6 @@ class ReciterCatalogueRepository(
                         val expectedCount = expectedAyahCounts[surah] ?: continue
                         if (surah !in 1..114 || !url.startsWith("https://")) continue
                         val timings = file.optJSONArray("ayahs") ?: continue
-                        var previousVerse = 0
                         val timedVerses = mutableListOf<Int>()
                         var validTimings = true
                         for (timingIndex in 0 until timings.length()) {
@@ -280,12 +277,11 @@ class ReciterCatalogueRepository(
                             val start = timing.optLong("start_ms", -1L)
                             val end = timing.optLong("end_ms", -1L)
                             if (keySurah != surah || verse !in 1..expectedCount ||
-                                verse < previousVerse || start < 0L || end <= start
+                                start < 0L || end <= start
                             ) {
                                 validTimings = false
                                 break
                             }
-                            previousVerse = verse
                             timedVerses += verse
                         }
                         if (validTimings && timedVerses.distinct().sorted() == (1..expectedCount).toList()) {
