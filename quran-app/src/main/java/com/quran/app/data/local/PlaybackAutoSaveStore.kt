@@ -37,12 +37,13 @@ class PlaybackAutoSaveStore(context: Context) {
         var saved = 0
         for (verseNumber in currentVerseNumber..end) {
             val ayah = verses.getOrNull(verseNumber - 1) ?: continue
-            val tafsir = tafsirByVerse[verseNumber] ?: continue
+            val tafsirVerseNumber = ayah.hafsVerseNumber ?: verseNumber
+            val tafsir = tafsirByVerse[tafsirVerseNumber] ?: continue
             if (
                 ayah.numberInSurah != verseNumber ||
                 ayah.text.isBlank() ||
                 tafsir.surahNumber != surahNumber ||
-                tafsir.verseNumber != verseNumber ||
+                tafsir.verseNumber != tafsirVerseNumber ||
                 tafsir.text.isBlank() ||
                 !tafsir.isVerified ||
                 !tafsir.edition.matches(Regex("[A-Za-z0-9._-]{1,80}")) ||
@@ -58,9 +59,10 @@ class PlaybackAutoSaveStore(context: Context) {
                 put("schemaVersion", SCHEMA_VERSION)
                 put("surahNumber", surahNumber)
                 put("verseNumber", verseNumber)
+                put("hafsVerseNumber", tafsirVerseNumber)
                 put("riwayaId", riwayaId)
                 put("text", ayah.text)
-                put("textSource", TEXT_SOURCE)
+                put("textSource", ayah.textSource)
                 put("globalAyahNumber", ayah.globalNumber)
                 put("tafsir", tafsir.text)
                 put("tafsirEdition", tafsir.edition)
