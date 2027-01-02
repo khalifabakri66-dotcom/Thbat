@@ -36,7 +36,6 @@ import androidx.compose.ui.unit.dp
 import com.quran.app.QuranApplication
 import com.quran.app.data.preferences.QuranUserPreferences
 import com.quran.app.data.preferences.UserPreferencesRepository
-import com.quran.app.data.remote.QuranAudioEditionPolicy
 import kotlinx.coroutines.launch
 
 private val riwayaChoices = listOf(
@@ -122,9 +121,6 @@ fun ReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean
     }
 
     val selectedId = canonicalEditionId(preferences.preferredReciter)
-    val supportedIds = remember(preferences.preferredRiwaya) {
-        QuranAudioEditionPolicy.supportedEditionIdsFor(preferences.preferredRiwaya)
-    }
     val riwayaName = riwayaChoices.firstOrNull { it.first == preferences.preferredRiwaya }?.second
         ?: preferences.preferredRiwaya
     val compatibleEditions = catalogueState.compatibleEditions
@@ -147,7 +143,10 @@ fun ReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        if (selectedId.isNotBlank() && selectedId !in supportedIds) {
+        if (selectedId.isNotBlank() && !catalogueState.isLoading &&
+            catalogueState.error == null &&
+            compatibleEditions.none { it.identifier == selectedId }
+        ) {
             Text(
                 "القارئ المحفوظ لا يوجد له إصدار متحقق التوافق مع الرواية الحالية. اختر قارئاً من القائمة؛ سيظل تفضيلك السابق محفوظاً إذا عدت إلى روايته.",
                 style = MaterialTheme.typography.bodySmall,
