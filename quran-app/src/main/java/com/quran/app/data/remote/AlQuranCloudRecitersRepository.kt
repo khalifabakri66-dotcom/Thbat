@@ -16,10 +16,10 @@ data class AudioReciterEdition(
     val name: String,
     val englishName: String,
     val language: String,
-    val format: String,
+    val format: String = "audio",
     val type: String,
-    val direction: String?,
-    val rawDataJson: String
+    val direction: String? = null,
+    val rawDataJson: String = "{}"
 ) {
     val displayName: String
         get() = name.ifBlank { englishName.ifBlank { identifier } }
