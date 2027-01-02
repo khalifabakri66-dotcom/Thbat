@@ -59,6 +59,7 @@ private object QuranRoutes {
     const val SETTINGS = "settings"
     const val AUDIO_SOURCE_SELECTION = "audio_source_selection"
     const val ONLINE_CHECK = "online_check"
+    const val AUDIO_PLAYER = "audio_player"
     const val LOCAL_AUDIO = "local_audio"
     const val SURAH_SELECTION = "surah_selection"
     const val QURAN_READING = "quran_reading/{surahNumber}"
@@ -128,7 +129,17 @@ fun QuranNavigation(
             )
         }
         composable(QuranRoutes.ONLINE_CHECK) {
-            OnlineConnectionScreen()
+            OnlineConnectionScreen(
+                onConnectionAvailable = {
+                    navController.navigate(QuranRoutes.AUDIO_PLAYER) {
+                        popUpTo(QuranRoutes.ONLINE_CHECK) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
+        composable(QuranRoutes.AUDIO_PLAYER) {
+            AudioPlayerScreen()
         }
         composable(QuranRoutes.LOCAL_AUDIO) {
             LocalAudioScreen()
@@ -313,7 +324,7 @@ private fun LocalAudioScreen() {
 }
 
 @Composable
-private fun OnlineConnectionScreen() {
+private fun OnlineConnectionScreen(onConnectionAvailable: () -> Unit) {
     val context = LocalContext.current
     var retryKey by remember { mutableIntStateOf(0) }
     var isChecking by remember { mutableStateOf(true) }
@@ -324,6 +335,10 @@ private fun OnlineConnectionScreen() {
         isConnected = false
         isConnected = withContext(Dispatchers.IO) { hasValidatedInternet(context) }
         isChecking = false
+    }
+
+    LaunchedEffect(isConnected) {
+        if (isConnected) onConnectionAvailable()
     }
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -364,6 +379,34 @@ private fun OnlineConnectionScreen() {
                 color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
             Text("سورة النحل · الآية ١٢٧", Modifier.padding(top = 8.dp),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun AudioPlayerScreen() {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Column(
+            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Icon(Icons.Filled.Cloud, null, Modifier.size(68.dp),
+                tint = MaterialTheme.colorScheme.primary)
+            Text(
+                "مشغل التلاوة",
+                Modifier.padding(top = 18.dp),
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            Text(
+                "تم الاتصال بالإنترنت بنجاح. صفحة المشغل جاهزة لعرض التلاوات.",
+                Modifier.padding(top = 10.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
