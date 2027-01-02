@@ -229,7 +229,7 @@ fun ReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean
             ) { Text("اعتماد القارئ والمتابعة") }
         }
         Text(
-            "مصدر حفص: AlQuran Cloud. مصادر الروايات الأخرى: Quranpedia. لا يظهر القارئ هنا إلا بعد التحقق من وجود ملفات السور الـ114.",
+            "مصدر حفص: AlQuran Cloud. مصدر فهرسة الروايات الأخرى: Quranpedia، وملفات الصوت من MP3Quran.net. لا يظهر القارئ هنا إلا بعد التحقق من وجود ملفات السور الـ114.",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
