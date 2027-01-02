@@ -81,7 +81,7 @@ import com.quran.app.data.remote.QuranAudioEditionPolicy
 import com.quran.app.data.remote.CloudAyah
 import com.quran.app.data.remote.CloudSurah
 import com.quran.app.data.preferences.QuranUserPreferences
-import com.quran.app.data.preferences.UserPreferencesRepository
+import com.quran.app.QuranApplication
 import com.quran.app.playback.QuranPlaybackController
 import kotlinx.coroutines.launch
 
@@ -135,7 +135,8 @@ fun OnlineFlowScreen(
 ) {
     val context = LocalContext.current
     val playbackState by playbackController.state.collectAsStateWithLifecycle()
-    val preferences = remember { UserPreferencesRepository(context) }
+    val app = remember(context) { context.applicationContext as QuranApplication }
+    val preferences = app.container.userPreferencesRepository
     val scope = rememberCoroutineScope()
     val savedPreferences by preferences.preferences.collectAsStateWithLifecycle(initialValue = QuranUserPreferences())
     var stage by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(OnlineStage.CONNECTION) }
