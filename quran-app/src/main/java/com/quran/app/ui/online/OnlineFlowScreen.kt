@@ -164,8 +164,6 @@ fun OnlineFlowScreen(
     var showTafsir by remember(savedPreferences.showTafsirByDefault) { mutableStateOf(savedPreferences.showTafsirByDefault) }
     var notice by remember { mutableStateOf<String?>(null) }
     var showDownloadConsent by remember { mutableStateOf(false) }
-    var tourCompleted by remember { mutableStateOf(context.getSharedPreferences("quran_first_run", Context.MODE_PRIVATE).getBoolean("reader_tour_completed", false)) }
-    var tourStep by remember { mutableStateOf(0) }
 
     val handleFlowBack: () -> Unit = {
         when (stage) {
@@ -273,14 +271,6 @@ fun OnlineFlowScreen(
                 onToggleTafsir = { showTafsir = !showTafsir },
                 onDownload = { showDownloadConsent = true },
                 onShare = { notice = "ستتاح مشاركة الآيات كصورة بعد ربط نص قرآني موثّق وعرضه في الشاشة." },
-                tourVisible = !tourCompleted,
-                tourStep = tourStep,
-                onTourStep = { tourStep = it },
-                onTourFinished = {
-                    tourCompleted = true
-                    context.getSharedPreferences("quran_first_run", Context.MODE_PRIVATE)
-                        .edit().putBoolean("reader_tour_completed", true).apply()
-                }
             )
         }
     }
@@ -524,11 +514,7 @@ private fun ReaderStep(
     showTafsir: Boolean,
     onToggleTafsir: () -> Unit,
     onDownload: () -> Unit,
-    onShare: () -> Unit,
-    tourVisible: Boolean,
-    tourStep: Int,
-    onTourStep: (Int) -> Unit,
-    onTourFinished: () -> Unit
+    onShare: () -> Unit
 ) {
     val repository = remember { AlQuranCloudRepository() }
     var ayahs by remember(surahNumber) { mutableStateOf<List<CloudAyah>>(emptyList()) }
@@ -547,13 +533,6 @@ private fun ReaderStep(
         }
     }
 
-    val tour = listOf(
-        "عرض الآيات" to "هذه الآيات محمّلة من AlQuran Cloud. أدوات التنقل المتقدمة ستُفعّل في مرحلة القراءة التالية.",
-        "إظهار التفسير وإخفاؤه" to "يظهر التفسير أسفل الآيات. عند إخفائه تختفي مساحته وتتوسع مساحة عرض الآيات تلقائياً.",
-        "تشغيل التلاوة وإيقافها" to "توجد أدوات تشغيل التلاوة وإيقافها مؤقتاً والتنقل بين الآيات. ستعمل عند ربط تسجيل موثوق ومتوافق.",
-        "مشاركة الآيات" to "يمكنك إنشاء صورة للآية أو الآيات المعروضة، مع اختيار تضمين التفسير أو استبعاده.",
-        "تنزيل السورة" to "نزّل محتوى السورة المتاح والمتوافق مع الرواية والقارئ المختارين لاستخدامه دون إنترنت."
-    )
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
@@ -645,32 +624,6 @@ private fun ReaderStep(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-                }
-            }
-        }
-        if (tourVisible) {
-            Card(
-                Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(8.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                elevation = CardDefaults.cardElevation(defaultElevation = 10.dp)
-            ) {
-                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("جولة شاشة القرآن · ${tourStep + 1} من ${tour.size}",
-                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                    Text(tour[tourStep].first, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    Text(tour[tourStep].second, style = MaterialTheme.typography.bodyMedium)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        TextButton(onClick = onTourFinished) { Text("تخطي الجولة") }
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            if (tourStep > 0) {
-                                TextButton(onClick = { onTourStep(tourStep - 1) }) { Text("السابق") }
-                            }
-                            Button(onClick = {
-                                if (tourStep == tour.lastIndex) onTourFinished()
-                                else onTourStep(tourStep + 1)
-                            }) { Text(if (tourStep == tour.lastIndex) "إنهاء" else "التالي") }
-                        }
-                    }
                 }
             }
         }
