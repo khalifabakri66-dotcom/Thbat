@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,7 +35,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.quran.app.QuranApplication
 import com.quran.app.data.preferences.QuranUserPreferences
+import com.quran.app.data.preferences.UserPreferencesRepository
 import com.quran.app.data.remote.QuranAudioEditionPolicy
+import kotlinx.coroutines.launch
 
 private val riwayaChoices = listOf(
     "hafs" to "حفص عن عاصم",
@@ -211,9 +214,9 @@ fun ReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean
         }
         if (initialSetup) {
             Button(
-                onClick = { viewModel.completeSelection() },
+                onClick = { viewModel.completeSelection(selectedId) },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = selectedId in supportedIds &&
+                enabled = compatibleEditions.any { it.identifier == selectedId } &&
                     !catalogueState.isLoading && catalogueState.error == null
             ) { Text("اعتماد القارئ والمتابعة") }
         }
