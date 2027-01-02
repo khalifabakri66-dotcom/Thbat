@@ -713,7 +713,7 @@ private fun ReaderStep(
                     loadingAyahs -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             CircularProgressIndicator()
-                            Text("جارٍ تحميل نص السورة من AlQuran Cloud")
+                            Text(if (riwayaId == "hafs") "جارٍ تحميل نص حفص من AlQuran Cloud" else "جارٍ تحميل نص الرواية من Quranpedia")
                         }
                     }
                     ayahError != null -> Column(
@@ -848,7 +848,7 @@ private fun ReaderStep(
                                 }
                             }
                             Text(
-                                "المصدر: AlQuran Cloud · الإصدار: quran-uthmani",
+                                if (riwayaId == "hafs") "المصدر: AlQuran Cloud · الإصدار: quran-uthmani" else "المصدر: Quranpedia · مصحف الرواية المختارة",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -861,8 +861,6 @@ private fun ReaderStep(
                     containerColor = MaterialTheme.colorScheme.secondaryContainer
                 )) {
                     Column(Modifier.fillMaxWidth().padding(12.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        val selectedAyah = ayahs.firstOrNull { it.numberInSurah == selectedVerseNumber }
-                        val tafsirVerseNumber = selectedAyah?.hafsVerseNumber ?: selectedVerseNumber
                         val selectedAyah = ayahs.firstOrNull { it.numberInSurah == selectedVerseNumber }
                         val tafsirVerseNumber = selectedAyah?.hafsVerseNumber ?: selectedVerseNumber
                         Text("${userPreferences.preferredTafsirName} · الآية $selectedVerseNumber", fontWeight = FontWeight.Bold)
@@ -931,10 +929,10 @@ private fun ReaderStep(
                 Column(Modifier.weight(1f)) {
                     Text(
                         when {
-                            loadingAudio -> "جارٍ التحقق من تسجيلات $reciterName…"
+                            loadingAudio -> "جارٍ التحقق من تسجيلات $activeReciterName…"
                             playbackState.errorMessage.isNotBlank() -> playbackState.errorMessage
                             audioReady ->
-                                "$activeReciterName · $riwaya · ${audioTracks.size} آية"
+                                "$activeReciterName · $riwaya · تسجيل متصل مع توقيت الآيات"
                             audioError != null -> audioError.orEmpty()
                             else -> "لا يتوفر تسجيل مكتمل ومتحقق لهذه السورة."
                         },
