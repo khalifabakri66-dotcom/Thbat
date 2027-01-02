@@ -47,7 +47,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ARGS=(--limit "${{ inputs.limit }}" --workers "${{ inputs.workers }}")
+          LIMIT="${{ inputs.limit || '0' }}"
+          WORKERS="${{ inputs.workers || '12' }}"
+          ARGS=(--limit "$LIMIT" --workers "$WORKERS")
           if [[ -n "${{ inputs.recitation_id }}" ]]; then
             ARGS+=(--recitation-id "${{ inputs.recitation_id }}")
           fi
