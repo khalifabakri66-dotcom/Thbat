@@ -102,8 +102,11 @@ fun QuranNavigation(
         composable(QuranRoutes.HOME) {
             AppHomeScreen(
                 onOpenSettings = { navController.navigate(QuranRoutes.SETTINGS) { launchSingleTop = true } },
-                onOpenOnline = { navController.navigate(QuranRoutes.ONLINE_CHECK) { launchSingleTop = true } },
-                onOpenReading = { navController.navigate(QuranRoutes.SURAH_SELECTION) { launchSingleTop = true } }
+                onOpenListening = { navController.navigate(QuranRoutes.ONLINE_CHECK) { launchSingleTop = true } },
+                onOpenReading = { navController.navigate(QuranRoutes.SURAH_SELECTION) { launchSingleTop = true } },
+                onOpenReadingAndListening = {
+                    navController.navigate(QuranRoutes.SURAH_SELECTION) { launchSingleTop = true }
+                }
             )
         }
         composable(QuranRoutes.SETTINGS) {
@@ -133,13 +136,21 @@ fun QuranNavigation(
 }
 
 @Composable
-private fun AppHomeScreen(onOpenSettings: () -> Unit, onOpenOnline: () -> Unit, onOpenReading: () -> Unit) {
+private fun AppHomeScreen(
+    onOpenSettings: () -> Unit,
+    onOpenListening: () -> Unit,
+    onOpenReading: () -> Unit,
+    onOpenReadingAndListening: () -> Unit
+) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(
             Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(16.dp),
             contentAlignment = Alignment.TopCenter
         ) {
-            Column(Modifier.fillMaxSize()) {
+            Column(
+                Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 Row(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
@@ -149,16 +160,21 @@ private fun AppHomeScreen(onOpenSettings: () -> Unit, onOpenOnline: () -> Unit, 
                         MaterialTheme.colorScheme.onPrimaryContainer) {
                         Icon(Icons.Filled.MenuBook, null, Modifier.size(34.dp))
                     }
-                    HomeTile("من الإنترنت", onOpenOnline, MaterialTheme.colorScheme.primaryContainer,
+                    HomeTile("استماع", onOpenListening, MaterialTheme.colorScheme.primaryContainer,
                         MaterialTheme.colorScheme.onPrimaryContainer) {
                         Icon(Icons.Filled.Cloud, null, Modifier.size(34.dp))
                     }
                 }
                 Row(
-                    Modifier.fillMaxWidth().padding(top = 12.dp),
+                    Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
                     verticalAlignment = Alignment.Top
                 ) {
+                    HomeTile("قراءة واستماع", onOpenReadingAndListening,
+                        MaterialTheme.colorScheme.secondaryContainer,
+                        MaterialTheme.colorScheme.onSecondaryContainer) {
+                        Icon(Icons.Filled.MenuBook, null, Modifier.size(34.dp))
+                    }
                     HomeTile("الإعدادات", onOpenSettings, MaterialTheme.colorScheme.secondaryContainer,
                         MaterialTheme.colorScheme.onSecondaryContainer) {
                         Icon(Icons.Filled.Settings, null, Modifier.size(34.dp))
