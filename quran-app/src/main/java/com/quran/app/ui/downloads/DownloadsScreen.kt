@@ -52,7 +52,7 @@ private enum class PhoneLibraryTab(val label: String) {
 }
 
 @Composable
-fun DownloadsScreen(modifier: Modifier = Modifier, viewModel: DownloadsViewModel = viewModel()) {
+fun DownloadsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val app = remember(context) { context.applicationContext as QuranApplication }
     val factory = remember(app) {
