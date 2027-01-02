@@ -2,13 +2,14 @@ package com.quran.app
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Book
 import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Headphones
@@ -26,12 +26,12 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -54,6 +54,7 @@ import com.quran.app.ui.theme.QuranTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 QuranTheme { QuranApp() }
@@ -66,10 +67,19 @@ private enum class Destination {
     HOME, ONLINE_FLOW, PHONE, SETTINGS, CHOICES, APPEARANCE, SOURCES, ABOUT
 }
 
+private fun parentOf(destination: Destination): Destination = when (destination) {
+    Destination.HOME -> Destination.HOME
+    Destination.ONLINE_FLOW, Destination.PHONE, Destination.SETTINGS -> Destination.HOME
+    Destination.CHOICES, Destination.APPEARANCE, Destination.SOURCES, Destination.ABOUT -> Destination.SETTINGS
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun QuranApp() {
     var destination by remember { mutableStateOf(Destination.HOME) }
+    BackHandler(enabled = destination != Destination.HOME) {
+        destination = parentOf(destination)
+    }
 
     val title = when (destination) {
         Destination.HOME -> "القرآن الكريم"
@@ -83,7 +93,6 @@ private fun QuranApp() {
     }
 
     Scaffold(
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             if (destination != Destination.HOME && destination != Destination.ONLINE_FLOW) {
                 TopAppBar(
@@ -92,11 +101,7 @@ private fun QuranApp() {
                         Text(
                             "رجوع",
                             modifier = Modifier.clickable {
-                                destination = when (destination) {
-                                    Destination.ONLINE_FLOW, Destination.PHONE, Destination.SETTINGS -> Destination.HOME
-                                    Destination.CHOICES, Destination.APPEARANCE, Destination.SOURCES, Destination.ABOUT -> Destination.SETTINGS
-                                    Destination.HOME -> Destination.HOME
-                                }
+                                destination = parentOf(destination)
                             }.padding(horizontal = 16.dp),
                             color = MaterialTheme.colorScheme.primary
                         )
