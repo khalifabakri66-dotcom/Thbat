@@ -7,6 +7,8 @@ on:
       - "quran-app/**"
       - "settings.gradle.kts"
       - "build.gradle.kts"
+      - "gradle.properties"
+      - "docs/QURAN_APP_TEST_PLAN.md"
       - ".github/workflows/quran-app-build.yml"
   pull_request:
     branches: [ "main" ]
@@ -14,16 +16,71 @@ on:
       - "quran-app/**"
       - "settings.gradle.kts"
       - "build.gradle.kts"
+      - "gradle.properties"
+      - "docs/QURAN_APP_TEST_PLAN.md"
       - ".github/workflows/quran-app-build.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: quran-app-quality-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  android-quality:
-    name: Android API ${{ matrix.api-level }} tests
-    runs-on: ubuntu-latest
+  static-and-unit:
+    name: Static analysis, unit tests and APK
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+
+      - name: Run Android Lint
+        run: gradle --no-daemon :quran-app:lintDebug
+
+      - name: Run local unit tests
+        run: gradle --no-daemon :quran-app:testDebugUnitTest
+
+      - name: Assemble debug APK
+        run: gradle --no-daemon :quran-app:assembleDebug
+
+      - name: Upload debug APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quran-app-debug
+          path: quran-app/build/outputs/apk/debug/quran-app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload static and unit test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quran-app-static-unit-reports
+          path: |
+            quran-app/build/reports/lint-results-debug.html
+            quran-app/build/reports/tests/testDebugUnitTest/**
+            quran-app/build/test-results/testDebugUnitTest/**
+          if-no-files-found: ignore
+          retention-days: 14
+
+  instrumented:
+    name: Compose and device tests (API ${{ matrix.api-level }})
+    needs: static-and-unit
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -43,16 +100,24 @@ jobs:
         with:
           gradle-version: "8.13"
 
-      - name: Run local unit tests
-        run: gradle :quran-app:testDebugUnitTest
+      - name: Run instrumented Compose tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -no-snapshot
+          emulator-boot-timeout: 900
+          disable-animations: true
+          script: gradle --no-daemon :quran-app:connectedDebugAndroidTest
 
-      - name: Assemble debug APK
-        run: gradle :quran-app:assembleDebug
-
-      - name: Upload debug APK
-        if: matrix.api-level == 35
+      - name: Upload instrumented test reports
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: quran-app-debug
-          path: quran-app/build/outputs/apk/debug/quran-app-debug.apk
-          if-no-files-found: error
+          name: quran-app-instrumented-api-${{ matrix.api-level }}-reports
+          path: |
+            quran-app/build/reports/androidTests/connected/**
+            quran-app/build/outputs/androidTest-results/connected/**
+          if-no-files-found: ignore
+          retention-days: 14
