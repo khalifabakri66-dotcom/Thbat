@@ -1,0 +1,13 @@
+{
+  "key": "qalun",
+  "name": "قالون عن نافع",
+  "sourceProject": "quran-ws/quran-text",
+  "sourceVersion": "1.0.1",
+  "edition": "qalun-kfgqpc-1443",
+  "printYear": "1443H",
+  "ayahCount": 6214,
+  "format": "json",
+  "downloadUrl": "https://cdn.quran.ws/text/v1.0.1/mushafs/qalun-kfgqpc-1443.json",
+  "checksumSource": "https://cdn.quran.ws/text/v1.0.1/manifest.json",
+  "status": "source_registered_text_file_not_yet_bundled"
+}
