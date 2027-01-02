@@ -140,7 +140,7 @@ private fun AppHomeScreen(onOpenSettings: () -> Unit, onOpenOnline: () -> Unit, 
         ) {
             Column(Modifier.fillMaxSize()) {
                 Row(
-                    Modifier.fillMaxSize(),
+                    Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
                     verticalAlignment = Alignment.Top
                 ) {
@@ -152,6 +152,12 @@ private fun AppHomeScreen(onOpenSettings: () -> Unit, onOpenOnline: () -> Unit, 
                         MaterialTheme.colorScheme.onPrimaryContainer) {
                         Icon(Icons.Filled.Cloud, null, Modifier.size(34.dp))
                     }
+                }
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
+                    verticalAlignment = Alignment.Top
+                ) {
                     HomeTile("الإعدادات", onOpenSettings, MaterialTheme.colorScheme.secondaryContainer,
                         MaterialTheme.colorScheme.onSecondaryContainer) {
                         Icon(Icons.Filled.Settings, null, Modifier.size(34.dp))
