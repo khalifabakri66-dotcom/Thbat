@@ -73,7 +73,7 @@ class QuranpediaRiwayaTextRepository(
 
     suspend fun loadFontFamily(fontUrl: String, cacheDir: File): FontFamily =
         withContext(Dispatchers.IO) {
-            require(fontUrl.startsWith("https://"))
+            require(fontUrl.startsWith("https://") && URL(fontUrl).host == "api.quranpedia.net")
             val target = File(cacheDir, "quran-mushaf-${fontUrl.substringAfterLast('/').substringBefore('.')}.ttf")
             if (!target.isFile || target.length() == 0L) {
                 val connection = (URL(fontUrl).openConnection() as HttpURLConnection).apply {
@@ -84,6 +84,7 @@ class QuranpediaRiwayaTextRepository(
                 try {
                     check(connection.responseCode in 200..299) { "تعذر تحميل خط المصحف" }
                     val temp = File(target.parentFile, target.name + ".part")
+                    temp.delete()
                     connection.inputStream.use { input -> temp.outputStream().use { output ->
                         val buffer = ByteArray(16 * 1024)
                         var totalBytes = 0L
@@ -95,6 +96,7 @@ class QuranpediaRiwayaTextRepository(
                             output.write(buffer, 0, count)
                         }
                     } }
+                    target.delete()
                     check(temp.length() > 0L && temp.renameTo(target)) { "تعذر حفظ خط المصحف" }
                 } finally {
                     connection.disconnect()
