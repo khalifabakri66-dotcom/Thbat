@@ -728,13 +728,14 @@ private fun ReaderStep(
                     Text(
                         when {
                             loadingAudio -> "جارٍ التحقق من تسجيلات $reciterName وربط كل آية بالتسجيل المطابق…"
+                            playbackState.errorMessage.isNotBlank() -> playbackState.errorMessage
                             audioTracks.size == ayahs.size && ayahs.isNotEmpty() ->
                                 "اكتمل التحقق من ${audioTracks.size} مقطعاً صوتياً متتابعاً · $reciterName · $riwaya"
                             audioError != null -> audioError.orEmpty()
                             else -> "لا يتوفر تسجيل مكتمل ومتحقق لهذه السورة؛ لن نشغّل تسجيلاً ناقصاً أو غير مطابق."
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (audioError != null) MaterialTheme.colorScheme.error
+                        color = if (audioError != null || playbackState.errorMessage.isNotBlank()) MaterialTheme.colorScheme.error
                             else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                 }
