@@ -31,7 +31,13 @@ private object QuranRoutes {
 
 /** Central navigation graph; NavHost manages the back stack and predictive back. */
 @Composable
-fun QuranNavigation() {
+fun QuranNavigation(
+    darkThemeEnabled: Boolean,
+    onDarkThemeChanged: (Boolean) -> Unit,
+    notificationsEnabled: Boolean,
+    notificationPermissionGranted: Boolean,
+    onNotificationsChanged: (Boolean) -> Unit
+) {
     val navController = rememberNavController()
     NavHost(
         navController = navController,
@@ -69,7 +75,15 @@ fun QuranNavigation() {
                 }
             })
         }
-        composable(QuranRoutes.SETTINGS) { SettingsScreen() }
+        composable(QuranRoutes.SETTINGS) {
+            SettingsScreen(
+                darkThemeEnabled = darkThemeEnabled,
+                onDarkThemeChanged = onDarkThemeChanged,
+                notificationsEnabled = notificationsEnabled,
+                notificationPermissionGranted = notificationPermissionGranted,
+                onNotificationsChanged = onNotificationsChanged
+            )
+        }
     }
 }
 
