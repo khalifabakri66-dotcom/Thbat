@@ -7,21 +7,30 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Live Arabic verse-by-verse audio edition catalogue from AlQuran Cloud.
- * The order returned by the provider is preserved exactly; no popularity
- * ranking or local sorting is applied.
+ * Complete metadata for one Arabic verse-by-verse audio edition returned by
+ * AlQuran Cloud. rawDataJson retains every provider field, including fields
+ * this app does not currently interpret.
  */
 data class AudioReciterEdition(
     val identifier: String,
     val name: String,
     val englishName: String,
     val language: String,
-    val type: String
+    val format: String,
+    val type: String,
+    val direction: String?,
+    val rawDataJson: String
 ) {
     val displayName: String
         get() = name.ifBlank { englishName.ifBlank { identifier } }
 }
 
+/**
+ * Imports the full Arabic verse-by-verse audio edition catalogue.
+ *
+ * The provider's original ordering is preserved. No popularity ranking,
+ * local sorting, or guessed riwaya classification is applied here.
+ */
 class AlQuranCloudRecitersRepository(
     private val baseUrl: String = "https://api.alquran.cloud/v1"
 ) {
@@ -41,10 +50,12 @@ class AlQuranCloudRecitersRepository(
                 val stream = if (status in 200..299) connection.inputStream else connection.errorStream
                 val body = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
                 check(status in 200..299) { "تعذر جلب قائمة القراء (HTTP $status)" }
+
                 val root = JSONObject(body)
                 check(root.optInt("code") == 200 && root.optString("status") == "OK") {
                     "أعاد مصدر القراء استجابة غير ناجحة"
                 }
+
                 val data = root.getJSONArray("data")
                 buildList(data.length()) {
                     for (index in 0 until data.length()) {
@@ -53,9 +64,10 @@ class AlQuranCloudRecitersRepository(
                         val language = item.optString("language").trim()
                         val format = item.optString("format").trim()
                         val type = item.optString("type").trim()
-                        // Defensively validate the provider filter without reordering its results.
+
+                        // Validate the requested catalogue without dropping valid provider metadata.
                         if (identifier.isNotBlank() && language == "ar" &&
-                            (format.isBlank() || format == "audio") && type == "versebyverse"
+                            format == "audio" && type == "versebyverse"
                         ) {
                             add(
                                 AudioReciterEdition(
@@ -63,13 +75,19 @@ class AlQuranCloudRecitersRepository(
                                     name = item.optString("name").takeUnless { it == "null" }.orEmpty(),
                                     englishName = item.optString("englishName").takeUnless { it == "null" }.orEmpty(),
                                     language = language,
-                                    type = type
+                                    format = format,
+                                    type = type,
+                                    direction = item.optString("direction")
+                                        .takeUnless { it.isBlank() || it == "null" },
+                                    rawDataJson = item.toString()
                                 )
                             )
                         }
                     }
                 }.also { editions ->
-                    check(editions.isNotEmpty()) { "لم يُرجع المصدر أي إصدارات صوتية عربية متاحة" }
+                    check(editions.isNotEmpty()) {
+                        "لم يُرجع المصدر أي إصدارات صوتية عربية متاحة"
+                    }
                     check(editions.map { it.identifier }.distinct().size == editions.size) {
                         "أعاد المصدر معرّفات إصدارات صوتية مكررة"
                     }
