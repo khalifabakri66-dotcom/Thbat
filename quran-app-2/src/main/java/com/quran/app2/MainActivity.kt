@@ -27,7 +27,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,7 +44,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.quran.app2.ui.theme.QuranTypography
+import com.quran.app2.ui.theme.QuranAppTheme
 import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
@@ -53,14 +52,7 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme(
-                typography = QuranTypography,
-                colorScheme = lightColorScheme(
-                    primary = Color(0xFF80652B),
-                    background = Color(0xFFF8F5EC),
-                    surface = Color(0xFFFFFEFA)
-                )
-            ) {
+            QuranAppTheme
                 var showIntro by remember { mutableStateOf(true) }
                 var minimumIntroElapsed by remember { mutableStateOf(false) }
                 var notificationPermissionFinished by remember { mutableStateOf(false) }
