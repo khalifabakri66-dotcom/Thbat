@@ -701,7 +701,7 @@ private fun ReaderStep(
                 Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.secondaryContainer
                 )) {
-                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("التفسير الميسّر · الآية $selectedVerseNumber", fontWeight = FontWeight.Bold)
                         when {
                             tafsirState.isLoading -> Row(

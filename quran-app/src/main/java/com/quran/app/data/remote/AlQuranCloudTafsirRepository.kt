@@ -89,7 +89,6 @@ class AlQuranCloudTafsirRepository(
             readTimeout = 20_000
             instanceFollowRedirects = true
             setRequestProperty("Accept", "application/json")
-            setRequestProperty("Accept-Encoding", "gzip")
             setRequestProperty("User-Agent", "QuranKareem-Android/0.1")
         }
         try {
