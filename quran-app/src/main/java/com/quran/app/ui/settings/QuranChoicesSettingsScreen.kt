@@ -36,6 +36,7 @@ import com.quran.app.data.preferences.QuranUserPreferences
 import com.quran.app.data.preferences.UserPreferencesRepository
 import com.quran.app.data.remote.AlQuranCloudRecitersRepository
 import com.quran.app.data.remote.AudioReciterEdition
+import com.quran.app.data.remote.QuranAudioEditionPolicy
 import kotlinx.coroutines.launch
 
 private val riwayaChoices = listOf(
@@ -109,9 +110,17 @@ fun ReciterPreferenceScreen(modifier: Modifier = Modifier) {
     LaunchedEffect(Unit) { loadCatalogue() }
 
     val selectedId = canonicalEditionId(preferences.preferredReciter)
+    val supportedIds = remember(preferences.preferredRiwaya) {
+        QuranAudioEditionPolicy.supportedEditionIdsFor(preferences.preferredRiwaya)
+    }
+    val riwayaName = riwayaChoices.firstOrNull { it.first == preferences.preferredRiwaya }?.second
+        ?: preferences.preferredRiwaya
+    val compatibleEditions = remember(editions, supportedIds) {
+        editions.filter { it.identifier in supportedIds }
+    }
     val query = search.trim()
-    val visibleEditions = remember(editions, query) {
-        if (query.isBlank()) editions else editions.filter { edition ->
+    val visibleEditions = remember(compatibleEditions, query) {
+        if (query.isBlank()) compatibleEditions else compatibleEditions.filter { edition ->
             edition.name.contains(query, ignoreCase = true) ||
                 edition.englishName.contains(query, ignoreCase = true) ||
                 edition.identifier.contains(query, ignoreCase = true)
@@ -124,10 +133,17 @@ fun ReciterPreferenceScreen(modifier: Modifier = Modifier) {
     ) {
         Text("القارئ المفضل", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Text(
-            "القائمة تُحمّل من AlQuran Cloud وتحتفظ بالترتيب الأصلي للمصدر. قد يظهر للقارئ أكثر من إصدار صوتي.",
+            "الرواية المختارة: $riwayaName. تتغير القائمة تلقائياً لتعرض الإصدارات التي سجل التطبيق توافقها مع هذه الرواية فقط، مع الحفاظ على ترتيب AlQuran Cloud الأصلي.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        if (selectedId.isNotBlank() && selectedId !in supportedIds) {
+            Text(
+                "القارئ المحفوظ لا يوجد له إصدار متحقق التوافق مع الرواية الحالية. اختر قارئاً من القائمة؛ سيظل تفضيلك السابق محفوظاً إذا عدت إلى روايته.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
         OutlinedTextField(
             value = search,
             onValueChange = { search = it },
@@ -157,7 +173,14 @@ fun ReciterPreferenceScreen(modifier: Modifier = Modifier) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Text(if (editions.isEmpty()) "لا توجد إصدارات صوتية متاحة حالياً" else "لا توجد نتائج مطابقة")
+                Text(
+                    when {
+                        editions.isEmpty() -> "لا توجد إصدارات صوتية متاحة حالياً"
+                        compatibleEditions.isEmpty() -> "لا توجد حالياً إصدارات ثبت توافقها مع $riwayaName"
+                        else -> "لا توجد نتائج مطابقة"
+                    },
+                    textAlign = TextAlign.Center
+                )
                 if (editions.isEmpty()) TextButton(onClick = { loadCatalogue() }) { Text("تحديث القائمة") }
             }
             else -> LazyColumn(
@@ -176,7 +199,7 @@ fun ReciterPreferenceScreen(modifier: Modifier = Modifier) {
             }
         }
         Text(
-            "تُعرض الإصدارات العربية المتاحة بنمط آية بآية. اختيار إصدار يحفظ التفضيل، لكنه لا يثبت وحده الرواية أو الترخيص ولا يضمن أن تشغيله معتمد داخل التطبيق.",
+            "لا يوفّر فهرس AlQuran Cloud حقلاً موثوقاً للرواية؛ لذلك لا نستنتج التوافق من وجود التسجيل أو اسمه. الإصدارات غير المتحقق منها لا تظهر ضمن هذه القائمة.",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
