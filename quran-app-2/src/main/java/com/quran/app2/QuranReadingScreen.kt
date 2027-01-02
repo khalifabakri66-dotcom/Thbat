@@ -188,8 +188,14 @@ fun QuranReadingScreen(surahNumber: Int) {
                                         dy += amount.y
                                     },
                                     onDragEnd = {
-                                        if (abs(dx) > 48f || abs(dy) > 48f) {
-                                            val next = if (dy < -48f || dx < -48f) firstVerse + options.count
+                                        // الاتجاه الرأسي أو الأفقي الأكثر وضوحاً هو الذي يحدد حركة التنقل.
+                                        val horizontalSwipe = abs(dx) > abs(dy)
+                                        val distance = if (horizontalSwipe) abs(dx) else abs(dy)
+                                        if (distance > 48f) {
+                                            // التالي: من اليمين إلى اليسار أو من أسفل إلى أعلى.
+                                            // السابق: من اليسار إلى اليمين أو من أعلى إلى أسفل.
+                                            val moveForward = if (horizontalSwipe) dx < 0f else dy < 0f
+                                            val next = if (moveForward) firstVerse + options.count
                                                 else firstVerse - options.count
                                             firstVerse = next.coerceIn(1, data.ayahs.size)
                                         }
