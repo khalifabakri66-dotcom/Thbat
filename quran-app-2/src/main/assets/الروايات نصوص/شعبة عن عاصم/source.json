@@ -1,0 +1,13 @@
+{
+  "key": "shubah",
+  "name": "شعبة عن عاصم",
+  "sourceProject": "quran-ws/quran-text",
+  "sourceVersion": "1.0.1",
+  "edition": "shubah-kfgqpc-1443",
+  "printYear": "1443H",
+  "ayahCount": 6236,
+  "format": "json",
+  "downloadUrl": "https://cdn.quran.ws/text/v1.0.1/mushafs/shubah-kfgqpc-1443.json",
+  "checksumSource": "https://cdn.quran.ws/text/v1.0.1/manifest.json",
+  "status": "source_registered_text_file_not_yet_bundled"
+}
