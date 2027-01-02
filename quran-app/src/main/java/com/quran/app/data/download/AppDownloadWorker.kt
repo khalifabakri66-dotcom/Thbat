@@ -25,8 +25,8 @@ class AppDownloadWorker(appContext: Context, params: WorkerParameters) : Corouti
         val item = registry.get(id) ?: return@withContext Result.failure()
         val dir = File(applicationContext.filesDir, "offline").apply { mkdirs() }
         val name = item.fileName.substringAfterLast('/').substringAfterLast('\\').replace(Regex("[^A-Za-z0-9._-]"), "_")
-        val part = File(dir, "\${id}.part")
-        val target = File(dir, "\${id}_\${name}")
+        val part = File(dir, "$id.part")
+        val target = File(dir, "$id_$name")
         var connection: HttpURLConnection? = null
         try {
             require(item.url.startsWith("https://")) { "مصدر التنزيل يجب أن يستخدم HTTPS" }
