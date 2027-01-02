@@ -26,7 +26,7 @@ class AppDownloadWorker(appContext: Context, params: WorkerParameters) : Corouti
         val dir = File(applicationContext.filesDir, "offline").apply { mkdirs() }
         val name = item.fileName.substringAfterLast('/').substringAfterLast('\\').replace(Regex("[^A-Za-z0-9._-]"), "_")
         val part = File(dir, "$id.part")
-        val target = File(dir, "$id_$name")
+        val target = File(dir, "${id}_$name")
         var connection: HttpURLConnection? = null
         try {
             require(item.url.startsWith("https://")) { "مصدر التنزيل يجب أن يستخدم HTTPS" }
@@ -39,6 +39,8 @@ class AppDownloadWorker(appContext: Context, params: WorkerParameters) : Corouti
                 connection!!.disconnect(); part.delete(); offset = 0
                 connection = open(item.url, 0)
             }
+            check(connection!!.url.protocol == "https") { "رفض التحويل إلى اتصال غير آمن" }
+            check(connection!!.url.protocol == "https") { "رفض التحويل إلى اتصال غير آمن" }
             val code = connection!!.responseCode
             check(code == HttpURLConnection.HTTP_OK || code == HttpURLConnection.HTTP_PARTIAL) { "HTTP $code" }
             val total = if (code == HttpURLConnection.HTTP_PARTIAL)
@@ -102,8 +104,8 @@ class AppDownloadWorker(appContext: Context, params: WorkerParameters) : Corouti
             .setSmallIcon(android.R.drawable.stat_sys_download)
             .setContentTitle("تنزيل: $title").setContentText("$percent%")
             .setProgress(100, percent.coerceIn(0, 100), false).setOngoing(true).build()
-        return if (Build.VERSION.SDK_INT >= 29) ForegroundInfo(7401, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
-        else ForegroundInfo(7401, notification)
+        return if (Build.VERSION.SDK_INT >= 29) ForegroundInfo(id.hashCode(), notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        else ForegroundInfo(id.hashCode(), notification)
     }
 
     companion object { const val KEY_ID = "download_id" }
