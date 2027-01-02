@@ -111,21 +111,23 @@ fun ReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean
     var error by remember { mutableStateOf<String?>(null) }
     var search by remember { mutableStateOf("") }
 
-    fun loadCatalogue() {
-        scope.launch {
-            loading = true
-            error = null
-            try {
-                editions = catalogueRepository.getArabicVerseByVerseEditions()
-            } catch (failure: Exception) {
-                error = failure.message ?: "تعذر تحميل قائمة القراء"
-            } finally {
-                loading = false
-            }
+    suspend fun loadCatalogue() {
+        loading = true
+        error = null
+        try {
+            // Refresh the provider catalogue whenever the selected riwaya changes.
+            // Compatibility filtering below remains evidence-based and preserves provider order.
+            editions = catalogueRepository.getArabicVerseByVerseEditions()
+        } catch (failure: Exception) {
+            error = failure.message ?: "تعذر تحميل قائمة القراء"
+        } finally {
+            loading = false
         }
     }
 
-    LaunchedEffect(Unit) { loadCatalogue() }
+    LaunchedEffect(preferences.preferredRiwaya) {
+        loadCatalogue()
+    }
 
     val selectedId = canonicalEditionId(preferences.preferredReciter)
     val supportedIds = remember(preferences.preferredRiwaya) {
@@ -184,7 +186,7 @@ fun ReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(error.orEmpty(), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
-                TextButton(onClick = { loadCatalogue() }) { Text("إعادة المحاولة") }
+                TextButton(onClick = { scope.launch { loadCatalogue() } }) { Text("إعادة المحاولة") }
             }
             visibleEditions.isEmpty() -> Column(
                 Modifier.fillMaxWidth().weight(1f),
@@ -199,7 +201,7 @@ fun ReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean
                     },
                     textAlign = TextAlign.Center
                 )
-                if (editions.isEmpty()) TextButton(onClick = { loadCatalogue() }) { Text("تحديث القائمة") }
+                if (editions.isEmpty()) TextButton(onClick = { scope.launch { loadCatalogue() } }) { Text("تحديث القائمة") }
             }
             else -> LazyColumn(
                 modifier = Modifier.weight(1f),
