@@ -28,7 +28,7 @@ private fun quranStyle(size: Int, line: Int, weight: FontWeight = FontWeight.Nor
     letterSpacing = 0.sp
 )
 
-private val QuranTypography = Typography(
+private val QuranTypography = Typography().copy(
     displayLarge = quranStyle(32, 44, FontWeight.Bold),
     displayMedium = quranStyle(28, 40, FontWeight.Bold),
     displaySmall = quranStyle(24, 36, FontWeight.Bold),
