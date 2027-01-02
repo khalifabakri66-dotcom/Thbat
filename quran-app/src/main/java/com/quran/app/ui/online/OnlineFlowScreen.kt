@@ -1,0 +1,405 @@
+package com.quran.app.ui.online
+
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.CloudDownload
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Divider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.quran.app.data.preferences.UserPreferencesRepository
+import kotlinx.coroutines.launch
+
+private enum class OnlineStage { CONNECTION, SURAH, RIWAYA, RECITER, READER }
+
+private data class NetworkCheck(
+    val connected: Boolean,
+    val validated: Boolean,
+    val downstreamKbps: Int,
+    val quality: String
+)
+
+private data class RiwayaOption(val id: String, val title: String, val narrator: String)
+private data class ReciterOption(val id: String, val name: String)
+
+private val riwayat = listOf(
+    RiwayaOption("hafs", "حفص عن عاصم", "حفص بن سليمان"),
+    RiwayaOption("shuba", "شعبة عن عاصم", "شعبة بن عياش"),
+    RiwayaOption("warsh", "ورش عن نافع", "ورش"),
+    RiwayaOption("qaloon", "قالون عن نافع", "قالون"),
+    RiwayaOption("duri_abu_amr", "الدوري عن أبي عمرو", "الدوري"),
+    RiwayaOption("susi", "السوسي عن أبي عمرو", "السوسي")
+)
+
+private val reciters = listOf(
+    ReciterOption("husary", "محمود خليل الحصري"),
+    ReciterOption("minshawi", "محمد صديق المنشاوي"),
+    ReciterOption("abdulbasit", "عبد الباسط عبد الصمد"),
+    ReciterOption("afasy", "مشاري العفاسي"),
+    ReciterOption("muaiqly", "ماهر المعيقلي"),
+    ReciterOption("sudais", "عبد الرحمن السديس")
+)
+
+private val surahNames = listOf(
+    "الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال",
+    "التوبة", "يونس", "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل", "الإسراء",
+    "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء",
+    "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبأ", "فاطر",
+    "يس", "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدخان",
+    "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق", "الذاريات", "الطور", "النجم",
+    "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف",
+    "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة",
+    "المعارج", "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الإنسان", "المرسلات",
+    "النبأ", "النازعات", "عبس", "التكوير", "الانفطار", "المطففين", "الانشقاق", "البروج",
+    "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد", "الشمس", "الليل", "الضحى",
+    "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات", "القارعة",
+    "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون",
+    "النصر", "المسد", "الإخلاص", "الفلق", "الناس"
+)
+
+@Composable
+fun OnlineFlowScreen(
+    modifier: Modifier = Modifier,
+    modeTitle: String,
+    onBack: () -> Unit
+) {
+    val context = LocalContext.current
+    val preferences = remember { UserPreferencesRepository(context) }
+    val scope = rememberCoroutineScope()
+    var stage by remember { mutableStateOf(OnlineStage.CONNECTION) }
+    var network by remember { mutableStateOf<NetworkCheck?>(null) }
+    var selectedSurah by remember { mutableStateOf<String?>(null) }
+    var search by remember { mutableStateOf("") }
+    var selectedRiwaya by remember { mutableStateOf("hafs") }
+    var selectedReciter by remember { mutableStateOf("husary") }
+    var showTafsir by remember { mutableStateOf(true) }
+    var notice by remember { mutableStateOf<String?>(null) }
+
+    Column(modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            TextButton(onClick = {
+                when (stage) {
+                    OnlineStage.CONNECTION -> onBack()
+                    OnlineStage.SURAH -> stage = OnlineStage.CONNECTION
+                    OnlineStage.RIWAYA -> stage = OnlineStage.SURAH
+                    OnlineStage.RECITER -> stage = OnlineStage.RIWAYA
+                    OnlineStage.READER -> stage = OnlineStage.RECITER
+                }
+            }) {
+                Icon(Icons.Rounded.ArrowBack, contentDescription = "رجوع")
+                Text("رجوع")
+            }
+            Spacer(Modifier.weight(1f))
+            Text(modeTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        }
+
+        when (stage) {
+            OnlineStage.CONNECTION -> ConnectionStep(
+                network = network,
+                onCheck = { network = inspectNetwork(context) },
+                onContinue = { stage = OnlineStage.SURAH }
+            )
+            OnlineStage.SURAH -> SurahStep(
+                search = search,
+                onSearch = { search = it },
+                onSelect = { selectedSurah = it; stage = OnlineStage.RIWAYA }
+            )
+            OnlineStage.RIWAYA -> RiwayaStep(
+                selected = selectedRiwaya,
+                onSelect = {
+                    selectedRiwaya = it
+                    scope.launch { preferences.setPreferredRiwaya(it) }
+                    stage = OnlineStage.RECITER
+                }
+            )
+            OnlineStage.RECITER -> ReciterStep(
+                selected = selectedReciter,
+                onSelect = {
+                    selectedReciter = it
+                    scope.launch { preferences.setPreferredReciter(it) }
+                },
+                onContinue = { stage = OnlineStage.READER }
+            )
+            OnlineStage.READER -> ReaderStep(
+                modeTitle = modeTitle,
+                surah = selectedSurah.orEmpty(),
+                riwaya = riwayat.first { it.id == selectedRiwaya }.title,
+                reciter = reciters.first { it.id == selectedReciter }.name,
+                showTafsir = showTafsir,
+                onToggleTafsir = { showTafsir = !showTafsir },
+                onDownload = { notice = "لم تُربط بعد مصادر تنزيل موثوقة ومكتملة لهذه السورة؛ لذلك لم يبدأ تنزيل وهمي." },
+                onShare = { notice = "ستتاح مشاركة الآيات كصورة بعد ربط نص قرآني موثّق وعرضه في الشاشة." }
+            )
+        }
+    }
+
+    notice?.let { message ->
+        AlertDialog(
+            onDismissRequest = { notice = null },
+            confirmButton = { TextButton(onClick = { notice = null }) { Text("حسناً") } },
+            title = { Text("تنبيه") },
+            text = { Text(message) }
+        )
+    }
+}
+
+@Composable
+private fun ConnectionStep(
+    network: NetworkCheck?,
+    onCheck: () -> Unit,
+    onContinue: () -> Unit
+) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 22.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(18.dp)
+    ) {
+        Surface(shape = RoundedCornerShape(64.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+            Icon(Icons.Rounded.Wifi, null, Modifier.padding(28.dp).size(54.dp), tint = MaterialTheme.colorScheme.primary)
+        }
+        Text("التحقق من الاتصال", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text("نتحقق من وجود اتصال فعلي بالإنترنت قبل فتح محتوى القرآن.", textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                StatusLine("الاتصال بالشبكة", network?.let { if (it.connected) "متصل" else "غير متصل" } ?: "لم يُفحص بعد")
+                Divider()
+                StatusLine("الوصول إلى الإنترنت", network?.let { if (it.validated) "تم التحقق" else "غير مؤكد" } ?: "بانتظار الفحص")
+                Divider()
+                StatusLine("تقدير جودة الشبكة", network?.quality ?: "بانتظار الفحص")
+                if (network != null && network.validated) {
+                    Text("تقدير الجودة يعتمد على معلومات الشبكة التي يوفرها Android، وليس اختبار سرعة شاملًا.", 
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        Button(onClick = onCheck, modifier = Modifier.fillMaxWidth()) { Text("فحص الاتصال") }
+        if (network?.validated == true) {
+            Button(onClick = onContinue, modifier = Modifier.fillMaxWidth()) { Text("متابعة إلى اختيار السورة") }
+        } else if (network != null) {
+            Text("تحقق من اتصال Wi-Fi أو بيانات الهاتف ثم أعد الفحص.", color = MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center)
+        }
+    }
+}
+
+@Composable
+private fun StatusLine(label: String, value: String) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+private fun inspectNetwork(context: Context): NetworkCheck {
+    val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+    val active = manager.activeNetwork
+    val capabilities = active?.let(manager::getNetworkCapabilities)
+    val connected = capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+    val validated = capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+    val bandwidth = capabilities?.linkDownstreamBandwidthKbps ?: 0
+    val quality = when {
+        !validated -> "غير متاح"
+        bandwidth >= 10_000 -> "تقدير مرتفع"
+        bandwidth >= 1_500 -> "تقدير متوسط"
+        bandwidth > 0 -> "تقدير منخفض"
+        else -> "متصل؛ الجودة غير محددة"
+    }
+    return NetworkCheck(connected, validated, bandwidth, quality)
+}
+
+@Composable
+private fun SurahStep(search: String, onSearch: (String) -> Unit, onSelect: (String) -> Unit) {
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("اختر السورة", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text("ابحث باسم السورة أو اخترها من القائمة المرتبة حسب المصحف.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedTextField(
+            value = search, onValueChange = onSearch, modifier = Modifier.fillMaxWidth(),
+            leadingIcon = { Icon(Icons.Rounded.Search, null) },
+            placeholder = { Text("ابحث باسم السورة") },
+            singleLine = true
+        )
+        val filtered = surahNames.withIndex().filter { it.value.contains(search.trim(), ignoreCase = true) }
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(9.dp),
+            horizontalArrangement = Arrangement.spacedBy(9.dp)
+        ) {
+            items(filtered) { item ->
+                Card(
+                    Modifier.fillMaxWidth().clickable { onSelect(item.value) },
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("السورة ${item.index + 1}", style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary)
+                        Text(item.value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RiwayaStep(selected: String, onSelect: (String) -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("اختر الرواية", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text("الرواية المفضلة أولاً، ويمكنك تغيير اختيارك في أي وقت من الإعدادات.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        riwayat.forEachIndexed { index, option ->
+            Card(
+                Modifier.fillMaxWidth().clickable { onSelect(option.id) },
+                colors = CardDefaults.cardColors(
+                    containerColor = if (selected == option.id) MaterialTheme.colorScheme.secondaryContainer
+                    else MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) {
+                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(option.title, fontWeight = FontWeight.Bold)
+                        Text("عن ${option.narrator}", style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    if (selected == option.id) Icon(Icons.Rounded.CheckCircle, null, tint = MaterialTheme.colorScheme.primary)
+                    if (index == 0) Text("افتراضية", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReciterStep(selected: String, onSelect: (String) -> Unit, onContinue: () -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("اختر القارئ", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text("اختر قارئاً مفضلاً. تُحفظ اختياراتك للمرات القادمة.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        reciters.forEach { reciter ->
+            Card(
+                Modifier.fillMaxWidth().clickable { onSelect(reciter.id) },
+                colors = CardDefaults.cardColors(
+                    containerColor = if (selected == reciter.id) MaterialTheme.colorScheme.secondaryContainer
+                    else MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) {
+                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Mic, null, tint = MaterialTheme.colorScheme.primary)
+                        Text(reciter.name, Modifier.weight(1f).padding(horizontal = 10.dp), fontWeight = FontWeight.SemiBold)
+                        if (selected == reciter.id) Icon(Icons.Rounded.CheckCircle, null, tint = MaterialTheme.colorScheme.primary)
+                    }
+                    OutlinedButton(onClick = { }, enabled = false, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Rounded.PlayArrow, null)
+                        Text("عينة صوتية · 7 ثوانٍ (تُتاح بعد توثيق التسجيل)")
+                    }
+                }
+            }
+        }
+        Button(onClick = onContinue, modifier = Modifier.fillMaxWidth()) { Text("متابعة بالقارئ المختار") }
+    }
+}
+
+@Composable
+private fun ReaderStep(
+    modeTitle: String,
+    surah: String,
+    riwaya: String,
+    reciter: String,
+    showTafsir: Boolean,
+    onToggleTafsir: () -> Unit,
+    onDownload: () -> Unit,
+    onShare: () -> Unit
+) {
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(surah, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,
+            modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+        Text("$riwaya · $reciter", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(modeTitle, style = MaterialTheme.typography.labelLarge)
+            TextButton(onClick = onDownload) {
+                Icon(Icons.Rounded.CloudDownload, null)
+                Text("تنزيل السورة")
+            }
+        }
+        Card(Modifier.weight(1f).fillMaxWidth(), colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        )) {
+            Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("منطقة عرض الآيات", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(12.dp))
+                Text("سيظهر النص القرآني هنا بعد ربط مصدر موثوق والتحقق من الرواية وترقيم الآيات.",
+                    textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (showTafsir) {
+                    Divider(Modifier.padding(vertical = 16.dp))
+                    Text("التفسير الميسر", fontWeight = FontWeight.Bold)
+                    Text("سيظهر تفسير الآية بعد توثيق مصدر التفسير وحقوق استخدامه.",
+                        textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            TextButton(onClick = onToggleTafsir) {
+                Text(if (showTafsir) "إخفاء التفسير" else "إظهار التفسير")
+            }
+            OutlinedButton(onClick = onShare) {
+                Icon(Icons.Rounded.Share, null)
+                Text("مشاركة الآيات")
+            }
+        }
+        Text("مشغّل التلاوة سيعمل بعد ربط تسجيل موثّق ومتكامل للرواية المختارة.",
+            modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
