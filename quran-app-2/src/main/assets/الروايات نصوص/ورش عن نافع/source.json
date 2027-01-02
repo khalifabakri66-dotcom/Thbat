@@ -1,0 +1,13 @@
+{
+  "key": "warsh",
+  "name": "ورش عن نافع",
+  "sourceProject": "quran-ws/quran-text",
+  "sourceVersion": "1.0.1",
+  "edition": "warsh-kfgqpc-1442",
+  "printYear": "1442H",
+  "ayahCount": 6214,
+  "format": "json",
+  "downloadUrl": "https://cdn.quran.ws/text/v1.0.1/mushafs/warsh-kfgqpc-1442.json",
+  "checksumSource": "https://cdn.quran.ws/text/v1.0.1/manifest.json",
+  "status": "source_registered_text_file_not_yet_bundled"
+}
