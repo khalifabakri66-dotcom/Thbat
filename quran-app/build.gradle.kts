@@ -18,6 +18,13 @@ android {
 
     buildFeatures { compose = true }
 
+    buildTypes {
+        getByName("release") {
+            // CI-installable release artifact; replace with a private production key before store publishing.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
