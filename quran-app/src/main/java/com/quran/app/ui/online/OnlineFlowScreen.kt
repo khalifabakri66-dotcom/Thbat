@@ -58,7 +58,7 @@ import com.quran.app.data.preferences.QuranUserPreferences
 import com.quran.app.data.preferences.UserPreferencesRepository
 import kotlinx.coroutines.launch
 
-private enum class OnlineStage { CONNECTION, SURAH, RIWAYA, RECITER, READER }
+private enum class OnlineStage { CONNECTION, MODE, SURAH, RIWAYA, RECITER, READER }
 
 private data class NetworkCheck(
     val connected: Boolean,
@@ -108,7 +108,6 @@ private val surahNames = listOf(
 @Composable
 fun OnlineFlowScreen(
     modifier: Modifier = Modifier,
-    modeTitle: String,
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
@@ -116,6 +115,7 @@ fun OnlineFlowScreen(
     val scope = rememberCoroutineScope()
     val savedPreferences by preferences.preferences.collectAsState(initial = QuranUserPreferences())
     var stage by remember { mutableStateOf(OnlineStage.CONNECTION) }
+    var selectedModeTitle by remember { mutableStateOf("قراءة واستماع") }
     var network by remember { mutableStateOf<NetworkCheck?>(null) }
     var selectedSurah by remember { mutableStateOf<String?>(null) }
     var search by remember { mutableStateOf("") }
@@ -130,7 +130,8 @@ fun OnlineFlowScreen(
             TextButton(onClick = {
                 when (stage) {
                     OnlineStage.CONNECTION -> onBack()
-                    OnlineStage.SURAH -> stage = OnlineStage.CONNECTION
+                    OnlineStage.MODE -> stage = OnlineStage.CONNECTION
+                    OnlineStage.SURAH -> stage = OnlineStage.MODE
                     OnlineStage.RIWAYA -> stage = OnlineStage.SURAH
                     OnlineStage.RECITER -> stage = OnlineStage.RIWAYA
                     OnlineStage.READER -> stage = OnlineStage.RECITER
@@ -147,8 +148,9 @@ fun OnlineFlowScreen(
             OnlineStage.CONNECTION -> ConnectionStep(
                 network = network,
                 onCheck = { network = inspectNetwork(context) },
-                onContinue = { stage = OnlineStage.SURAH }
+                onContinue = { stage = OnlineStage.MODE }
             )
+            OnlineStage.MODE -> ModeStep(onSelect = { selectedModeTitle = it; stage = OnlineStage.SURAH })
             OnlineStage.SURAH -> SurahStep(
                 search = search,
                 onSearch = { search = it },
@@ -171,7 +173,7 @@ fun OnlineFlowScreen(
                 onContinue = { stage = OnlineStage.READER }
             )
             OnlineStage.READER -> ReaderStep(
-                modeTitle = modeTitle,
+                modeTitle = selectedModeTitle,
                 surah = selectedSurah.orEmpty(),
                 riwaya = riwayat.first { it.id == selectedRiwaya }.title,
                 reciter = reciters.first { it.id == selectedReciter }.name,
