@@ -1,0 +1,56 @@
+name: Verify Quranpedia Hafs Ayah Audio
+
+on:
+  workflow_dispatch:
+    inputs:
+      recitation_id:
+        description: "Optional single recitation ID (leave blank for all 36 recordings)"
+        required: false
+        type: string
+      limit:
+        description: "Smoke-test first N ayahs per recording; 0 runs all 6236"
+        required: false
+        default: "0"
+        type: string
+      workers:
+        description: "Concurrent checks (1-32; default 12)"
+        required: false
+        default: "12"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify-audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: feature/quran-app-2-rebuild
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate input and run full URL verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARGS=(--limit "${{ inputs.limit }}" --workers "${{ inputs.workers }}")
+          if [[ -n "${{ inputs.recitation_id }}" ]]; then
+            ARGS+=(--recitation-id "${{ inputs.recitation_id }}")
+          fi
+          python quran-app-2/tools/verify_quranpedia_hafs_audio.py "${ARGS[@]}"
+
+      - name: Upload verification reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quranpedia-hafs-audio-verification
+          path: audio-verification-report/
+          if-no-files-found: warn
+          retention-days: 30
