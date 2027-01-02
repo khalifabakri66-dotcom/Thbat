@@ -47,7 +47,8 @@ private val reciterChoices = listOf(
 
 @Composable
 fun QuranChoicesSettingsScreen(modifier: Modifier = Modifier) {
-    val repository = remember { UserPreferencesRepository(LocalContext.current) }
+    val context = LocalContext.current
+    val repository = remember(context) { UserPreferencesRepository(context) }
     val preferences by repository.preferences.collectAsState(initial = com.quran.app.data.preferences.QuranUserPreferences())
     val scope = rememberCoroutineScope()
     var riwayaExpanded by remember { mutableStateOf(false) }
