@@ -96,16 +96,7 @@ private fun QuranApp() {
         topBar = {
             if (destination != Destination.HOME && destination != Destination.ONLINE_FLOW) {
                 TopAppBar(
-                    title = { Text(title, fontWeight = FontWeight.SemiBold) },
-                    navigationIcon = {
-                        Text(
-                            "رجوع",
-                            modifier = Modifier.clickable {
-                                destination = parentOf(destination)
-                            }.padding(horizontal = 16.dp),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
+                    title = { Text(title, fontWeight = FontWeight.SemiBold) }
                 )
             }
         }
