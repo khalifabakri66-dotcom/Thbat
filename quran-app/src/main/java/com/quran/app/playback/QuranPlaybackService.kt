@@ -17,7 +17,7 @@ import com.quran.app.R
  * Owns the single Quran playback engine independently from Activity and Compose lifecycles.
  * Media3 owns notification actions and synchronizes them with this real playback session.
  */
-@kotlin.OptIn(UnstableApi::class)
+@UnstableApi
 class QuranPlaybackService : MediaSessionService() {
     private var player: ExoPlayer? = null
     private var mediaSession: MediaSession? = null
