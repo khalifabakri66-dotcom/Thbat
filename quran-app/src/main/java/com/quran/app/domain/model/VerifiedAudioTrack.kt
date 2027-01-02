@@ -15,7 +15,9 @@ data class VerifiedAudioTrack(
     val riwayaId: String,
     val riwayaEvidenceReference: String,
     val licenceEvidenceReference: String,
-    val sourceId: String
+    val sourceId: String,
+    val clipStartMs: Long = 0L,
+    val clipEndMs: Long? = null
 ) {
     init {
         require(surahNumber in 1..114)
@@ -24,5 +26,7 @@ data class VerifiedAudioTrack(
         require(reciterId.isNotBlank() && reciterName.isNotBlank())
         require(riwayaId.isNotBlank() && riwayaEvidenceReference.isNotBlank())
         require(licenceEvidenceReference.isNotBlank() && sourceId.isNotBlank())
+        require(clipStartMs >= 0L)
+        require(clipEndMs == null || clipEndMs > clipStartMs)
     }
 }
