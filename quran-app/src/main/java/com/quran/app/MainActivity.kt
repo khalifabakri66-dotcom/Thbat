@@ -65,7 +65,8 @@ import com.quran.app.playback.QuranMiniPlayer
 import com.quran.app.playback.QuranPlaybackController
 import com.quran.app.ui.downloads.DownloadsScreen
 import com.quran.app.ui.online.OnlineFlowScreen
-import com.quran.app.ui.settings.QuranChoicesSettingsScreen
+import com.quran.app.ui.settings.ReciterPreferenceScreen
+import com.quran.app.ui.settings.RiwayaPreferenceScreen
 import com.quran.app.ui.theme.QuranTheme
 
 class MainActivity : ComponentActivity() {
@@ -81,13 +82,13 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class Destination {
-    HOME, ONLINE_FLOW, PHONE, SETTINGS, CHOICES, APPEARANCE, SOURCES, ABOUT
+    HOME, ONLINE_FLOW, PHONE, SETTINGS, RIWAYA_CHOICES, RECITER_CHOICES, APPEARANCE, SOURCES, ABOUT
 }
 
 private fun parentOf(destination: Destination): Destination = when (destination) {
     Destination.HOME -> Destination.HOME
     Destination.ONLINE_FLOW, Destination.PHONE, Destination.SETTINGS -> Destination.HOME
-    Destination.CHOICES, Destination.APPEARANCE, Destination.SOURCES, Destination.ABOUT -> Destination.SETTINGS
+    Destination.RIWAYA_CHOICES, Destination.RECITER_CHOICES, Destination.APPEARANCE, Destination.SOURCES, Destination.ABOUT -> Destination.SETTINGS
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -111,7 +112,8 @@ private fun QuranApp() {
         Destination.ONLINE_FLOW -> "من الإنترنت"
         Destination.PHONE -> "من الهاتف"
         Destination.SETTINGS -> "الإعدادات"
-        Destination.CHOICES -> "القارئ والرواية المفضلان"
+        Destination.RIWAYA_CHOICES -> "الرواية المفضلة"
+        Destination.RECITER_CHOICES -> "القارئ المفضل"
         Destination.APPEARANCE -> "المظهر واللغة"
         Destination.SOURCES -> "مصادر المحتوى"
         Destination.ABOUT -> "حول التطبيق"
@@ -159,24 +161,26 @@ private fun QuranApp() {
                     Destination.SETTINGS -> SectionMenu(
                         Modifier.padding(padding),
                         listOf(
-                            "القارئ والرواية المفضلان" to Icons.Rounded.Headphones,
+                            "الرواية المفضلة" to Icons.Rounded.Headphones,
+                            "القارئ المفضل" to Icons.Rounded.Headphones,
                             "المظهر واللغة" to Icons.Rounded.Palette,
                             "مصادر المحتوى" to Icons.Rounded.Cloud,
                             "حول التطبيق" to Icons.Rounded.Info
                         )
                     ) { index ->
                         destination = listOf(
-                            Destination.CHOICES, Destination.APPEARANCE, Destination.SOURCES, Destination.ABOUT
+                            Destination.RIWAYA_CHOICES, Destination.RECITER_CHOICES, Destination.APPEARANCE, Destination.SOURCES, Destination.ABOUT
                         )[index]
                     }
-                    Destination.CHOICES -> QuranChoicesSettingsScreen(Modifier.padding(padding))
+                    Destination.RIWAYA_CHOICES -> RiwayaPreferenceScreen(Modifier.padding(padding))
+                    Destination.RECITER_CHOICES -> ReciterPreferenceScreen(Modifier.padding(padding))
                     Destination.APPEARANCE -> PlaceholderScreen(
                         Modifier.padding(padding), "المظهر واللغة",
                         "ستتاح هنا خيارات المظهر الفاتح والداكن ولغة واجهة التطبيق، مع حفظ التفضيلات."
                     )
                     Destination.SOURCES -> PlaceholderScreen(
                         Modifier.padding(padding), "مصادر المحتوى",
-                        "مصدر النص: AlQuran Cloud (quran-uthmani). مصدر التلاوة: AlQuran Cloud، مقاطع لكل آية للقراء الستة وفق سياسة حفص المعتمدة في التطبيق. يُعرض المصدر واسم القارئ، ويُستخدم البث عبر الإنترنت فقط. شروط المصدر تسمح بالبث للاستخدام الشخصي والتعليمي وتُبقي حقوق التسجيل للقارئ؛ يلزم فحص حقوق إضافي قبل أي توزيع تجاري أو ربحي. التفسير الميسر والتنزيل دون إنترنت لم يُفعّلا بعد."
+                        "مصدر النص: AlQuran Cloud (quran-uthmani). مصدر التلاوة: فهرس الإصدارات الصوتية العربية من AlQuran Cloud، مع عرض الإصدارات آية بآية بالترتيب الأصلي للمصدر. لا يعني ظهور إصدار في القائمة اعتماد روايته أو ترخيصه للتشغيل أو التنزيل. يُعرض المصدر واسم القارئ، ويُستخدم البث عبر الإنترنت فقط. شروط المصدر تسمح بالبث للاستخدام الشخصي والتعليمي وتُبقي حقوق التسجيل للقارئ؛ يلزم فحص حقوق إضافي قبل أي توزيع تجاري أو ربحي. التفسير الميسر والتنزيل دون إنترنت لم يُفعّلا بعد."
                     )
                     Destination.ABOUT -> PlaceholderScreen(
                         Modifier.padding(padding), "حول التطبيق",
