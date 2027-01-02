@@ -298,7 +298,8 @@ private fun RiwayaStep(selected: String, onSelect: (String) -> Unit) {
         Text("اختر الرواية", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text("الرواية المفضلة أولاً، ويمكنك تغيير اختيارك في أي وقت من الإعدادات.",
             color = MaterialTheme.colorScheme.onSurfaceVariant)
-        riwayat.forEachIndexed { index, option ->
+        val orderedRiwayat = listOfNotNull(riwayat.firstOrNull { it.id == selected }) + riwayat.filterNot { it.id == selected }
+    orderedRiwayat.forEachIndexed { index, option ->
             Card(
                 Modifier.fillMaxWidth().clickable { onSelect(option.id) },
                 colors = CardDefaults.cardColors(
@@ -313,7 +314,7 @@ private fun RiwayaStep(selected: String, onSelect: (String) -> Unit) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (selected == option.id) Icon(Icons.Rounded.CheckCircle, null, tint = MaterialTheme.colorScheme.primary)
-                    if (index == 0) Text("افتراضية", style = MaterialTheme.typography.labelSmall,
+                    if (index == 0) Text("المفضلة", style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary)
                 }
             }
@@ -327,7 +328,8 @@ private fun ReciterStep(selected: String, onSelect: (String) -> Unit, onContinue
         Text("اختر القارئ", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text("اختر قارئاً مفضلاً. تُحفظ اختياراتك للمرات القادمة.",
             color = MaterialTheme.colorScheme.onSurfaceVariant)
-        reciters.forEach { reciter ->
+        val orderedReciters = listOfNotNull(reciters.firstOrNull { it.id == selected }) + reciters.filterNot { it.id == selected }
+    orderedReciters.forEach { reciter ->
             Card(
                 Modifier.fillMaxWidth().clickable { onSelect(reciter.id) },
                 colors = CardDefaults.cardColors(
