@@ -38,8 +38,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.quran.app.domain.model.AppDownload
 import com.quran.app.domain.model.DownloadStatus
+import com.quran.app.QuranApplication
+import androidx.compose.ui.platform.LocalContext
 
 private enum class PhoneLibraryTab(val label: String) {
     AVAILABLE("المكتمل"),
@@ -49,7 +53,15 @@ private enum class PhoneLibraryTab(val label: String) {
 
 @Composable
 fun DownloadsScreen(modifier: Modifier = Modifier, viewModel: DownloadsViewModel = viewModel()) {
-    val downloads by viewModel.downloads.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val app = remember(context) { context.applicationContext as QuranApplication }
+    val factory = remember(app) {
+        viewModelFactory {
+            initializer { DownloadsViewModel(app.container.appDownloadManager) }
+        }
+    }
+    val downloadsViewModel: DownloadsViewModel = viewModel(factory = factory)
+    val downloads by downloadsViewModel.downloads.collectAsStateWithLifecycle()
     var selectedTab by remember { mutableIntStateOf(0) }
     var managerOpen by remember { mutableStateOf(false) }
     BackHandler(enabled = managerOpen) { managerOpen = false }
@@ -144,11 +156,11 @@ fun DownloadsScreen(modifier: Modifier = Modifier, viewModel: DownloadsViewModel
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(visible, key = { it.id }) { item ->
                         DownloadRow(item,
-                            onPause = { viewModel.pause(item.id) },
-                            onResume = { viewModel.resume(item.id) },
-                            onRetry = { viewModel.retry(item.id) },
-                            onCancel = { viewModel.cancel(item.id) },
-                            onRemove = { viewModel.remove(item.id) })
+                            onPause = { downloadsViewModel.pause(item.id) },
+                            onResume = { downloadsViewModel.resume(item.id) },
+                            onRetry = { downloadsViewModel.retry(item.id) },
+                            onCancel = { downloadsViewModel.cancel(item.id) },
+                            onRemove = { downloadsViewModel.remove(item.id) })
                     }
                 }
             }
