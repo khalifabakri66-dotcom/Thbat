@@ -77,8 +77,11 @@ class QuranPlaybackController(context: Context) : Player.Listener, AutoCloseable
         val first = tracks.first()
         require(tracks.all { it.surahNumber == first.surahNumber })
         require(tracks.map { it.verseNumber } == (1..tracks.size).toList())
-        require(tracks.map { it.globalAyahNumber }.zipWithNext().all { (a, b) -> b == a + 1 })
-        require(tracks.all { it.reciterId == first.reciterId && it.riwayaId == first.riwayaId })
+        require(tracks.all {
+            it.reciterId == first.reciterId &&
+                it.riwayaId == first.riwayaId &&
+                it.sourceId == first.sourceId
+        })
         lastPlaybackError = null
         val items = tracks.map { track ->
             val extras = Bundle().apply {
@@ -92,6 +95,12 @@ class QuranPlaybackController(context: Context) : Player.Listener, AutoCloseable
             MediaItem.Builder()
                 .setMediaId("quran:${track.surahNumber}:${track.verseNumber}")
                 .setUri(track.audioUrl)
+                .setClippingConfiguration(
+                    MediaItem.ClippingConfiguration.Builder()
+                        .setStartPositionMs(track.clipStartMs)
+                        .apply { track.clipEndMs?.let(::setEndPositionMs) }
+                        .build()
+                )
                 .setMediaMetadata(
                     MediaMetadata.Builder()
                         .setTitle("$surahName · الآية ${track.verseNumber}")
