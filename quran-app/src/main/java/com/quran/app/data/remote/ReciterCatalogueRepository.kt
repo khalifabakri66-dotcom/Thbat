@@ -1,0 +1,147 @@
+package com.quran.app.data.remote
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+
+/**
+ * Hafs is imported from AlQuran Cloud. The other five riwayat are imported
+ * from Quranpedia. Only recordings with verified coverage of surahs 1..114
+ * are returned to the selectable catalogue.
+ */
+class ReciterCatalogueRepository(
+    private val cloud: AlQuranCloudRecitersRepository = AlQuranCloudRecitersRepository(),
+    private val quranpediaBaseUrl: String = "https://api.quranpedia.net"
+) {
+    suspend fun getCompleteEditions(riwayaId: String): List<AudioReciterEdition> =
+        when (riwayaId) {
+            "hafs" -> getCompleteHafsEditions()
+            "shuba", "warsh", "qaloon", "duri_abu_amr", "susi" ->
+                getCompleteQuranpediaEditions(riwayaId)
+            else -> emptyList()
+        }
+
+    private suspend fun getCompleteHafsEditions(): List<AudioReciterEdition> = coroutineScope {
+        val editions = cloud.getArabicAudioEditions()
+        val gate = Semaphore(8)
+        editions.map { edition ->
+            async(Dispatchers.IO) { gate.withPermit { inspectCloudEdition(edition) } }
+        }.awaitAll().filterNotNull()
+    }
+
+    /**
+     * AlQuran Cloud does not publish surah coverage metadata. Verify all 114
+     * surah responses and retain the per-ayah recording URLs.
+     */
+    private fun inspectCloudEdition(edition: AudioReciterEdition): AudioReciterEdition? {
+        val expectedAyahCounts = intArrayOf(
+            7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,
+            112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,
+            89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,
+            12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,
+            30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6
+        )
+        val ayahUrls = linkedMapOf<Int, List<String>>()
+        for (surah in 1..114) {
+            val root = requestJson("https://api.alquran.cloud/v1/surah/$surah/${edition.identifier}")
+                ?: return null
+            val ayahs = root.optJSONObject("data")?.optJSONArray("ayahs") ?: return null
+            if (ayahs.length() != expectedAyahCounts[surah - 1]) return null
+            val urls = mutableListOf<String>()
+            for (index in 0 until ayahs.length()) {
+                val url = ayahs.optJSONObject(index)?.optString("audio").orEmpty()
+                if (!url.startsWith("https://")) return null
+                urls += url
+            }
+            ayahUrls[surah] = urls
+        }
+        return edition.copy(
+            riwayaId = "hafs",
+            riwayaEvidence = "AlQuran Cloud audio catalogue selected as the app's Hafs source",
+            sourceId = "AlQuran Cloud",
+            surahNumbers = (1..114).toList(),
+            ayahAudioUrlsBySurah = ayahUrls
+        )
+    }
+
+    private suspend fun getCompleteQuranpediaEditions(riwayaId: String): List<AudioReciterEdition> =
+        withContext(Dispatchers.IO) {
+            val apiRiwaya = when (riwayaId) {
+                "shuba" -> "shubah"
+                "qaloon" -> "qalun"
+                else -> riwayaId
+            }
+            val root = requestJson("$quranpediaBaseUrl/v2/reciters?riwayah=$apiRiwaya")
+                ?: error("تعذر تحميل قراء الرواية من Quranpedia")
+            val reciters = root.optJSONArray("data") ?: JSONArray()
+            val output = mutableListOf<AudioReciterEdition>()
+            for (index in 0 until reciters.length()) {
+                val reciter = reciters.optJSONObject(index) ?: continue
+                val recitations = reciter.optJSONArray("recitations") ?: continue
+                for (recitationIndex in 0 until recitations.length()) {
+                    val item = recitations.optJSONObject(recitationIndex) ?: continue
+                    if (item.optString("riwayah") != apiRiwaya ||
+                        item.optString("files") != "surah"
+                    ) continue
+                    val recitationId = item.optInt("id", -1)
+                    if (recitationId <= 0) continue
+                    val files = requestJson("$quranpediaBaseUrl/v2/recitations/$recitationId/surahs")
+                        ?: continue
+                    val data = files.optJSONArray("data") ?: continue
+                    val surahUrls = linkedMapOf<Int, String>()
+                    for (fileIndex in 0 until data.length()) {
+                        val file = data.optJSONObject(fileIndex) ?: continue
+                        val surah = file.optInt("surah", -1)
+                        val url = file.optString("url")
+                        if (surah in 1..114 && url.startsWith("https://")) surahUrls[surah] = url
+                    }
+                    val coverage = surahUrls.keys.sorted()
+                    val metaTotal = files.optJSONObject("meta")?.optInt("total", -1) ?: -1
+                    if (metaTotal != 114 || coverage != (1..114).toList()) continue
+                    output += AudioReciterEdition(
+                        identifier = "quranpedia:$recitationId",
+                        name = reciter.optString("name_ar").ifBlank { item.optString("reciter_ar") },
+                        englishName = reciter.optString("name_en").ifBlank { item.optString("reciter_en") },
+                        language = "ar",
+                        format = "audio",
+                        type = "surah",
+                        rawDataJson = item.toString(),
+                        riwayaId = riwayaId,
+                        riwayaEvidence = "$quranpediaBaseUrl/v2/reciters?riwayah=$apiRiwaya",
+                        sourceId = "Quranpedia",
+                        surahNumbers = coverage,
+                        surahAudioUrls = surahUrls
+                    )
+                }
+            }
+            output.distinctBy { it.identifier }
+        }
+
+    private fun requestJson(url: String): JSONObject? {
+        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 12_000
+            readTimeout = 25_000
+            setRequestProperty("Accept", "application/json")
+            setRequestProperty("User-Agent", "QuranKareem-Android/0.1")
+        }
+        return try {
+            val status = connection.responseCode
+            val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+            val body = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+            if (status !in 200..299) null else JSONObject(body)
+        } catch (_: Exception) {
+            null
+        } finally {
+            connection.disconnect()
+        }
+    }
+}
