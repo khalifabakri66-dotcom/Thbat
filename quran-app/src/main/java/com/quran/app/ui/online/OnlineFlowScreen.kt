@@ -136,7 +136,7 @@ private val surahNames = listOf(
     "النصر", "المسد", "الإخلاص", "الفلق", "الناس"
 )
 
-@UnstableApi
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 @Composable
 fun OnlineFlowScreen(
     modifier: Modifier = Modifier,
@@ -471,7 +471,6 @@ private fun SurahStep(
 }
 
 /** Six independent reading destinations; each fixes the riwaya identity. */
-@UnstableApi
 @Composable
 private fun HafsReaderScreen(args: ReaderScreenArgs) = ReaderStep(
     args.modeTitle, args.surah, args.surahNumber, args.riwaya, "hafs",
@@ -479,7 +478,6 @@ private fun HafsReaderScreen(args: ReaderScreenArgs) = ReaderStep(
     args.onDownload, args.onShare, args.playbackController
 )
 
-@UnstableApi
 @Composable
 private fun ShubahReaderScreen(args: ReaderScreenArgs) = ReaderStep(
     args.modeTitle, args.surah, args.surahNumber, args.riwaya, "shuba",
@@ -487,7 +485,6 @@ private fun ShubahReaderScreen(args: ReaderScreenArgs) = ReaderStep(
     args.onDownload, args.onShare, args.playbackController
 )
 
-@UnstableApi
 @Composable
 private fun WarshReaderScreen(args: ReaderScreenArgs) = ReaderStep(
     args.modeTitle, args.surah, args.surahNumber, args.riwaya, "warsh",
@@ -495,7 +492,6 @@ private fun WarshReaderScreen(args: ReaderScreenArgs) = ReaderStep(
     args.onDownload, args.onShare, args.playbackController
 )
 
-@UnstableApi
 @Composable
 private fun QalunReaderScreen(args: ReaderScreenArgs) = ReaderStep(
     args.modeTitle, args.surah, args.surahNumber, args.riwaya, "qaloon",
@@ -503,7 +499,6 @@ private fun QalunReaderScreen(args: ReaderScreenArgs) = ReaderStep(
     args.onDownload, args.onShare, args.playbackController
 )
 
-@UnstableApi
 @Composable
 private fun DuriReaderScreen(args: ReaderScreenArgs) = ReaderStep(
     args.modeTitle, args.surah, args.surahNumber, args.riwaya, "duri_abu_amr",
@@ -511,7 +506,6 @@ private fun DuriReaderScreen(args: ReaderScreenArgs) = ReaderStep(
     args.onDownload, args.onShare, args.playbackController
 )
 
-@UnstableApi
 @Composable
 private fun SusiReaderScreen(args: ReaderScreenArgs) = ReaderStep(
     args.modeTitle, args.surah, args.surahNumber, args.riwaya, "susi",
@@ -519,7 +513,7 @@ private fun SusiReaderScreen(args: ReaderScreenArgs) = ReaderStep(
     args.onDownload, args.onShare, args.playbackController
 )
 
-@UnstableApi
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 @Composable
 private fun ReaderStep(
     modeTitle: String,
