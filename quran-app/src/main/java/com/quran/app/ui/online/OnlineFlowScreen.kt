@@ -118,6 +118,7 @@ fun OnlineFlowScreen(
     val selectedModeTitle = "قراءة واستماع"
     var network by remember { mutableStateOf<NetworkCheck?>(null) }
     var apiAvailable by remember { mutableStateOf<Boolean?>(null) }
+    var checkingConnection by remember { mutableStateOf(false) }
     var selectedSurah by remember { mutableStateOf<String?>(null) }
     var selectedSurahNumber by remember { mutableStateOf(1) }
     var cloudSurahs by remember { mutableStateOf<List<CloudSurah>>(emptyList()) }
@@ -127,6 +128,25 @@ fun OnlineFlowScreen(
     var search by remember { mutableStateOf("") }
 
     LaunchedEffect(stage) {
+        if (stage == OnlineStage.CONNECTION) {
+            checkingConnection = true
+            network = null
+            apiAvailable = null
+            val status = inspectNetwork(context)
+            network = status
+            apiAvailable = false
+            if (status.validated) {
+                try {
+                    val catalogue = cloudRepository.getSurahs()
+                    cloudSurahs = catalogue
+                    apiAvailable = catalogue.size == 114
+                } catch (_: Exception) {
+                    apiAvailable = false
+                }
+            }
+            checkingConnection = false
+            if (status.validated && apiAvailable == true) stage = OnlineStage.SURAH
+        }
         if (stage == OnlineStage.SURAH && cloudSurahs.isEmpty()) {
             loadingSurahs = true
             surahCatalogError = null
@@ -148,9 +168,12 @@ fun OnlineFlowScreen(
     var tourStep by remember { mutableStateOf(0) }
 
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
+        if (stage != OnlineStage.CONNECTION) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             TextButton(onClick = {
-                when (stage) {
+                }
+
+        when (stage) {
                     OnlineStage.CONNECTION -> onBack()
                     OnlineStage.SURAH -> stage = OnlineStage.CONNECTION
                     OnlineStage.RIWAYA -> stage = OnlineStage.SURAH
@@ -177,10 +200,14 @@ fun OnlineFlowScreen(
 
         when (stage) {
             OnlineStage.CONNECTION -> ConnectionStep(
-                network = network,
-                apiAvailable = apiAvailable,
-                onCheck = {
+                checking = checkingConnection,
+                failed = !checkingConnection && network != null &&
+                    (!network!!.validated || apiAvailable != true),
+                onRetry = {
                     scope.launch {
+                        checkingConnection = true
+                        network = null
+                        apiAvailable = null
                         val status = inspectNetwork(context)
                         network = status
                         apiAvailable = false
@@ -193,9 +220,10 @@ fun OnlineFlowScreen(
                                 apiAvailable = false
                             }
                         }
+                        checkingConnection = false
+                        if (status.validated && apiAvailable == true) stage = OnlineStage.SURAH
                     }
-                },
-                onContinue = { stage = OnlineStage.SURAH }
+                }
             )
             OnlineStage.SURAH -> SurahStep(
                 search = search,
@@ -288,51 +316,39 @@ fun OnlineFlowScreen(
 
 @Composable
 private fun ConnectionStep(
-    network: NetworkCheck?,
-    apiAvailable: Boolean?,
-    onCheck: () -> Unit,
-    onContinue: () -> Unit
+    checking: Boolean,
+    failed: Boolean,
+    onRetry: () -> Unit
 ) {
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 22.dp),
+        Modifier.fillMaxSize().padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(18.dp)
+        verticalArrangement = Arrangement.Center
     ) {
-        Surface(shape = RoundedCornerShape(64.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
-            Icon(Icons.Rounded.Wifi, null, Modifier.padding(28.dp).size(54.dp), tint = MaterialTheme.colorScheme.primary)
-        }
-        Text("التحقق من الاتصال", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text("نتحقق من وجود اتصال فعلي بالإنترنت قبل فتح محتوى القرآن.", textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatusLine("الاتصال بالشبكة", network?.let { if (it.connected) "متصل" else "غير متصل" } ?: "لم يُفحص بعد")
-                Divider()
-                StatusLine("الوصول إلى الإنترنت", network?.let { if (it.validated) "تم التحقق" else "غير مؤكد" } ?: "بانتظار الفحص")
-                Divider()
-                StatusLine("خادم القرآن AlQuran Cloud", when (apiAvailable) {
-                    true -> "متاح"
-                    false -> "غير متاح"
-                    null -> "بانتظار الاختبار"
-                })
-                Divider()
-                StatusLine("تقدير جودة الشبكة", network?.quality ?: "بانتظار الفحص")
-                if (network != null && network.validated) {
-                    Text("تقدير الجودة يعتمد على معلومات الشبكة التي يوفرها Android، وليس اختبار سرعة شاملًا.", 
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        }
-        Button(onClick = onCheck, modifier = Modifier.fillMaxWidth()) { Text("فحص الاتصال") }
-        if (network?.validated == true && apiAvailable == true) {
-            Button(onClick = onContinue, modifier = Modifier.fillMaxWidth()) { Text("متابعة إلى اختيار السورة") }
-        } else if (network != null) {
+        Text(
+            "إِنَّ اللَّهَ مَعَ الصَّابِرِينَ",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Spacer(Modifier.height(10.dp))
+        Text(
+            "البقرة: ١٥٣",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(28.dp))
+        if (checking) {
+            CircularProgressIndicator()
+        } else if (failed) {
             Text(
-                if (network.validated) "تعذر الوصول إلى خادم القرآن. تحقق من الاتصال ثم أعد الفحص."
-                else "تحقق من اتصال Wi-Fi أو بيانات الهاتف ثم أعد الفحص.",
-                color = MaterialTheme.colorScheme.error,
-                textAlign = TextAlign.Center
+                "تعذّر الاتصال بمصدر القرآن. أعد المحاولة عند توفر الإنترنت.",
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.error
             )
+            Spacer(Modifier.height(14.dp))
+            OutlinedButton(onClick = onRetry) { Text("إعادة المحاولة") }
         }
     }
 }
