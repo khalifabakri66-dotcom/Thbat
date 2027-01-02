@@ -8,120 +8,68 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URL
-import java.net.URLEncoder
 import java.util.Locale
 
 /**
- * مستودع الصوت القرآني، وجميع المصادر هنا تعمل بمقاطع مستقلة آيةً بآية.
+ * صوت القرآن بملف واحد كامل لكل سورة (وليس مقطعاً مستقلاً لكل آية).
  *
- * 1) AlQuran Cloud: المصدر الأساسي، ويرجع رابطاً مستقلاً لكل آية.
- * 2) Quran Foundation: مصدر احتياطي، واجهة ayah-by-ayah recitations.
- * 3) Quran API (The Quran Project): مصدر احتياطي ثانٍ، طلب مستقل لكل آية.
+ * ترتيب المصادر:
+ * 1) AlQuran Cloud CDN: قائمة القراء الأساسية وروابط السور الكاملة.
+ * 2) Quran Foundation: chapter_recitations، ملف كامل للسورة.
+ * 3) MP3Quran API: ملف السورة الكامل من moshaf المطابق للقارئ.
  *
- * لا تُقبل ملفات السورة المجمّعة، ولا يُستبدل القارئ المختار بقارئ آخر بصمت.
+ * لا يتم استبدال القارئ بقارئ آخر عند الانتقال إلى مصدر احتياطي.
  */
 object QuranAudioRepository {
-    private const val ALQURAN_BASE = "https://api.alquran.cloud/v1"
-    private const val QF_BASE = "https://api.quran.com/api/v4"
-    private const val VERSE_AUDIO_API = "https://quranapi.pages.dev/api"
+    private const val ALQURAN_API = "https://api.alquran.cloud/v1"
+    private const val ALQURAN_SURAH_CDN = "https://cdn.islamic.network/quran/audio-surah/128"
+    private const val QF_API = "https://api.quran.com/api/v4"
+    private const val MP3QURAN_API = "https://mp3quran.net/api/v3"
     private const val CONNECT_TIMEOUT_MS = 12_000
     private const val READ_TIMEOUT_MS = 20_000
 
-    enum class Provider { ALQURAN_CLOUD, QURAN_FOUNDATION, QURAN_API }
+    enum class Provider { ALQURAN_CLOUD, QURAN_FOUNDATION, MP3QURAN }
 
+    /** القارئ كما يظهر في قائمة AlQuran Cloud، مع معرّف الإصدار الأصلي. */
     data class Reciter(
         val id: String,
         val name: String,
-        val provider: Provider,
-        val editionIdentifier: String? = null
+        val provider: Provider = Provider.ALQURAN_CLOUD,
+        val editionIdentifier: String = id,
+        val englishName: String = ""
     )
 
-    data class AudioSegment(
-        val ayahNumber: Int,
-        val url: String
-    )
-
+    /** رابط ملف MP3 واحد يحتوي السورة كاملة. */
     data class SurahAudio(
         val surahNumber: Int,
-        val reciterName: String,
+        val reciter: Reciter,
         val provider: Provider,
-        val segments: List<AudioSegment>
+        val url: String,
+        val durationMs: Long? = null,
+        val fileSizeBytes: Long? = null
     )
-
-    private val surahAyahCounts = intArrayOf(
-        7, 286, 200, 176, 120, 165, 206, 75, 129, 109, 123, 111, 43, 52,
-        99, 128, 111, 110, 98, 135, 112, 78, 118, 64, 77, 227, 93, 88,
-        69, 60, 34, 30, 73, 54, 45, 83, 182, 88, 75, 85, 54, 53, 89,
-        59, 37, 35, 38, 29, 18, 45, 60, 49, 62, 55, 78, 96, 29, 22,
-        24, 13, 14, 11, 11, 18, 12, 12, 30, 52, 52, 44, 28, 28, 20,
-        56, 40, 31, 50, 40, 46, 42, 29, 19, 36, 25, 22, 17, 19, 26,
-        30, 20, 15, 21, 11, 8, 8, 19, 5, 8, 8, 11, 11, 8, 3, 9,
-        5, 4, 7, 3, 6, 3, 5, 4, 5, 6
-    )
-
-    suspend fun getReciters(): List<Reciter> = withContext(Dispatchers.IO) {
-        val errors = mutableListOf<String>()
-        val loaders = listOf<() -> List<Reciter>>(
-            { loadAlQuranCloudReciters() },
-            { loadQuranFoundationReciters() },
-            { loadQuranApiReciters() }
-        )
-        for (loader in loaders) {
-            try {
-                val list = loader()
-                if (list.isNotEmpty()) return@withContext list
-            } catch (error: Exception) {
-                errors += (error.message ?: "تعذّر تحميل قائمة القراء")
-            }
-        }
-        throw IllegalStateException("تعذّر تحميل قائمة القراء: ${errors.joinToString(" | ")}")
-    }
 
     /**
-     * يرجع مقطعاً مستقلاً لكل آية وبالترتيب من 1 إلى عدد آيات السورة.
-     * إذا فشل المصدر الأساسي، يُجرّب المصدران الاحتياطيان للقارئ نفسه.
+     * قائمة القراء مصدرها AlQuran Cloud حصراً، وبالترتيب الذي يعيده الموقع.
+     * لا نخلط قوائم القراء من مزودي الاحتياط حتى لا تتغير هوية القائمة الأساسية.
      */
-    suspend fun getSurahAudio(surahNumber: Int, reciter: Reciter): SurahAudio =
-        withContext(Dispatchers.IO) {
-            require(surahNumber in 1..114) { "رقم السورة يجب أن يكون بين 1 و114" }
-            val attempts = listOf<() -> SurahAudio>(
-                { fetchFromAlQuranCloud(surahNumber, reciter) },
-                { fetchFromQuranFoundation(surahNumber, reciter.name) },
-                { fetchFromQuranApi(surahNumber, reciter.name) }
-            )
-            val errors = mutableListOf<String>()
-            for (attempt in attempts) {
-                try {
-                    val audio = attempt()
-                    validateAyahByAyah(audio, surahNumber)
-                    return@withContext audio
-                } catch (error: Exception) {
-                    errors += (error.message ?: "تعذّر الحصول على مقاطع الآيات")
-                }
-            }
-            throw IllegalStateException(
-                "لم نعثر على مقاطع آية بآية لهذا القارئ في المصادر الثلاثة. " +
-                    errors.joinToString(" | ")
-            )
-        }
-
-    private fun loadAlQuranCloudReciters(): List<Reciter> {
-        val root = getJson("$ALQURAN_BASE/edition/format/audio")
-        check(root.optString("code") == "200") { "تعذّر تحميل قراء AlQuran Cloud" }
+    suspend fun getReciters(): List<Reciter> = withContext(Dispatchers.IO) {
+        val root = getJson("$ALQURAN_API/edition/format/audio")
+        check(root.optString("code") == "200") { "تعذّر تحميل قائمة قراء AlQuran Cloud" }
         val data = root.getJSONArray("data")
-        return buildList {
-            for (i in 0 until data.length()) {
-                val item = data.getJSONObject(i)
-                val identifier = item.optString("identifier")
-                if (identifier.isNotBlank()) {
+        buildList {
+            for (index in 0 until data.length()) {
+                val item = data.getJSONObject(index)
+                val identifier = item.optString("identifier").trim()
+                if (identifier.isNotEmpty()) {
+                    val arabicName = item.optString("name").trim()
+                    val englishName = item.optString("englishName").trim()
                     add(
                         Reciter(
-                            identifier,
-                            item.optString("name").ifBlank {
-                                item.optString("englishName", identifier)
-                            },
-                            Provider.ALQURAN_CLOUD,
-                            identifier
+                            id = identifier,
+                            name = arabicName.ifBlank { englishName.ifBlank { identifier } },
+                            editionIdentifier = identifier,
+                            englishName = englishName
                         )
                     )
                 }
@@ -129,156 +77,147 @@ object QuranAudioRepository {
         }
     }
 
-    private fun fetchFromAlQuranCloud(surahNumber: Int, reciter: Reciter): SurahAudio {
+    /**
+     * يبحث عن تسجيل كامل للسورة للقارئ المحدد، ويجرب المصادر بالترتيب.
+     * لا يقبل روابط الآيات المنفصلة ولا يبدل اسم القارئ.
+     */
+    suspend fun getSurahAudio(surahNumber: Int, reciter: Reciter): SurahAudio =
+        withContext(Dispatchers.IO) {
+            require(surahNumber in 1..114) { "رقم السورة يجب أن يكون بين 1 و114" }
+            val failures = mutableListOf<String>()
+
+            val providers = listOf<Pair<Provider, () -> SurahAudio>>(
+                Provider.ALQURAN_CLOUD to { fromAlQuranCloud(surahNumber, reciter) },
+                Provider.QURAN_FOUNDATION to { fromQuranFoundation(surahNumber, reciter) },
+                Provider.MP3QURAN to { fromMp3Quran(surahNumber, reciter) }
+            )
+
+            for ((provider, load) in providers) {
+                try {
+                    val audio = load()
+                    check(audio.surahNumber == surahNumber) { "رقم السورة في نتيجة المصدر غير مطابق" }
+                    check(audio.url.startsWith("https://")) { "المصدر أعاد رابطاً غير آمن" }
+                    return@withContext audio
+                } catch (error: Exception) {
+                    failures += "$provider: ${error.message ?: "تعذّر جلب الملف"}"
+                }
+            }
+
+            throw IllegalStateException(
+                "لا يتوفر ملف كامل لهذه السورة للقارئ ${reciter.name} في المصادر الثلاثة. " +
+                    failures.joinToString(" | ")
+            )
+        }
+
+    /** AlQuran Cloud يفصل بين API الآيات وCDN السور الكاملة. */
+    private fun fromAlQuranCloud(surahNumber: Int, reciter: Reciter): SurahAudio {
         val edition = reciter.editionIdentifier
-            ?: error("معرّف إصدار القارئ غير متاح في AlQuran Cloud")
-        val root = getJson("$ALQURAN_BASE/surah/$surahNumber/$edition")
-        check(root.optString("code") == "200") { "تعذّر جلب السورة من AlQuran Cloud" }
-        val ayahs = root.getJSONObject("data").getJSONArray("ayahs")
-        val segments = buildList {
-            for (i in 0 until ayahs.length()) {
-                val ayah = ayahs.getJSONObject(i)
-                val url = ayah.optString("audio")
-                if (url.startsWith("https://")) {
-                    add(AudioSegment(ayah.getInt("numberInSurah"), url))
-                }
-            }
-        }
-        return SurahAudio(surahNumber, reciter.name, Provider.ALQURAN_CLOUD, segments)
+        check(edition.isNotBlank()) { "معرّف إصدار القارئ غير متاح" }
+        val url = "$ALQURAN_SURAH_CDN/$edition/$surahNumber.mp3"
+        check(isReachable(url)) { "ملف السورة غير متاح لهذا الإصدار على CDN" }
+        return SurahAudio(surahNumber, reciter, Provider.ALQURAN_CLOUD, url)
     }
 
-    private fun loadQuranFoundationReciters(): List<Reciter> {
-        val root = getJson("$QF_BASE/resources/recitations?language=ar")
-        val data = root.optJSONArray("recitations") ?: JSONArray()
-        return buildList {
-            for (i in 0 until data.length()) {
-                val item = data.getJSONObject(i)
-                val id = item.optInt("id", -1)
-                val name = item.optString("reciter_name")
-                if (id > 0 && name.isNotBlank()) {
-                    add(Reciter(id.toString(), name, Provider.QURAN_FOUNDATION))
-                }
-            }
-        }
-    }
+    /** Quran Foundation يوفّر endpoint مخصصاً لملف الفصل/السورة كاملاً. */
+    private fun fromQuranFoundation(surahNumber: Int, reciter: Reciter): SurahAudio {
+        val root = getJson("$QF_API/resources/chapter_reciters?language=ar")
+        val items = root.optJSONArray("chapter_reciters")
+            ?: root.optJSONArray("reciters")
+            ?: root.optJSONArray("data")
+            ?: JSONArray()
+        val match = findExactReciter(items, reciter)
+            ?: error("القارئ نفسه غير موجود في قائمة Quran Foundation")
+        val reciterId = match.optInt("id", -1)
+        check(reciterId > 0) { "معرّف قارئ Quran Foundation غير صالح" }
 
-    private fun fetchFromQuranFoundation(
-        surahNumber: Int,
-        requestedName: String
-    ): SurahAudio {
-        val recitersRoot = getJson("$QF_BASE/resources/recitations?language=ar")
-        val reciters = recitersRoot.optJSONArray("recitations") ?: JSONArray()
-        val reciter = findMatchingName(reciters, requestedName, "reciter_name")
-            ?: error("القارئ نفسه غير متاح في Quran Foundation")
-        val recitationId = reciter.optInt("id", -1)
-        check(recitationId > 0) { "معرّف التلاوة غير صالح في Quran Foundation" }
-
-        val root = getJson(
-            "$QF_BASE/recitations/$recitationId?chapter_number=$surahNumber"
-        )
-        val audioFiles = root.getJSONObject("audio_files").getJSONArray("audio_files")
-        val segments = buildList {
-            for (i in 0 until audioFiles.length()) {
-                val item = audioFiles.getJSONObject(i)
-                val verseKey = item.optString("verse_key")
-                val verseSurah = verseKey.substringBefore(':').toIntOrNull()
-                val verseNumber = verseKey.substringAfter(':').toIntOrNull()
-                if (verseSurah == surahNumber && verseNumber != null) {
-                    val rawUrl = item.optString("url")
-                    val resolvedUrl = when {
-                        rawUrl.startsWith("https://") || rawUrl.startsWith("http://") -> rawUrl
-                        rawUrl.startsWith("//") -> "https:$rawUrl"
-                        rawUrl.isNotBlank() -> "https://verses.quran.foundation/$rawUrl"
-                        else -> ""
-                    }
-                    if (resolvedUrl.startsWith("https://")) {
-                        add(AudioSegment(verseNumber, resolvedUrl))
-                    }
-                }
-            }
+        val response = getJson("$QF_API/chapter_recitations/$reciterId/$surahNumber")
+        val audio = response.optJSONObject("audio_file")
+            ?: response.optJSONObject("audioFile")
+            ?: error("لم يرجع Quran Foundation ملفاً كاملاً للسورة")
+        val url = audio.optString("audio_url").ifBlank { audio.optString("url") }
+        check(url.startsWith("https://") || url.startsWith("http://")) {
+            "رابط ملف السورة غير موجود في استجابة Quran Foundation"
         }
         return SurahAudio(
-            surahNumber, reciter.optString("reciter_name", requestedName),
-            Provider.QURAN_FOUNDATION, segments
+            surahNumber = surahNumber,
+            reciter = reciter,
+            provider = Provider.QURAN_FOUNDATION,
+            url = if (url.startsWith("//")) "https:$url" else url,
+            durationMs = audio.optLong("duration", -1).takeIf { it > 0 },
+            fileSizeBytes = audio.optLong("file_size", -1).takeIf { it > 0 }
         )
     }
 
-    private fun loadQuranApiReciters(): List<Reciter> = listOf(
-        Reciter("1", "Mishary Rashid Al Afasy", Provider.QURAN_API),
-        Reciter("2", "Abu Bakr Al Shatri", Provider.QURAN_API),
-        Reciter("3", "Nasser Al Qatami", Provider.QURAN_API),
-        Reciter("4", "Yasser Al Dosari", Provider.QURAN_API),
-        Reciter("5", "Hani Ar Rifai", Provider.QURAN_API)
-    )
-
     /**
-     * The Quran Project API returns a separate audio URL for the requested ayah.
-     * We request every ayah independently; no full-surah file is accepted.
+     * MP3Quran v3 يعيد المصاحف/الروايات لكل قارئ مع مجلد الصوت،
+     * واسم ملف السورة يكون رقمها بثلاث خانات ثم mp3.
      */
-    private fun fetchFromQuranApi(
-        surahNumber: Int,
-        requestedName: String
-    ): SurahAudio {
-        val reciterId = when (normalizeName(requestedName)) {
-            normalizeName("Mishary Rashid Al Afasy"),
-            normalizeName("مشاري بن راشد العفاسي") -> "1"
-            normalizeName("Abu Bakr Al Shatri"),
-            normalizeName("أبو بكر الشاطري") -> "2"
-            normalizeName("Nasser Al Qatami"),
-            normalizeName("ناصر القطامي") -> "3"
-            normalizeName("Yasser Al Dosari"),
-            normalizeName("ياسر الدوسري") -> "4"
-            normalizeName("Hani Ar Rifai"),
-            normalizeName("هاني الرفاعي") -> "5"
-            else -> error("هذا القارئ غير متاح في Quran API")
+    private fun fromMp3Quran(surahNumber: Int, reciter: Reciter): SurahAudio {
+        val root = getJson("$MP3QURAN_API/reciters?language=eng")
+        val reciters = root.optJSONArray("reciters") ?: JSONArray()
+        val match = findExactReciter(reciters, reciter)
+            ?: error("القارئ نفسه غير موجود في MP3Quran")
+        val moshafList = match.optJSONArray("moshaf") ?: JSONArray()
+        val candidates = mutableListOf<String>()
+
+        for (index in 0 until moshafList.length()) {
+            val moshaf = moshafList.getJSONObject(index)
+            val server = moshaf.optString("server").trim()
+            if (!server.startsWith("https://")) continue
+
+            val surahList = moshaf.optString("surah_list")
+            val hasSurah = surahList.isBlank() ||
+                surahList.split(",").mapNotNull { it.trim().toIntOrNull() }.contains(surahNumber)
+            if (hasSurah) candidates += server.trimEnd('/') + "/" +
+                surahNumber.toString().padStart(3, '0') + ".mp3"
         }
-        val count = surahAyahCounts[surahNumber - 1]
-        val segments = buildList {
-            for (ayahNumber in 1..count) {
-                val root = getJson("$VERSE_AUDIO_API/audio/$surahNumber/$ayahNumber.json")
-                val item = root.optJSONObject(reciterId)
-                    ?: error("لا يوجد تسجيل للقارئ للآية $ayahNumber")
-                val url = item.optString("url")
-                check(url.startsWith("https://")) {
-                    "رابط صوت الآية $ayahNumber غير صالح"
-                }
-                add(AudioSegment(ayahNumber, url))
-            }
-        }
-        return SurahAudio(surahNumber, requestedName, Provider.QURAN_API, segments)
+
+        val url = candidates.firstOrNull { isReachable(it) }
+            ?: error("لا يوجد ملف كامل لهذه السورة في مصاحف القارئ على MP3Quran")
+        return SurahAudio(surahNumber, reciter, Provider.MP3QURAN, url)
     }
 
-    private fun findMatchingName(
-        items: JSONArray,
-        requestedName: String,
-        nameField: String
-    ): JSONObject? {
-        val wanted = normalizeName(requestedName)
-        if (wanted.isBlank()) return null
-        for (i in 0 until items.length()) {
-            val item = items.getJSONObject(i)
-            if (normalizeName(item.optString(nameField)) == wanted) return item
+    /** مطابقة الاسم فقط؛ لا نستخدم رقم قارئ من موقع لتمثيل قارئ آخر. */
+    private fun findExactReciter(items: JSONArray, requested: Reciter): JSONObject? {
+        val acceptedNames = setOf(
+            normalizeName(requested.name),
+            normalizeName(requested.englishName)
+        ).filter { it.isNotBlank() }.toSet()
+        if (acceptedNames.isEmpty()) return null
+
+        for (index in 0 until items.length()) {
+            val item = items.optJSONObject(index) ?: continue
+            val names = listOf(
+                item.optString("name"),
+                item.optString("reciter_name"),
+                item.optString("englishName"),
+                item.optString("english_name")
+            ).map(::normalizeName)
+            if (names.any { it.isNotBlank() && it in acceptedNames }) return item
         }
         return null
     }
 
     private fun normalizeName(value: String): String =
         value.lowercase(Locale.ROOT)
+            .replace(Regex("[\\u064B-\\u065F\\u0670]"), "")
             .replace(Regex("[^\\p{L}\\p{N}]+"), " ")
             .trim()
             .replace(Regex("\\s+"), " ")
 
-    private fun validateAyahByAyah(audio: SurahAudio, surahNumber: Int) {
-        check(audio.surahNumber == surahNumber) { "رقم السورة في الاستجابة غير مطابق" }
-        val expectedCount = surahAyahCounts[surahNumber - 1]
-        check(audio.segments.size == expectedCount) {
-            "المصدر لم يُرجع جميع آيات السورة: وصل ${audio.segments.size} من $expectedCount"
+    /** فحص وجود الملف قبل اعتماد رابط المصدر، مع اتباع تحويلات CDN. */
+    private fun isReachable(url: String): Boolean {
+        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+            requestMethod = "HEAD"
+            connectTimeout = CONNECT_TIMEOUT_MS
+            readTimeout = READ_TIMEOUT_MS
+            instanceFollowRedirects = true
+            setRequestProperty("User-Agent", "Thbat-Quran-Android")
         }
-        check(audio.segments.map { it.ayahNumber } == (1..expectedCount).toList()) {
-            "مقاطع الصوت ليست آية بآية أو ترتيب الآيات غير مكتمل"
-        }
-        check(audio.segments.all { it.url.startsWith("https://") }) {
-            "توجد روابط صوتية غير صالحة"
+        return try {
+            connection.responseCode in 200..299
+        } finally {
+            connection.disconnect()
         }
     }
 
@@ -287,6 +226,7 @@ object QuranAudioRepository {
             requestMethod = "GET"
             connectTimeout = CONNECT_TIMEOUT_MS
             readTimeout = READ_TIMEOUT_MS
+            instanceFollowRedirects = true
             setRequestProperty("Accept", "application/json")
             setRequestProperty("User-Agent", "Thbat-Quran-Android")
         }
@@ -296,7 +236,7 @@ object QuranAudioRepository {
             val body = stream?.use { input ->
                 BufferedReader(InputStreamReader(input, Charsets.UTF_8)).use { it.readText() }
             }.orEmpty()
-            check(status in 200..299) { "HTTP $status: ${body.take(160)}" }
+            check(status in 200..299) { "HTTP $status من $endpoint: ${body.take(140)}" }
             return JSONObject(body)
         } finally {
             connection.disconnect()
