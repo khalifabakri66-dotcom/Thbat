@@ -141,7 +141,18 @@ fun OnlineFlowScreen(
                 Text("رجوع")
             }
             Spacer(Modifier.weight(1f))
-            Text(modeTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(
+                when (stage) {
+                    OnlineStage.CONNECTION -> "فحص الاتصال"
+                    OnlineStage.MODE -> "طريقة الاستخدام"
+                    OnlineStage.SURAH -> "اختيار السورة"
+                    OnlineStage.RIWAYA -> "اختيار الرواية"
+                    OnlineStage.RECITER -> "اختيار القارئ"
+                    OnlineStage.READER -> selectedModeTitle
+                },
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
         }
 
         when (stage) {
