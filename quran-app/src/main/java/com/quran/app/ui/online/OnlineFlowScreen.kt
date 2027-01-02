@@ -549,7 +549,7 @@ private fun ReaderStep(
         AlQuranCloudTafsirRepository(context.applicationContext, userPreferences.preferredTafsir)
     }
     val tafsirViewModel: TafsirViewModel = viewModel(
-        key = "tafsir-$surahNumber-${userPreferences.preferredTafsir}",
+        key = "tafsir-$riwayaId-$surahNumber-${userPreferences.preferredTafsir}",
         factory = remember(tafsirRepository) { TafsirViewModelFactory(tafsirRepository) }
     )
     val tafsirState by tafsirViewModel.uiState.collectAsStateWithLifecycle()
