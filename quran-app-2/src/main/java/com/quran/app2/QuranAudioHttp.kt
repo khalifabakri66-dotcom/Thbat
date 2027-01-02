@@ -58,6 +58,27 @@ internal object QuranAudioHttp {
         }
     }
 
+    fun getText(endpoint: String): String {
+        val connection = (URL(endpoint).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = CONNECT_TIMEOUT_MS
+            readTimeout = READ_TIMEOUT_MS
+            instanceFollowRedirects = true
+            setRequestProperty("User-Agent", "Thbat-Quran-Android")
+        }
+        try {
+            val status = connection.responseCode
+            val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+            val body = stream?.use { input ->
+                BufferedReader(InputStreamReader(input, Charsets.UTF_8)).use { it.readText() }
+            }.orEmpty()
+            check(status in 200..299) { "HTTP $status من $endpoint" }
+            return body
+        } finally {
+            connection.disconnect()
+        }
+    }
+
     fun getJson(endpoint: String): JSONObject {
         val connection = (URL(endpoint).openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
