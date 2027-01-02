@@ -223,11 +223,22 @@ class ReciterCatalogueRepository(
                 "duri_abu_amr" -> "duri_an_abu_amr"
                 else -> riwayaId
             }
-            val mushafProbe = requestJson("$quranpediaBaseUrl/v2/surahs/1/ayahs?mushaf=$apiRiwaya")
+            val mushafCatalogue = requestJson("$quranpediaBaseUrl/v2/surahs?mushaf=$apiRiwaya")
                 ?: error("تعذر التحقق من مصحف الرواية")
-            val expectedMushafId = mushafProbe.optJSONObject("meta")?.optJSONObject("mushaf")
-                ?.optInt("id", -1) ?: -1
+            val mushafMeta = mushafCatalogue.optJSONObject("meta")?.optJSONObject("mushaf")
+                ?: error("هوية مصحف الرواية غير متاحة")
+            val expectedMushafId = mushafMeta.optInt("id", -1)
             require(expectedMushafId > 0) { "هوية مصحف الرواية غير متاحة" }
+            val mushafSurahs = mushafCatalogue.optJSONArray("data")
+                ?: error("فهرس سور الرواية غير متاح")
+            require(mushafSurahs.length() == 114)
+            val expectedAyahCounts = (0 until mushafSurahs.length()).associate { index ->
+                val surah = mushafSurahs.getJSONObject(index)
+                val number = surah.optInt("surah", -1)
+                require(number == index + 1)
+                number to surah.optInt("ayah_count", -1)
+            }
+            require(expectedAyahCounts.values.all { it > 0 })
             val root = requestJson("$quranpediaBaseUrl/v2/reciters?riwayah=$apiRiwaya")
                 ?: error("تعذر تحميل قراء الرواية من Quranpedia")
             val reciters = root.optJSONArray("data") ?: JSONArray()
@@ -251,7 +262,34 @@ class ReciterCatalogueRepository(
                         val file = data.optJSONObject(fileIndex) ?: continue
                         val surah = file.optInt("surah", -1)
                         val url = file.optString("url")
-                        if (surah in 1..114 && url.startsWith("https://")) surahUrls[surah] = url
+                        val expectedCount = expectedAyahCounts[surah] ?: continue
+                        if (surah !in 1..114 || !url.startsWith("https://")) continue
+                        val timings = file.optJSONArray("ayahs") ?: continue
+                        var previousVerse = 0
+                        val timedVerses = mutableListOf<Int>()
+                        var validTimings = true
+                        for (timingIndex in 0 until timings.length()) {
+                            val timing = timings.optJSONObject(timingIndex) ?: run {
+                                validTimings = false
+                                break
+                            }
+                            val key = timing.optString("key")
+                            val keySurah = key.substringBefore(":").toIntOrNull()
+                            val verse = key.substringAfter(":", "").toIntOrNull() ?: -1
+                            val start = timing.optLong("start_ms", -1L)
+                            val end = timing.optLong("end_ms", -1L)
+                            if (keySurah != surah || verse !in 1..expectedCount ||
+                                verse < previousVerse || start < 0L || end <= start
+                            ) {
+                                validTimings = false
+                                break
+                            }
+                            previousVerse = verse
+                            timedVerses += verse
+                        }
+                        if (validTimings && timedVerses.distinct().sorted() == (1..expectedCount).toList()) {
+                            surahUrls[surah] = url
+                        }
                     }
                     val coverage = surahUrls.keys.sorted()
                     val metaTotal = files.optJSONObject("meta")?.optInt("total", -1) ?: -1
