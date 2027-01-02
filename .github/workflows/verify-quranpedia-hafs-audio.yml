@@ -1,6 +1,13 @@
 name: Verify Quranpedia Hafs Ayah Audio
 
 on:
+  push:
+    branches:
+      - feature/quran-app-2-rebuild
+    paths:
+      - "quran-app-2/tools/verify_quranpedia_hafs_audio.py"
+      - "quran-app-2/src/main/assets/الروايات صوت/حفص عن عاصم/source.json"
+      - ".github/workflows/verify-quranpedia-hafs-audio.yml"
   workflow_dispatch:
     inputs:
       recitation_id:
