@@ -107,7 +107,11 @@ fun RiwayaPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean 
 }
 
 @Composable
-fun ReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean = false) {
+fun ReciterPreferenceScreen(
+    modifier: Modifier = Modifier,
+    initialSetup: Boolean = false,
+    riwayaId: String? = null
+) {
     val context = LocalContext.current
     val app = remember(context) { context.applicationContext as QuranApplication }
     val preferencesRepository = app.container.userPreferencesRepository
@@ -125,13 +129,14 @@ fun ReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean
     val catalogueState by viewModel.uiState.collectAsStateWithLifecycle()
     var search by remember { mutableStateOf("") }
 
-    LaunchedEffect(preferences.preferredRiwaya) {
-        viewModel.loadForRiwaya(preferences.preferredRiwaya)
+    val activeRiwayaId = riwayaId ?: preferences.preferredRiwaya
+    LaunchedEffect(activeRiwayaId) {
+        viewModel.loadForRiwaya(activeRiwayaId)
     }
 
     val selectedId = canonicalEditionId(preferences.preferredReciter)
-    val riwayaName = riwayaChoices.firstOrNull { it.first == preferences.preferredRiwaya }?.second
-        ?: preferences.preferredRiwaya
+    val riwayaName = riwayaChoices.firstOrNull { it.first == activeRiwayaId }?.second
+        ?: activeRiwayaId
     val compatibleEditions = catalogueState.compatibleEditions
     val query = search.trim()
     val visibleEditions = remember(compatibleEditions, query) {
@@ -157,7 +162,7 @@ fun ReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean
             compatibleEditions.none { it.identifier == selectedId }
         ) {
             Text(
-                "القارئ المحفوظ لا يوجد له إصدار متحقق التوافق مع الرواية الحالية. اختر قارئاً من القائمة؛ سيظل تفضيلك السابق محفوظاً إذا عدت إلى روايته.",
+                "القارئ المحفوظ لا يوجد له إصدار متحقق التوافق مع الرواية الحالية. اختر إصداراً متوافقاً مع الرواية المختارة.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error
             )
@@ -184,7 +189,7 @@ fun ReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(catalogueState.error.orEmpty(), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
-                TextButton(onClick = { viewModel.refresh(preferences.preferredRiwaya) }) {
+                TextButton(onClick = { viewModel.refresh(activeRiwayaId) }) {
                     Text("إعادة المحاولة")
                 }
             }
@@ -202,7 +207,7 @@ fun ReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean
                     textAlign = TextAlign.Center
                 )
                 if (catalogueState.editions.isEmpty()) {
-                    TextButton(onClick = { viewModel.refresh(preferences.preferredRiwaya) }) {
+                    TextButton(onClick = { viewModel.refresh(activeRiwayaId) }) {
                         Text("تحديث القائمة")
                     }
                 }
@@ -233,6 +238,52 @@ fun ReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+    }
+}
+
+
+/** Six dedicated reader-selection screens sharing the same verified catalogue UI. */
+@Composable
+fun HafsReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean = false) =
+    ReciterPreferenceScreen(modifier, initialSetup, "hafs")
+
+@Composable
+fun ShubahReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean = false) =
+    ReciterPreferenceScreen(modifier, initialSetup, "shuba")
+
+@Composable
+fun WarshReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean = false) =
+    ReciterPreferenceScreen(modifier, initialSetup, "warsh")
+
+@Composable
+fun QalunReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean = false) =
+    ReciterPreferenceScreen(modifier, initialSetup, "qaloon")
+
+@Composable
+fun DuriReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean = false) =
+    ReciterPreferenceScreen(modifier, initialSetup, "duri_abu_amr")
+
+@Composable
+fun SusiReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean = false) =
+    ReciterPreferenceScreen(modifier, initialSetup, "susi")
+
+@Composable
+fun SelectedRiwayaReciterPreferenceScreen(
+    modifier: Modifier = Modifier,
+    initialSetup: Boolean = false
+) {
+    val context = LocalContext.current
+    val app = remember(context) { context.applicationContext as QuranApplication }
+    val preferences by app.container.userPreferencesRepository.preferences.collectAsStateWithLifecycle(
+        initialValue = QuranUserPreferences()
+    )
+    when (preferences.preferredRiwaya) {
+        "shuba" -> ShubahReciterPreferenceScreen(modifier, initialSetup)
+        "warsh" -> WarshReciterPreferenceScreen(modifier, initialSetup)
+        "qaloon" -> QalunReciterPreferenceScreen(modifier, initialSetup)
+        "duri_abu_amr" -> DuriReciterPreferenceScreen(modifier, initialSetup)
+        "susi" -> SusiReciterPreferenceScreen(modifier, initialSetup)
+        else -> HafsReciterPreferenceScreen(modifier, initialSetup)
     }
 }
 
