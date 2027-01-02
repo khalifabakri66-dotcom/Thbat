@@ -225,7 +225,7 @@ private fun RiwayaChoiceCard(
     onClick: () -> Unit
 ) {
     Card(
-        modifier = modifier.height(70.dp).clickable(onClick = onClick),
+        modifier = modifier.height(58.dp).clickable(onClick = onClick),
         colors = CardDefaults.cardColors(
             containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer
             else MaterialTheme.colorScheme.surfaceVariant
