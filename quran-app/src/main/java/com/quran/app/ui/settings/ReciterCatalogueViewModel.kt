@@ -4,9 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.quran.app.data.preferences.UserPreferencesRepository
-import com.quran.app.data.remote.AlQuranCloudRecitersRepository
 import com.quran.app.data.remote.AudioReciterEdition
-import com.quran.app.data.remote.QuranAudioEditionPolicy
+import com.quran.app.data.remote.ReciterCatalogueRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,12 +25,13 @@ data class ReciterCatalogueUiState(
     val riwayaId: String = "hafs",
     val editions: List<AudioReciterEdition> = emptyList(),
     val compatibleEditions: List<AudioReciterEdition> = emptyList(),
+    val completeReciterCount: Int = 0,
     val isLoading: Boolean = false,
     val error: String? = null
 )
 
 class ReciterCatalogueViewModel(
-    private val catalogueRepository: AlQuranCloudRecitersRepository,
+    private val catalogueRepository: ReciterCatalogueRepository,
     private val preferencesRepository: UserPreferencesRepository
 ) : ViewModel() {
 
@@ -60,12 +60,13 @@ class ReciterCatalogueViewModel(
                 )
             }
             try {
-                val editions = catalogueRepository.getArabicVerseByVerseEditions()
-                val compatible = QuranAudioEditionPolicy.compatibleEditions(editions, riwayaId)
+                val compatible = catalogueRepository.getCompleteEditions(riwayaId)
+                val editions = compatible
                 _uiState.update {
                     it.copy(
                         editions = editions,
                         compatibleEditions = compatible,
+                        completeReciterCount = compatible.map { it.name }.distinct().size,
                         isLoading = false,
                         error = null
                     )
@@ -77,6 +78,7 @@ class ReciterCatalogueViewModel(
                     it.copy(
                         editions = emptyList(),
                         compatibleEditions = emptyList(),
+                        completeReciterCount = 0,
                         isLoading = false,
                         error = failure.message ?: "تعذر تحميل قائمة القراء"
                     )
@@ -104,7 +106,7 @@ class ReciterCatalogueViewModel(
     }
 
     class Factory(
-        private val catalogueRepository: AlQuranCloudRecitersRepository,
+        private val catalogueRepository: ReciterCatalogueRepository,
         private val preferencesRepository: UserPreferencesRepository
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
