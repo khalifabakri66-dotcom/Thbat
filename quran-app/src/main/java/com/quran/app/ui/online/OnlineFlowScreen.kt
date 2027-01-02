@@ -12,6 +12,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,6 +63,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.quran.app.data.remote.AlQuranCloudTafsirRepository
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.consume
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -129,18 +133,18 @@ fun OnlineFlowScreen(
     val preferences = remember { UserPreferencesRepository(context) }
     val scope = rememberCoroutineScope()
     val savedPreferences by preferences.preferences.collectAsState(initial = QuranUserPreferences())
-    var stage by remember { mutableStateOf(OnlineStage.CONNECTION) }
+    var stage by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(OnlineStage.CONNECTION) }
     val selectedModeTitle = "قراءة واستماع"
     var network by remember { mutableStateOf<NetworkCheck?>(null) }
     var apiAvailable by remember { mutableStateOf<Boolean?>(null) }
     var checkingConnection by remember { mutableStateOf(false) }
-    var selectedSurah by remember { mutableStateOf<String?>(null) }
-    var selectedSurahNumber by remember { mutableStateOf(1) }
+    var selectedSurah by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedSurahNumber by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(1) }
     var cloudSurahs by remember { mutableStateOf<List<CloudSurah>>(emptyList()) }
     var loadingSurahs by remember { mutableStateOf(false) }
     var surahCatalogError by remember { mutableStateOf<String?>(null) }
     val cloudRepository = remember { AlQuranCloudRepository() }
-    var search by remember { mutableStateOf("") }
+    var search by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
 
     LaunchedEffect(stage) {
         if (stage == OnlineStage.CONNECTION) {
@@ -563,8 +567,9 @@ private fun ReaderStep(
         factory = remember(tafsirRepository) { TafsirViewModelFactory(tafsirRepository) }
     )
     val tafsirState by tafsirViewModel.uiState.collectAsStateWithLifecycle()
-    var selectedVerseNumber by remember(surahNumber) { mutableStateOf(1) }
-
+    var selectedVerseNumber by androidx.compose.runtime.saveable.rememberSaveable(surahNumber) { mutableStateOf(1) }
+    // 1, 2, 3, 5 show a window beginning at the selected ayah; 0 shows the full surah.
+    var displayAyahCount by androidx.compose.runtime.saveable.rememberSaveable(surahNumber) { mutableStateOf(1) }
     LaunchedEffect(surahNumber) { tafsirViewModel.load(surahNumber) }
     LaunchedEffect(playbackState.currentSurahNumber, playbackState.currentVerseNumber) {
         if (playbackState.currentSurahNumber == surahNumber &&
@@ -634,12 +639,28 @@ private fun ReaderStep(
             }
             Text(riwaya, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically) {
                 Text(modeTitle, style = MaterialTheme.typography.labelLarge)
-                Text("عرض الآيات", style = MaterialTheme.typography.labelLarge,
+                Text("عدد الآيات المعروضة", style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary)
             }
-            Card(Modifier.weight(if (showTafsir) 0.68f else 1f).fillMaxWidth(), colors = CardDefaults.cardColors(
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                listOf(1, 2, 3, 5, 0).forEach { count ->
+                    val label = if (count == 0) "الكل" else count.toString()
+                    val selected = displayAyahCount == count
+                    TextButton(
+                        onClick = { displayAyahCount = count },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(label, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                            color = if (selected) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            Card(Modifier.weight(if (showTafsir) 0.58f else 1f).fillMaxWidth(), colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceVariant
             )) {
                 when {
@@ -659,41 +680,70 @@ private fun ReaderStep(
                         Text(ayahError.orEmpty(), textAlign = TextAlign.Center,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    else -> Column(
-                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        ayahs.forEach { ayah ->
-                            val isCurrentPlaybackAyah =
-                                playbackState.currentSurahNumber == surahNumber &&
-                                    playbackState.currentVerseNumber == ayah.numberInSurah
-                            val isSelectedAyah = selectedVerseNumber == ayah.numberInSurah
-                            Surface(
-                                modifier = Modifier.fillMaxWidth().clickable {
-                                    selectedVerseNumber = ayah.numberInSurah
-                                },
-                                shape = RoundedCornerShape(14.dp),
-                                color = if (isCurrentPlaybackAyah || isSelectedAyah)
-                                    MaterialTheme.colorScheme.primaryContainer
-                                else MaterialTheme.colorScheme.surfaceVariant
-                            ) {
-                                Text(
-                                    text = "${ayah.text} ۞ ${ayah.numberInSurah}",
-                                    modifier = Modifier.fillMaxWidth().padding(12.dp),
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    textAlign = TextAlign.Center,
-                                    color = if (isCurrentPlaybackAyah)
-                                        MaterialTheme.colorScheme.onPrimaryContainer
-                                    else MaterialTheme.colorScheme.onSurface
-                                )
+                    else -> {
+                        val visibleAyahs = if (displayAyahCount == 0) ayahs else
+                            ayahs.filter { it.numberInSurah in selectedVerseNumber until (selectedVerseNumber + displayAyahCount) }
+                        Column(
+                            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            if (displayAyahCount == 1) {
+                                Text("اسحب للأعلى للآية التالية، وللأسفل للسابقة",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
+                            visibleAyahs.forEach { ayah ->
+                                val isCurrentPlaybackAyah =
+                                    playbackState.currentSurahNumber == surahNumber &&
+                                        playbackState.currentVerseNumber == ayah.numberInSurah
+                                val isSelectedAyah = selectedVerseNumber == ayah.numberInSurah
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth()
+                                        .clickable { selectedVerseNumber = ayah.numberInSurah }
+                                        .pointerInput(surahNumber, ayah.numberInSurah, ayahs.size) {
+                                            var drag = 0f
+                                            detectVerticalDragGestures(
+                                                onVerticalDrag = { change, amount ->
+                                                    change.consume()
+                                                    drag += amount
+                                                },
+                                                onDragEnd = {
+                                                    if (drag < -48.dp.toPx()) {
+                                                        selectedVerseNumber = (selectedVerseNumber + 1).coerceAtMost(ayahs.size)
+                                                    } else if (drag > 48.dp.toPx()) {
+                                                        selectedVerseNumber = (selectedVerseNumber - 1).coerceAtLeast(1)
+                                                    }
+                                                    drag = 0f
+                                                },
+                                                onDragCancel = { drag = 0f }
+                                            )
+                                        },
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = if (isCurrentPlaybackAyah || isSelectedAyah)
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    else MaterialTheme.colorScheme.surfaceVariant
+                                ) {
+                                    Text(
+                                        text = "${ayah.text} ۞ ${ayah.numberInSurah}",
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 16.dp),
+                                        style = MaterialTheme.typography.bodyLarge.copy(
+                                            fontFamily = FontFamily.Default,
+                                            fontWeight = FontWeight.Normal
+                                        ),
+                                        textAlign = TextAlign.Center,
+                                        color = if (isCurrentPlaybackAyah || isSelectedAyah)
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        else MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                            }
+                            Text(
+                                "المصدر: AlQuran Cloud · الإصدار: quran-uthmani",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
-                        Text(
-                            "المصدر: AlQuran Cloud · الإصدار: quran-uthmani",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
                     }
                 }
             }
@@ -742,49 +792,43 @@ private fun ReaderStep(
                     Text("مشاركة الآيات")
                 }
             }
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("مشغل التلاوة", fontWeight = FontWeight.SemiBold)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = {}, enabled = false) { Text("السابق") }
-                        OutlinedButton(
-                            onClick = {
-                                if (playbackState.currentSurahNumber == surahNumber &&
-                                    playbackState.hasMediaItem
-                                ) {
-                                    playbackController.togglePlayPause()
-                                } else {
-                                    playbackController.playVerifiedSurah(
-                                        tracks = audioTracks,
-                                        surahName = surah,
-                                        riwayaName = riwaya
-                                    )
-                                }
-                            },
-                            enabled = !loadingAudio && audioTracks.size == ayahs.size && ayahs.isNotEmpty()
-                        ) {
-                            Text(
-                                if (playbackState.currentSurahNumber == surahNumber &&
-                                    playbackState.isPlaying
-                                ) "إيقاف مؤقت" else "تشغيل"
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedButton(
+                    onClick = {
+                        if (playbackState.currentSurahNumber == surahNumber && playbackState.hasMediaItem) {
+                            playbackController.togglePlayPause()
+                        } else {
+                            playbackController.playVerifiedSurah(
+                                tracks = audioTracks,
+                                surahName = surah,
+                                riwayaName = riwaya
                             )
                         }
-                        TextButton(onClick = {}, enabled = false) { Text("التالي") }
-                    }
+                    },
+                    enabled = !loadingAudio && audioTracks.size == ayahs.size && ayahs.isNotEmpty()
+                ) {
+                    Icon(Icons.Rounded.PlayArrow, null)
+                    Text(if (playbackState.currentSurahNumber == surahNumber && playbackState.isPlaying)
+                        "إيقاف مؤقت" else "تشغيل التلاوة")
+                }
+                Column(Modifier.weight(1f)) {
                     Text(
                         when {
-                            loadingAudio -> "جارٍ التحقق من تسجيلات $reciterName وربط كل آية بالتسجيل المطابق…"
+                            loadingAudio -> "جارٍ التحقق من تسجيلات $reciterName…"
                             playbackState.errorMessage.isNotBlank() -> playbackState.errorMessage
                             audioTracks.size == ayahs.size && ayahs.isNotEmpty() ->
-                                "اكتمل التحقق من ${audioTracks.size} مقطعاً صوتياً متتابعاً · $reciterName · $riwaya"
+                                "$reciterName · $riwaya · ${audioTracks.size} آية"
                             audioError != null -> audioError.orEmpty()
-                            else -> "لا يتوفر تسجيل مكتمل ومتحقق لهذه السورة؛ لن نشغّل تسجيلاً ناقصاً أو غير مطابق."
+                            else -> "لا يتوفر تسجيل مكتمل ومتحقق لهذه السورة."
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (audioError != null || playbackState.errorMessage.isNotBlank()) MaterialTheme.colorScheme.error
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                        color = if (audioError != null || playbackState.errorMessage.isNotBlank())
+                            MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }
