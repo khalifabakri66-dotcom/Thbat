@@ -100,6 +100,11 @@ class MainActivity : ComponentActivity() {
                 }
 
                 LaunchedEffect(Unit) {
+                    delay(INTRO_DURATION_MS)
+                    showIntro = false
+                }
+
+                LaunchedEffect(Unit) {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                         !notificationPreferences.getBoolean(NOTIFICATION_PROMPT_ATTEMPTED, false)
                     ) {
@@ -111,8 +116,6 @@ class MainActivity : ComponentActivity() {
                             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                         }
                     }
-                    delay(INTRO_DURATION_MS)
-                    showIntro = false
                 }
 
                 if (showIntro) {
