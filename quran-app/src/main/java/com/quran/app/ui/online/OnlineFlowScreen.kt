@@ -64,7 +64,6 @@ import com.quran.app.data.remote.AlQuranCloudTafsirRepository
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.consume
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -557,7 +556,7 @@ private fun ReaderStep(
     onShare: () -> Unit,
     playbackController: QuranPlaybackController
 ) {
-    val playbackState by playbackController.state.collectAsState()
+    val playbackState by playbackController.state.collectAsStateWithLifecycle()
     val repository = remember { AlQuranCloudRepository() }
     val audioRepository = remember { AlQuranCloudAudioRepository() }
     val context = LocalContext.current
@@ -701,7 +700,7 @@ private fun ReaderStep(
                                 Surface(
                                     modifier = Modifier.fillMaxWidth()
                                         .clickable { selectedVerseNumber = ayah.numberInSurah }
-                                        .pointerInput(surahNumber, ayah.numberInSurah, ayahs.size) {
+                                        .pointerInput(surahNumber, ayah.numberInSurah, ayahs.size, selectedVerseNumber) {
                                             var drag = 0f
                                             detectVerticalDragGestures(
                                                 onVerticalDrag = { change, amount ->

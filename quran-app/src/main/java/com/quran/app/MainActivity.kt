@@ -47,7 +47,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -101,7 +101,7 @@ private fun parentOf(destination: Destination): Destination = when (destination)
 private fun QuranApp() {
     val context = LocalContext.current
     val playbackController = remember(context) { QuranPlaybackController(context) }
-    val playbackState by playbackController.state.collectAsState()
+    val playbackState by playbackController.state.collectAsStateWithLifecycle()
     val saveableStateHolder = rememberSaveableStateHolder()
     DisposableEffect(playbackController) {
         onDispose { playbackController.close() }
