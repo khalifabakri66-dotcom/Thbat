@@ -4,7 +4,7 @@ import android.app.Application
 import android.content.Context
 import com.quran.app.data.download.AppDownloadManager
 import com.quran.app.data.preferences.UserPreferencesRepository
-import com.quran.app.data.remote.AlQuranCloudRecitersRepository
+import com.quran.app.data.remote.ReciterCatalogueRepository
 import com.quran.app.data.remote.AlQuranCloudTafsirEditionsRepository
 
 /**
@@ -25,7 +25,7 @@ class QuranApplication : Application() {
 
 class QuranAppContainer(context: Context) {
     val userPreferencesRepository = UserPreferencesRepository(context)
-    val reciterCatalogueRepository = AlQuranCloudRecitersRepository()
+    val reciterCatalogueRepository = ReciterCatalogueRepository()
     val tafsirEditionsRepository = AlQuranCloudTafsirEditionsRepository()
     val appDownloadManager = AppDownloadManager(context)
 }
