@@ -58,6 +58,14 @@ object QuranAudioEditionPolicy {
     fun isEditionSupported(editionId: String, riwayaId: String): Boolean =
         editionId in supportedEditionIdsFor(riwayaId)
 
+    fun compatibleEditions(
+        editions: List<AudioReciterEdition>,
+        riwayaId: String
+    ): List<AudioReciterEdition> {
+        val allowedIds = supportedEditionIdsFor(riwayaId)
+        return editions.filter { it.identifier in allowedIds }
+    }
+
     fun toVerifiedTracks(
         candidates: List<AudioTrackCandidate>,
         reciterId: String,
