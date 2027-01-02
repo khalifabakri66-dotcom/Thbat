@@ -23,6 +23,7 @@ class AppDownloadManager(context: Context) {
     val downloads: Flow<List<AppDownload>> = registry.downloads
 
     suspend fun enqueue(title: String, url: String, fileName: String, sha256: String): String {
+        require(title.isNotBlank() && fileName.isNotBlank()) { "اسم التنزيل والملف مطلوبان" }
         require(url.startsWith("https://")) { "يجب أن يكون رابط المصدر آمناً (HTTPS)" }
         require(sha256.matches(Regex("[a-fA-F0-9]{64}"))) { "يجب توفير بصمة SHA-256 موثوقة" }
         val item = AppDownload(
