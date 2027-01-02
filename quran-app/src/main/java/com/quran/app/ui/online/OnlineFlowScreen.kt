@@ -594,6 +594,16 @@ private fun ReaderStep(
         ) selectedVerseNumber = playbackState.currentVerseNumber
     }
 
+
+    var ayahs by remember(surahNumber) { mutableStateOf<List<CloudAyah>>(emptyList()) }
+    var loadingAyahs by remember(surahNumber) { mutableStateOf(true) }
+    var ayahError by remember(surahNumber) { mutableStateOf<String?>(null) }
+    var audioTracks by remember(surahNumber, reciterId, riwayaId) {
+        mutableStateOf(emptyList<com.quran.app.domain.model.VerifiedAudioTrack>())
+    }
+    var loadingAudio by remember(surahNumber, reciterId, riwayaId) { mutableStateOf(false) }
+    var audioError by remember(surahNumber, reciterId, riwayaId) { mutableStateOf<String?>(null) }
+
     // Playback-driven local saving: persist the current ayah and the next two
     // only while audio is actively playing. Pausing releases this automatic work.
     val autoSaveStore = remember(context) {
@@ -622,14 +632,6 @@ private fun ReaderStep(
             )
         }
     }
-    var ayahs by remember(surahNumber) { mutableStateOf<List<CloudAyah>>(emptyList()) }
-    var loadingAyahs by remember(surahNumber) { mutableStateOf(true) }
-    var ayahError by remember(surahNumber) { mutableStateOf<String?>(null) }
-    var audioTracks by remember(surahNumber, reciterId, riwayaId) {
-        mutableStateOf(emptyList<com.quran.app.domain.model.VerifiedAudioTrack>())
-    }
-    var loadingAudio by remember(surahNumber, reciterId, riwayaId) { mutableStateOf(false) }
-    var audioError by remember(surahNumber, reciterId, riwayaId) { mutableStateOf<String?>(null) }
 
     LaunchedEffect(surahNumber, reciterId, riwayaId) {
         loadingAyahs = true
