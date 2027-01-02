@@ -38,8 +38,11 @@ object QuranAudioEditionPolicy {
 
     fun editionIdFor(reciterId: String, riwayaId: String): String? {
         if (riwayaId != "hafs") return null
-        return entries.firstOrNull { it.reciterId == reciterId }?.editionId
+        return entries.firstOrNull { it.reciterId == reciterId || it.editionId == reciterId }?.editionId
     }
+
+    fun reciterNameFor(reciterId: String): String? =
+        entries.firstOrNull { it.reciterId == reciterId || it.editionId == reciterId }?.reciterName
 
     fun toVerifiedTracks(
         candidates: List<AudioTrackCandidate>,
@@ -47,8 +50,8 @@ object QuranAudioEditionPolicy {
         riwayaId: String
     ): List<VerifiedAudioTrack> {
         require(riwayaId == "hafs") { "لا توجد سياسة تحقق معتمدة لهذه الرواية" }
-        val entry = entries.firstOrNull { it.reciterId == reciterId }
-            ?: error("القارئ غير مدرج في سجل التلاوات المعتمدة")
+        val entry = entries.firstOrNull { it.reciterId == reciterId || it.editionId == reciterId }
+            ?: error("هذا الإصدار الصوتي لم يُتحقق بعد من هويته وروايته وحقوق استخدامه")
         require(candidates.isNotEmpty())
         require(candidates.all { it.editionId == entry.editionId && it.sourceId == "AlQuran Cloud" })
         require(candidates.map { it.verseNumber } == (1..candidates.size).toList())
