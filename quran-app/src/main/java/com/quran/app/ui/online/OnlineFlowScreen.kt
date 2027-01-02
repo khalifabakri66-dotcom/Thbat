@@ -3,6 +3,7 @@ package com.quran.app.ui.online
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -167,20 +168,22 @@ fun OnlineFlowScreen(
     var tourCompleted by remember { mutableStateOf(context.getSharedPreferences("quran_first_run", Context.MODE_PRIVATE).getBoolean("reader_tour_completed", false)) }
     var tourStep by remember { mutableStateOf(0) }
 
+    val handleFlowBack: () -> Unit = {
+        when (stage) {
+            OnlineStage.CONNECTION, OnlineStage.SURAH -> onBack()
+            OnlineStage.RIWAYA -> stage = OnlineStage.SURAH
+            OnlineStage.RECITER -> stage = OnlineStage.RIWAYA
+            OnlineStage.READER -> stage = OnlineStage.SURAH
+        }
+    }
+    BackHandler(enabled = stage != OnlineStage.CONNECTION) {
+        handleFlowBack()
+    }
+
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
         if (stage != OnlineStage.CONNECTION) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            TextButton(onClick = {
-                }
-
-        when (stage) {
-                    OnlineStage.CONNECTION -> onBack()
-                    OnlineStage.SURAH -> stage = OnlineStage.CONNECTION
-                    OnlineStage.RIWAYA -> stage = OnlineStage.SURAH
-                    OnlineStage.RECITER -> stage = OnlineStage.RIWAYA
-                    OnlineStage.READER -> stage = OnlineStage.RECITER
-                }
-            }) {
+            TextButton(onClick = handleFlowBack) {
                 Icon(Icons.Rounded.ArrowBack, contentDescription = "رجوع")
                 Text("رجوع")
             }
