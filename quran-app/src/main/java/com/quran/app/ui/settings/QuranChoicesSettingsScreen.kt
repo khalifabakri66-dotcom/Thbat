@@ -138,9 +138,9 @@ fun ReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean
         modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text("القارئ المفضل", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text("القارئ المفضل · ${catalogueState.completeReciterCount} قارئاً مكتملاً", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Text(
-            "الرواية المختارة: $riwayaName. تتغير القائمة تلقائياً لتعرض الإصدارات التي سجل التطبيق توافقها مع هذه الرواية فقط، مع الحفاظ على ترتيب AlQuran Cloud الأصلي.",
+            "الرواية المختارة: $riwayaName. تعرض القائمة القراء الذين ثبت توفر تسجيلاتهم لجميع السور الـ114 من مصدر هذه الرواية.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -221,7 +221,7 @@ fun ReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean
             ) { Text("اعتماد القارئ والمتابعة") }
         }
         Text(
-            "لا يوفّر فهرس AlQuran Cloud حقلاً موثوقاً للرواية؛ لذلك لا نستنتج التوافق من وجود التسجيل أو اسمه. الإصدارات غير المتحقق منها لا تظهر ضمن هذه القائمة.",
+            "مصدر حفص: AlQuran Cloud. مصادر الروايات الأخرى: Quranpedia. لا يظهر القارئ هنا إلا بعد التحقق من وجود ملفات السور الـ114.",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
