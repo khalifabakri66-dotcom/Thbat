@@ -14,14 +14,14 @@ import java.net.URL
  * ترتيب المحاولة:
  * 1) AlQuran Cloud (المصدر الأساسي).
  * 2) Quran.com API (مصدر احتياطي مستقل).
- * 3) مرآة AlQuran Cloud على islamic.network (نقطة وصول بديلة).
+ * 3) Ayah Quran API (مصدر احتياطي مستقل).
  *
  * لا تُخزَّن النصوص محلياً هنا؛ يتم جلب السورة عند طلبها.
  */
 object QuranTextRepository {
     private const val PRIMARY_BASE = "https://api.alquran.cloud/v1"
     private const val BACKUP_QURAN_COM = "https://api.quran.com/api/v4"
-    private const val BACKUP_MIRROR_BASE = "https://alquran.api.islamic.network/v1"
+    private const val BACKUP_AYAH_QURAN_BASE = "https://ayahquran.com/api/v1"
     private const val EDITION = "quran-uthmani"
     private const val CONNECT_TIMEOUT_MS = 12_000
     private const val READ_TIMEOUT_MS = 18_000
@@ -47,9 +47,7 @@ object QuranTextRepository {
         val providers: List<Pair<String, () -> SurahText>> = listOf(
             "AlQuran Cloud" to { fetchAlQuranCloud(PRIMARY_BASE, surahNumber, "AlQuran Cloud") },
             "Quran.com" to { fetchQuranCom(surahNumber) },
-            "AlQuran Cloud mirror" to {
-                fetchAlQuranCloud(BACKUP_MIRROR_BASE, surahNumber, "AlQuran Cloud mirror")
-            }
+            "Ayah Quran" to { fetchAyahQuran(surahNumber) }
         )
 
         val failures = mutableListOf<String>()
@@ -81,6 +79,19 @@ object QuranTextRepository {
             }
         }
         return SurahText(surahNumber, source, ayahs)
+    }
+
+    private fun fetchAyahQuran(surahNumber: Int): SurahText {
+        val json = getJson("$BACKUP_AYAH_QURAN_BASE/surah/$surahNumber")
+        check(json.optInt("id", -1) == surahNumber) { "رقم السورة غير مطابق في Ayah Quran" }
+        val verses = json.getJSONArray("verses")
+        val ayahs = buildList {
+            for (index in 0 until verses.length()) {
+                val verse = verses.getJSONObject(index)
+                add(Ayah(verse.getInt("number"), verse.getString("text_uthmani")))
+            }
+        }
+        return SurahText(surahNumber, "Ayah Quran", ayahs)
     }
 
     /**
