@@ -123,6 +123,7 @@ fun OnlineFlowScreen(
     var selectedReciter by remember(savedPreferences.preferredReciter) { mutableStateOf(savedPreferences.preferredReciter) }
     var showTafsir by remember(savedPreferences.showTafsirByDefault) { mutableStateOf(savedPreferences.showTafsirByDefault) }
     var notice by remember { mutableStateOf<String?>(null) }
+    var showDownloadConsent by remember { mutableStateOf(false) }
 
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -176,10 +177,27 @@ fun OnlineFlowScreen(
                 reciter = reciters.first { it.id == selectedReciter }.name,
                 showTafsir = showTafsir,
                 onToggleTafsir = { showTafsir = !showTafsir },
-                onDownload = { notice = "لم تُربط بعد مصادر تنزيل موثوقة ومكتملة لهذه السورة؛ لذلك لم يبدأ تنزيل وهمي." },
+                onDownload = { showDownloadConsent = true },
                 onShare = { notice = "ستتاح مشاركة الآيات كصورة بعد ربط نص قرآني موثّق وعرضه في الشاشة." }
             )
         }
+    }
+
+    if (showDownloadConsent) {
+        AlertDialog(
+            onDismissRequest = { showDownloadConsent = false },
+            title = { Text("تنزيل السورة") },
+            text = { Text("سيُنزّل التطبيق نص السورة وتفسيرها والتلاوة المتوافقة مع الرواية والقارئ المختارين، ويعرض تقدم التنزيل في إشعار عند توفر المصدر. Android لا يوفّر إذناً عاماً مستقلاً للتنزيل في الخلفية؛ سيستخدم التطبيق آلية النقل التي تناسب إصدار النظام.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDownloadConsent = false
+                    notice = "لم يبدأ التنزيل بعد؛ لم تُربط حتى الآن مصادر موثوقة ومكتملة للنص والتفسير والتلاوة، ولن ننشئ روابط أو ملفات غير متحقق منها."
+                }) { Text("موافقة والمتابعة") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDownloadConsent = false }) { Text("إلغاء") }
+            }
+        )
     }
 
     notice?.let { message ->
