@@ -120,17 +120,20 @@ def main() -> int:
     if not selected:
         raise SystemExit("No matching ayah-level Hafs recitations found.")
 
-    tasks = []
-    for reader, rec, template in selected:
-        remaining = args.limit or 6236
-        for surah, ayah_count in enumerate(SURAH_AYAH_COUNTS, start=1):
-            for ayah in range(1, ayah_count + 1):
+    total_per_recitation = args.limit or 6236
+    total_tasks = len(selected) * total_per_recitation
+
+    def iter_tasks():
+        for reader, rec, template in selected:
+            remaining = total_per_recitation
+            for surah, ayah_count in enumerate(SURAH_AYAH_COUNTS, start=1):
+                for ayah in range(1, ayah_count + 1):
+                    if remaining == 0:
+                        break
+                    yield (reader, rec, surah, ayah, render_url(template, surah, ayah))
+                    remaining -= 1
                 if remaining == 0:
                     break
-                tasks.append((reader, rec, surah, ayah, render_url(template, surah, ayah)))
-                remaining -= 1
-            if remaining == 0:
-                break
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -141,37 +144,46 @@ def main() -> int:
     completed = 0
 
     print(f"Readers: {len({r['id'] for r, _, _ in selected})}; recitations: {len(selected)}")
-    print(f"URLs to check: {len(tasks)}; workers: {args.workers}")
+    print(f"URLs to check: {total_tasks}; workers: {args.workers}")
     print("Audio bytes are not downloaded or stored; only HTTP metadata is checked.")
 
+    # Bound the number of in-flight futures to keep memory use predictable.
+    task_iter = iter(iter_tasks())
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
-        future_map = {
-            pool.submit(probe, url, args.timeout, args.retries):
-                (reader, rec, surah, ayah, url)
-            for reader, rec, surah, ayah, url in tasks
-        }
-        for future in concurrent.futures.as_completed(future_map):
-            reader, rec, surah, ayah, url = future_map[future]
+        while True:
+            batch = []
             try:
-                outcome = future.result()
-            except Exception as exc:  # Keep a failed row rather than losing coverage.
-                outcome = {"ok": False, "http_status": None, "error": repr(exc)}
-            row = {
-                "reader_id": reader.get("id"),
-                "reader_name": reader.get("name"),
-                "recitation_id": rec.get("recitationId"),
-                "style": rec.get("style"),
-                "surah": surah,
-                "ayah": ayah,
-                "url": url,
-                **outcome,
+                for _ in range(args.workers * 8):
+                    batch.append(next(task_iter))
+            except StopIteration:
+                pass
+            if not batch:
+                break
+            future_map = {
+                pool.submit(probe, url, args.timeout, args.retries):
+                    (reader, rec, surah, ayah, url)
+                for reader, rec, surah, ayah, url in batch
             }
-            with lock:
+            for future in concurrent.futures.as_completed(future_map):
+                reader, rec, surah, ayah, url = future_map[future]
+                try:
+                    outcome = future.result()
+                except Exception as exc:
+                    outcome = {"ok": False, "http_status": None, "error": repr(exc)}
+                row = {
+                    "reader_id": reader.get("id"),
+                    "reader_name": reader.get("name"),
+                    "recitation_id": rec.get("recitationId"),
+                    "style": rec.get("style"),
+                    "surah": surah,
+                    "ayah": ayah,
+                    "url": url,
+                    **outcome,
+                }
                 results.append(row)
                 completed += 1
-                if completed % 500 == 0 or completed == len(tasks):
-                    ok_count = sum(1 for item in results if item["ok"])
-                    print(f"Progress: {completed}/{len(tasks)} | reachable: {ok_count}")
+            ok_count = sum(1 for item in results if item["ok"])
+            print(f"Progress: {completed}/{total_tasks} | reachable: {ok_count}")
 
     results.sort(key=lambda x: (x["recitation_id"], x["surah"], x["ayah"]))
     with csv_path.open("w", newline="", encoding="utf-8-sig") as handle:
