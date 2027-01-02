@@ -179,7 +179,7 @@ fun OnlineFlowScreen(
 
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
         if (stage != OnlineStage.CONNECTION) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Spacer(Modifier.weight(1f))
             Text(
                 when (stage) {
@@ -192,6 +192,7 @@ fun OnlineFlowScreen(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
+        }
         }
 
         when (stage) {
@@ -299,6 +300,7 @@ fun OnlineFlowScreen(
             title = { Text("تنبيه") },
             text = { Text(message) }
         )
+    }
     }
 }
 
