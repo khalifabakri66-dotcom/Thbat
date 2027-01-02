@@ -53,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.quran.app.download.DownloadManagerScreen
 import com.quran.app.ui.theme.QuranTheme
 import com.quran.app.ui.downloads.DownloadsScreen
 
