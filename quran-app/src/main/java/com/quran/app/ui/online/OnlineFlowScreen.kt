@@ -304,7 +304,6 @@ fun OnlineFlowScreen(
             text = { Text(message) }
         )
     }
-    }
 }
 
 @Composable
