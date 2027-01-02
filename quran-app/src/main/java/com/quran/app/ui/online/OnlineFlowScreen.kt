@@ -76,12 +76,7 @@ private data class RiwayaOption(val id: String, val title: String, val narrator:
 private data class ReciterOption(val id: String, val name: String)
 
 private val riwayat = listOf(
-    RiwayaOption("hafs", "حفص عن عاصم", "حفص بن سليمان"),
-    RiwayaOption("shuba", "شعبة عن عاصم", "شعبة بن عياش"),
-    RiwayaOption("warsh", "ورش عن نافع", "ورش"),
-    RiwayaOption("qaloon", "قالون عن نافع", "قالون"),
-    RiwayaOption("duri_abu_amr", "الدوري عن أبي عمرو", "الدوري"),
-    RiwayaOption("susi", "السوسي عن أبي عمرو", "السوسي")
+    RiwayaOption("hafs", "حفص عن عاصم", "حفص بن سليمان")
 )
 
 private val reciters = listOf(
@@ -248,7 +243,6 @@ fun OnlineFlowScreen(
                 surah = selectedSurah.orEmpty(),
                 surahNumber = selectedSurahNumber,
                 riwaya = riwayat.first { it.id == selectedRiwaya }.title,
-                reciter = reciters.first { it.id == selectedReciter }.name,
                 showTafsir = showTafsir,
                 onToggleTafsir = { showTafsir = !showTafsir },
                 onDownload = { showDownloadConsent = true },
@@ -440,7 +434,7 @@ private fun SurahStep(
 private fun RiwayaStep(selected: String, onSelect: (String) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("اختر الرواية", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text("الرواية المفضلة أولاً، ويمكنك تغيير اختيارك في أي وقت من الإعدادات.",
+        Text("المتاح حالياً للنص المتصل هو حفص عن عاصم فقط. لن نعرض روايات أخرى قبل التحقق من نصوصها ومطابقتها.",
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         val orderedRiwayat = listOfNotNull(riwayat.firstOrNull { it.id == selected }) + riwayat.filterNot { it.id == selected }
     orderedRiwayat.forEachIndexed { index, option ->
@@ -470,7 +464,7 @@ private fun RiwayaStep(selected: String, onSelect: (String) -> Unit) {
 private fun ReciterStep(selected: String, onSelect: (String) -> Unit, onContinue: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("اختر القارئ", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text("اختر قارئاً مفضلاً. تُحفظ اختياراتك للمرات القادمة. لا تتاح العينة الصوتية أو التلاوة إلا بعد توثيق توافق القارئ مع الرواية ومصدر التسجيل.",
+        Text("يمكنك حفظ تفضيل القارئ، لكن هذا لا يعني أن تسجيله متاح حالياً. لن تتاح العينة أو التلاوة حتى نتحقق من تسجيل السورة كاملاً وتوافقه مع الرواية ومصدره.",
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         val orderedReciters = listOfNotNull(reciters.firstOrNull { it.id == selected }) + reciters.filterNot { it.id == selected }
     orderedReciters.forEach { reciter ->
@@ -504,7 +498,6 @@ private fun ReaderStep(
     surah: String,
     surahNumber: Int,
     riwaya: String,
-    reciter: String,
     showTafsir: Boolean,
     onToggleTafsir: () -> Unit,
     onDownload: () -> Unit,
@@ -548,7 +541,7 @@ private fun ReaderStep(
                     Text("تنزيل السورة")
                 }
             }
-            Text("$riwaya · $reciter", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+            Text(riwaya, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(modeTitle, style = MaterialTheme.typography.labelLarge)
