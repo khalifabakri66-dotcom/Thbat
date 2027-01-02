@@ -1,5 +1,6 @@
 package com.quran.app.ui.downloads
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -51,6 +52,7 @@ fun DownloadsScreen(modifier: Modifier = Modifier, viewModel: DownloadsViewModel
     val downloads by viewModel.downloads.collectAsStateWithLifecycle()
     var selectedTab by remember { mutableIntStateOf(0) }
     var managerOpen by remember { mutableStateOf(false) }
+    BackHandler(enabled = managerOpen) { managerOpen = false }
     val completed = downloads.filter { it.status == DownloadStatus.COMPLETED }
     val active = downloads.filter {
         it.status in setOf(DownloadStatus.QUEUED, DownloadStatus.DOWNLOADING,
