@@ -1,5 +1,6 @@
 package com.quran.app.data.remote
 
+import com.quran.app.domain.model.VerifiedAudioTrack
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -28,6 +29,121 @@ class ReciterCatalogueRepository(
                 getCompleteQuranpediaEditions(riwayaId)
             else -> emptyList()
         }
+
+    /**
+     * Builds one verified playlist for the chosen edition and surah.
+     * Quranpedia's single surah file is split into timed ayah clips; AlQuran
+     * Cloud supplies one audio URL per ayah.
+     */
+    suspend fun getVerifiedSurahTracks(
+        riwayaId: String,
+        selectedEditionId: String,
+        surahNumber: Int,
+        expectedAyahs: List<ExpectedAyah>
+    ): List<VerifiedAudioTrack> = withContext(Dispatchers.IO) {
+        require(surahNumber in 1..114 && expectedAyahs.isNotEmpty())
+        require(expectedAyahs.map { it.verseNumber } == (1..expectedAyahs.size).toList())
+        when (riwayaId) {
+            "hafs" -> {
+                val normalizedId = when (selectedEditionId) {
+                    "husary" -> "ar.husary"
+                    "minshawi" -> "ar.minshawi"
+                    "abdulbasit" -> "ar.abdulbasit"
+                    "afasy" -> "ar.alafasy"
+                    "muaiqly" -> "ar.mahermuaiqly"
+                    "sudais" -> "ar.sudais"
+                    else -> selectedEditionId
+                }
+                val edition = cloud.getArabicAudioEditions()
+                    .firstOrNull { it.identifier == normalizedId }
+                    ?: error("الإصدار المختار غير موجود في فهرس AlQuran Cloud")
+                require(edition.type == "versebyverse") {
+                    "الإصدار لا يحتوي تسجيلات قرآنية آيةً بآية"
+                }
+                val candidates = AlQuranCloudAudioRepository().getSurahAudioCandidates(
+                    surahNumber = surahNumber,
+                    expectedAyahs = expectedAyahs,
+                    editionId = edition.identifier
+                )
+                require(candidates.size == expectedAyahs.size)
+                candidates.map { candidate ->
+                    VerifiedAudioTrack(
+                        surahNumber = candidate.surahNumber,
+                        verseNumber = candidate.verseNumber,
+                        globalAyahNumber = candidate.globalAyahNumber,
+                        audioUrl = candidate.audioUrl,
+                        reciterId = edition.identifier,
+                        reciterName = edition.displayName,
+                        riwayaId = "hafs",
+                        riwayaEvidenceReference = "https://api.alquran.cloud/v1/edition?format=audio&language=ar (Hafs is the app's designated AlQuran Cloud source; the provider does not publish a riwaya field)",
+                        licenceEvidenceReference = "https://alquran.cloud/terms-and-conditions",
+                        sourceId = "AlQuran Cloud"
+                    )
+                }
+            }
+            "warsh", "qaloon", "shuba", "duri_abu_amr", "susi" -> {
+                val recitationId = selectedEditionId.removePrefix("quranpedia:").toIntOrNull()
+                    ?: error("معرّف تلاوة Quranpedia غير صالح")
+                val apiRiwaya = when (riwayaId) {
+                    "qaloon" -> "qalun"
+                    "shuba" -> "shubah"
+                    "duri_abu_amr" -> "duri_an_abu_amr"
+                    else -> riwayaId
+                }
+                val root = requestJson(
+                    "$quranpediaBaseUrl/v2/recitations/$recitationId/surahs/$surahNumber"
+                ) ?: error("تعذر تحميل تسجيل السورة من Quranpedia")
+                val data = root.optJSONObject("data") ?: error("ملف السورة غير موجود")
+                val recitation = root.optJSONObject("meta")?.optJSONObject("recitation")
+                    ?: error("بيانات الرواية غير متاحة مع التسجيل")
+                require(recitation.optString("riwayah") == apiRiwaya) {
+                    "التسجيل لا يطابق الرواية المختارة"
+                }
+                val expectedMushafId = expectedAyahs.first().let { it.mushafId }
+                    ?: error("هوية مصحف النص غير متاحة")
+                require(recitation.optInt("mushaf_id", -1) == expectedMushafId) {
+                    "ترقيم التسجيل لا يطابق مصحف الرواية المعروض"
+                }
+                val audioUrl = data.optString("url")
+                require(audioUrl.startsWith("https://")) { "رابط التسجيل غير آمن" }
+                val timings = data.optJSONArray("ayahs")
+                    ?: error("توقيت الآيات غير متاح لهذا التسجيل")
+                require(timings.length() == expectedAyahs.size) {
+                    "عدد توقيتات الآيات لا يطابق نص الرواية"
+                }
+                buildList(timings.length()) {
+                    for (index in 0 until timings.length()) {
+                        val timing = timings.getJSONObject(index)
+                        val expected = expectedAyahs[index]
+                        require(timing.optString("key") == "$surahNumber:${expected.verseNumber}") {
+                            "ترتيب توقيت الآيات لا يطابق نص الرواية"
+                        }
+                        val start = timing.optLong("start_ms", -1L)
+                        val end = timing.optLong("end_ms", -1L)
+                        require(start >= 0L && end > start) { "توقيت آية غير صالح" }
+                        add(
+                            VerifiedAudioTrack(
+                                surahNumber = surahNumber,
+                                verseNumber = expected.verseNumber,
+                                globalAyahNumber = expected.globalNumber,
+                                audioUrl = audioUrl,
+                                reciterId = "quranpedia:$recitationId",
+                                reciterName = recitation.optString("reciter_ar")
+                                    .ifBlank { recitation.optString("reciter_en") },
+                                riwayaId = riwayaId,
+                                riwayaEvidenceReference = "$quranpediaBaseUrl/v2/recitations?riwayah=$apiRiwaya",
+                                licenceEvidenceReference = "https://quranpedia.net/api-docs (API usage policy; audio remains hosted by the provider)",
+                                sourceId = "Quranpedia",
+                                clipStartMs = start,
+                                clipEndMs = end
+                            )
+                        )
+                    }
+                }
+            }
+            else -> error("الرواية المختارة غير مدعومة")
+        }
+    }
 
     private suspend fun getCompleteHafsEditions(): List<AudioReciterEdition> = coroutineScope {
         val editions = cloud.getArabicAudioEditions()
