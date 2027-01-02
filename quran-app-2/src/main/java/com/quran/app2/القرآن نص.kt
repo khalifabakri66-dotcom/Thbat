@@ -49,6 +49,9 @@ import java.net.URL
  */
 
 object QuranTextRepository {
+    /** إظهار نسبة مصدر النص ورابطه في شاشة معلومات التطبيق. */
+    const val TEXT_SOURCE_ATTRIBUTION =
+        "نص القرآن بالرسم العثماني: مشروع تنزيل Tanzil، الإصدار 1.1 — https://tanzil.net/"
     private const val PRIMARY_BASE = "https://api.alquran.cloud/v1"
     private const val BACKUP_QURAN_COM = "https://api.quran.com/api/v4"
     private const val BACKUP_AYAH_QURAN_BASE = "https://ayahquran.com/api/v1"
