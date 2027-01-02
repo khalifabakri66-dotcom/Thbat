@@ -252,7 +252,7 @@ private fun ReciterEditionCard(
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                 )
                 Text(
-                    edition.identifier,
+                    "${edition.sourceId} · ${edition.surahNumbers.size}/114 سورة",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
