@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.WifiOff
@@ -46,6 +47,8 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -53,6 +56,8 @@ private object QuranRoutes {
     const val HOME = "home"
     const val SETTINGS = "settings"
     const val ONLINE_CHECK = "online_check"
+    const val SURAH_SELECTION = "surah_selection"
+    const val QURAN_READING = "quran_reading/{surahNumber}"
 }
 
 @Composable
@@ -96,7 +101,8 @@ fun QuranNavigation(
         composable(QuranRoutes.HOME) {
             AppHomeScreen(
                 onOpenSettings = { navController.navigate(QuranRoutes.SETTINGS) { launchSingleTop = true } },
-                onOpenOnline = { navController.navigate(QuranRoutes.ONLINE_CHECK) { launchSingleTop = true } }
+                onOpenOnline = { navController.navigate(QuranRoutes.ONLINE_CHECK) { launchSingleTop = true } },
+                onOpenReading = { navController.navigate(QuranRoutes.SURAH_SELECTION) { launchSingleTop = true } }
             )
         }
         composable(QuranRoutes.SETTINGS) {
@@ -111,28 +117,45 @@ fun QuranNavigation(
         composable(QuranRoutes.ONLINE_CHECK) {
             OnlineConnectionScreen()
         }
+        composable(QuranRoutes.SURAH_SELECTION) {
+            SurahSelectionScreen(onSurahSelected = { number ->
+                navController.navigate("quran_reading/$number")
+            })
+        }
+        composable(
+            route = QuranRoutes.QURAN_READING,
+            arguments = listOf(navArgument("surahNumber") { type = NavType.IntType })
+        ) { entry ->
+            QuranReadingScreen(surahNumber = entry.arguments?.getInt("surahNumber") ?: 1)
+        }
     }
 }
 
 @Composable
-private fun AppHomeScreen(onOpenSettings: () -> Unit, onOpenOnline: () -> Unit) {
+private fun AppHomeScreen(onOpenSettings: () -> Unit, onOpenOnline: () -> Unit, onOpenReading: () -> Unit) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(
             Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(16.dp),
             contentAlignment = Alignment.TopCenter
         ) {
-            Row(
-                Modifier.fillMaxSize(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
-                verticalAlignment = Alignment.Top
-            ) {
-                HomeTile("من الإنترنت", onOpenOnline, MaterialTheme.colorScheme.primaryContainer,
-                    MaterialTheme.colorScheme.onPrimaryContainer) {
-                    Icon(Icons.Filled.Cloud, null, Modifier.size(34.dp))
-                }
-                HomeTile("الإعدادات", onOpenSettings, MaterialTheme.colorScheme.secondaryContainer,
-                    MaterialTheme.colorScheme.onSecondaryContainer) {
-                    Icon(Icons.Filled.Settings, null, Modifier.size(34.dp))
+            Column(Modifier.fillMaxSize()) {
+                Row(
+                    Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    HomeTile("قراءة", onOpenReading, MaterialTheme.colorScheme.primaryContainer,
+                        MaterialTheme.colorScheme.onPrimaryContainer) {
+                        Icon(Icons.Filled.MenuBook, null, Modifier.size(34.dp))
+                    }
+                    HomeTile("من الإنترنت", onOpenOnline, MaterialTheme.colorScheme.primaryContainer,
+                        MaterialTheme.colorScheme.onPrimaryContainer) {
+                        Icon(Icons.Filled.Cloud, null, Modifier.size(34.dp))
+                    }
+                    HomeTile("الإعدادات", onOpenSettings, MaterialTheme.colorScheme.secondaryContainer,
+                        MaterialTheme.colorScheme.onSecondaryContainer) {
+                        Icon(Icons.Filled.Settings, null, Modifier.size(34.dp))
+                    }
                 }
             }
         }
