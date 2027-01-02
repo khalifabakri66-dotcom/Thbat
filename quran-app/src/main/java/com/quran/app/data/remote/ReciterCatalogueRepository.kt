@@ -133,9 +133,8 @@ class ReciterCatalogueRepository(
                         val key = timing.optString("key")
                         val keySurah = key.substringBefore(":").toIntOrNull()
                         val verseNumber = key.substringAfter(":", "").toIntOrNull() ?: -1
-                        require(keySurah == surahNumber && verseNumber in 1..expectedAyahs.size &&
-                            true) {
-                            "ترتيب توقيت الآيات لا يطابق نص الرواية"
+                        require(keySurah == surahNumber && verseNumber in 1..expectedAyahs.size) {
+                            "مفتاح توقيت آية لا يطابق السورة أو الرواية"
                         }
                         val expected = expectedAyahs[verseNumber - 1]
                         val start = timing.optLong("start_ms", -1L)
