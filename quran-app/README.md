@@ -83,3 +83,17 @@ The app-wide default typeface is Noto Kufi Arabic, bundled from the Google Fonts
 The app uses the bundled Noto Kufi Arabic family through the Material 3 typography scale. Arabic sizes and line heights are tuned for legibility: display 32/44, 28/40, 24/36; headlines 24/36, 22/34, 20/32; titles 20/32, 18/28, 16/26; body 16/30, 14/26, 12/22; labels 14/24, 12/20, 11/18 (sp). Quran text content must use a dedicated verified Mushaf font/layout rather than treating the interface typeface as a Quran script font.
 
 Home action cards expand to use the available screen area. Press feedback uses a restrained scale/elevation response and the standard Compose indication. Destination and online-flow changes use short fade/slide transitions. Motion should remain brief, purposeful, and respect system animation settings as these are refined.
+
+
+## Reciter catalogue and complete-surah filtering
+
+The reciter catalogue is loaded by riwaya from separate providers:
+
+- Hafs 'an Asim: all Arabic audio editions exposed by AlQuran Cloud are inspected.
+- Shubah, Warsh, Qalun, al-Duri 'an Abi Amr, and al-Susi: Quranpedia reciter and recitation records are imported using the explicit riwaya filter.
+
+The selectable reciter list is fail-closed. A recitation appears only after all 114 surah recordings have been verified:
+- Quranpedia surah-file records must contain exactly surahs 1 through 114 and report `meta.total = 114`.
+- AlQuran Cloud does not publish a surah-coverage field, so every surah endpoint is checked against its expected ayah count and every ayah audio URL must be HTTPS. The per-surah ayah URLs are retained in the catalogue entry.
+
+The catalogue retains provider identifiers, names, riwaya, source, raw recitation metadata, and the audio URLs. Incomplete recitations are excluded from the selection list. The catalogue is fetched live when the reciter screen is opened; a persistent offline cache and integration of these new provider URLs into the playback/download pipeline remain separate follow-up work.
