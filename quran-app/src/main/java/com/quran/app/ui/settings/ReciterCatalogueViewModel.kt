@@ -66,7 +66,7 @@ class ReciterCatalogueViewModel(
                     it.copy(
                         editions = editions,
                         compatibleEditions = compatible,
-                        completeReciterCount = compatible.map { it.name }.distinct().size,
+                        completeReciterCount = compatible.map { it.displayName }.distinct().size,
                         isLoading = false,
                         error = null
                     )
