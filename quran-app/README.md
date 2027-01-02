@@ -90,7 +90,7 @@ Home action cards expand to use the available screen area. Press feedback uses a
 The reciter catalogue is loaded by riwaya from separate providers:
 
 - Hafs 'an Asim: all Arabic audio editions exposed by AlQuran Cloud are inspected.
-- Shubah, Warsh, Qalun, al-Duri 'an Abi Amr, and al-Susi: Quranpedia reciter and recitation records are imported using the explicit riwaya filter.
+- Shubah, Warsh, Qalun, al-Duri 'an Abi Amr, and al-Susi: Quranpedia reciter and recitation records are imported using the explicit riwaya filter; the audio files are hosted by MP3Quran.net.
 
 The selectable reciter list is fail-closed. A recitation appears only after all 114 surah recordings have been verified:
 - Quranpedia surah-file records must contain exactly surahs 1 through 114, report `meta.total = 114`, match the selected mushaf ID, and provide valid ordered timing coverage for every ayah in every surah.
