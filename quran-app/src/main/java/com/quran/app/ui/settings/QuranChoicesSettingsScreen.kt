@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.quran.app.QuranApplication
 import com.quran.app.data.preferences.QuranUserPreferences
 import com.quran.app.data.preferences.UserPreferencesRepository
+import com.quran.app.data.remote.AudioReciterEdition
 import kotlinx.coroutines.launch
 
 private val riwayaChoices = listOf(
