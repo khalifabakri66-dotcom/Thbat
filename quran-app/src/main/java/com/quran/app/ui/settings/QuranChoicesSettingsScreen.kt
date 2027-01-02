@@ -260,7 +260,17 @@ private fun ReciterEditionCard(
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                 )
                 Text(
-                    "${edition.sourceId} · ${edition.surahNumbers.size}/114 سورة",
+                    listOfNotNull(
+                        edition.recitationStyle?.let { style ->
+                            when (style) {
+                                "murattal" -> "مرتل"
+                                "mujawwad" -> "مجود"
+                                "muallim" -> "معلّم"
+                                else -> style
+                            }
+                        },
+                        "${edition.sourceId} · ${edition.surahNumbers.size}/114 سورة"
+                    ).joinToString(" · "),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
