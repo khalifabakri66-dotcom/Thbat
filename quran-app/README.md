@@ -76,3 +76,10 @@ on Android 14+).
 ## Typography
 
 The app-wide default typeface is Noto Kufi Arabic, bundled from the Google Fonts repository under the SIL Open Font License 1.1. The license is included at `src/main/assets/fonts/OFL.txt`.
+
+
+## Interface typography and motion
+
+The app uses the bundled Noto Kufi Arabic family through the Material 3 typography scale. Arabic sizes and line heights are tuned for legibility: display 32/44, 28/40, 24/36; headlines 24/36, 22/34, 20/32; titles 20/32, 18/28, 16/26; body 16/30, 14/26, 12/22; labels 14/24, 12/20, 11/18 (sp). Quran text content must use a dedicated verified Mushaf font/layout rather than treating the interface typeface as a Quran script font.
+
+Home action cards expand to use the available screen area. Press feedback uses a restrained scale/elevation response and the standard Compose indication. Destination and online-flow changes use short fade/slide transitions. Motion should remain brief, purposeful, and respect system animation settings as these are refined.
