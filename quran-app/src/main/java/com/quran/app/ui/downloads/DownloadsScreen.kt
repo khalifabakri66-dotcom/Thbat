@@ -16,9 +16,14 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -29,30 +34,66 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.quran.app.domain.model.AppDownload
 import com.quran.app.domain.model.DownloadStatus
 
+private enum class PhoneLibraryTab(val label: String) {
+    AVAILABLE("المكتمل"),
+    DOWNLOADING("قيد التنزيل"),
+    NOT_DOWNLOADED("غير المنزّل")
+}
+
 @Composable
 fun DownloadsScreen(modifier: Modifier = Modifier, viewModel: DownloadsViewModel = viewModel()) {
     val downloads by viewModel.downloads.collectAsStateWithLifecycle()
-    Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    var selectedTab by remember { mutableIntStateOf(0) }
+    val tab = PhoneLibraryTab.entries[selectedTab]
+    val completed = downloads.filter { it.status == DownloadStatus.COMPLETED }
+    val active = downloads.filter {
+        it.status in setOf(DownloadStatus.QUEUED, DownloadStatus.DOWNLOADING,
+            DownloadStatus.PAUSED, DownloadStatus.VERIFYING)
+    }
+    val notReady = downloads.filter {
+        it.status in setOf(DownloadStatus.FAILED, DownloadStatus.CANCELLED)
+    }
+    val visible = when (tab) {
+        PhoneLibraryTab.AVAILABLE -> completed
+        PhoneLibraryTab.DOWNLOADING -> active
+        PhoneLibraryTab.NOT_DOWNLOADED -> notReady
+    }
+
+    Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("مدير التنزيلات", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text("تنزيلات التطبيق محفوظة في مساحة خاصة، ويمكن متابعة حالتها وإدارتها من هنا.",
+                Text("مكتبة الهاتف", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text("المحتوى المكتمل يعمل من الهاتف دون اتصال. يمكنك متابعة التنزيلات وإدارة الملفات المحلية من هنا.",
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("${downloads.count { it.status == DownloadStatus.COMPLETED }} ملف مكتمل · ${downloads.count { it.status == DownloadStatus.DOWNLOADING }} قيد التنزيل",
+                Text("${completed.size} مكتمل · ${active.size} قيد التنزيل · ${notReady.size} لم يكتمل",
                     style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             }
         }
-        if (downloads.isEmpty()) {
+        TabRow(selectedTabIndex = selectedTab) {
+            PhoneLibraryTab.entries.forEachIndexed { index, item ->
+                Tab(selected = selectedTab == index, onClick = { selectedTab = index },
+                    text = { Text(item.label) })
+            }
+        }
+        if (visible.isEmpty()) {
             Spacer(Modifier.weight(1f))
-            Text("لا توجد تنزيلات حتى الآن", modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text("ستظهر هنا حزم المصحف والتفسير والتلاوات بعد اختيار محتوى موثّق من صفحة «من الإنترنت».",
-                modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val message = when (tab) {
+                PhoneLibraryTab.AVAILABLE -> "لا توجد حزم مكتملة على الهاتف حتى الآن."
+                PhoneLibraryTab.DOWNLOADING -> "لا توجد تنزيلات جارية حالياً."
+                PhoneLibraryTab.NOT_DOWNLOADED ->
+                    "لا توجد عناصر فاشلة أو ملغاة في سجل التنزيلات. كتالوج السور ومصادر المحتوى الموثّقة لم يُربطا بعد؛ لذلك لن نعرض سوراً أو روابط تنزيل غير متحقّق منها."
+            }
+            Text(message, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            if (tab == PhoneLibraryTab.NOT_DOWNLOADED) {
+                Text("ستظهر هنا العناصر غير المتاحة محلياً بعد ربط كتالوج موثوق للنص والتفسير والتلاوات.",
+                    modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             Spacer(Modifier.weight(1f))
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(downloads, key = { it.id }) { item ->
+                items(visible, key = { it.id }) { item ->
                     DownloadRow(item,
                         onPause = { viewModel.pause(item.id) },
                         onResume = { viewModel.resume(item.id) },
@@ -83,9 +124,8 @@ private fun DownloadRow(
                 Text(if (item.expectedBytes > 0) "${formatBytes(item.downloadedBytes)} / ${formatBytes(item.expectedBytes)}"
                     else formatBytes(item.downloadedBytes), style = MaterialTheme.typography.labelSmall)
             }
-            if (item.status == DownloadStatus.DOWNLOADING || item.status == DownloadStatus.VERIFYING) {
-                LinearProgressIndicator(progress = { item.progress }, modifier = Modifier.fillMaxWidth())
-            } else if (item.status == DownloadStatus.QUEUED || item.status == DownloadStatus.PAUSED || item.status == DownloadStatus.FAILED) {
+            if (item.status in setOf(DownloadStatus.DOWNLOADING, DownloadStatus.VERIFYING,
+                    DownloadStatus.QUEUED, DownloadStatus.PAUSED, DownloadStatus.FAILED)) {
                 LinearProgressIndicator(progress = { item.progress }, modifier = Modifier.fillMaxWidth())
             }
             item.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
@@ -94,26 +134,23 @@ private fun DownloadRow(
                     DownloadStatus.DOWNLOADING -> OutlinedButton(onClick = onPause) { Text("إيقاف مؤقت") }
                     DownloadStatus.PAUSED -> Button(onClick = onResume) { Text("استئناف") }
                     DownloadStatus.FAILED, DownloadStatus.CANCELLED -> Button(onClick = onRetry) { Text("إعادة المحاولة") }
-                    DownloadStatus.COMPLETED -> OutlinedButton(onClick = onRemove) { Text("حذف الملف") }
-                    else -> OutlinedButton(onClick = onCancel) { Text("إلغاء") }
+                    DownloadStatus.COMPLETED -> OutlinedButton(onClick = onRemove) { Text("حذف من الهاتف") }
+                    DownloadStatus.QUEUED, DownloadStatus.VERIFYING -> OutlinedButton(onClick = onCancel) { Text("إلغاء") }
                 }
                 if (item.status != DownloadStatus.COMPLETED && item.status != DownloadStatus.CANCELLED) {
                     OutlinedButton(onClick = onCancel) { Text("إلغاء") }
-                }
-                if (item.status == DownloadStatus.CANCELLED) {
-                    OutlinedButton(onClick = onRemove) { Text("إزالة") }
                 }
             }
         }
     }
 }
 
-private fun statusLabel(status: DownloadStatus) = when (status) {
+private fun statusLabel(status: DownloadStatus): String = when (status) {
     DownloadStatus.QUEUED -> "في قائمة الانتظار"
     DownloadStatus.DOWNLOADING -> "جارٍ التنزيل"
     DownloadStatus.PAUSED -> "متوقف مؤقتاً"
-    DownloadStatus.VERIFYING -> "جارٍ التحقق من سلامة الملف"
-    DownloadStatus.COMPLETED -> "مكتمل وتم التحقق"
+    DownloadStatus.VERIFYING -> "جارٍ التحقق من الملف"
+    DownloadStatus.COMPLETED -> "متاح دون إنترنت"
     DownloadStatus.FAILED -> "فشل التنزيل"
     DownloadStatus.CANCELLED -> "أُلغي"
 }
