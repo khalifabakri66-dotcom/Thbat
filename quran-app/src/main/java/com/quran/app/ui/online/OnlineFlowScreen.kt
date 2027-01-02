@@ -274,7 +274,7 @@ private fun StatusLine(label: String, value: String) {
 private fun inspectNetwork(context: Context): NetworkCheck {
     val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
     val active = manager.activeNetwork
-    val capabilities = active?.let(manager::getNetworkCapabilities)
+    val capabilities = active?.let { manager.getNetworkCapabilities(it) }
     val connected = capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
     val validated = capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
     val bandwidth = capabilities?.linkDownstreamBandwidthKbps ?: 0
@@ -381,7 +381,7 @@ private fun RiwayaStep(selected: String, onSelect: (String) -> Unit) {
 private fun ReciterStep(selected: String, onSelect: (String) -> Unit, onContinue: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("اختر القارئ", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text("اختر قارئاً مفضلاً. تُحفظ اختياراتك للمرات القادمة.",
+        Text("اختر قارئاً مفضلاً. تُحفظ اختياراتك للمرات القادمة. لا تتاح العينة الصوتية أو التلاوة إلا بعد توثيق توافق القارئ مع الرواية ومصدر التسجيل.",
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         val orderedReciters = listOfNotNull(reciters.firstOrNull { it.id == selected }) + reciters.filterNot { it.id == selected }
     orderedReciters.forEach { reciter ->
