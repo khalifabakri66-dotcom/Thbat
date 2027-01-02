@@ -16,7 +16,9 @@ data class QuranUserPreferences(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val interfaceLanguage: String = "ar",
     val showTafsirByDefault: Boolean = true,
-    val showMediaNotification: Boolean = true
+    val showMediaNotification: Boolean = true,
+    val preferredRiwaya: String = "hafs",
+    val preferredReciter: String = "husary"
 )
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
@@ -31,7 +33,9 @@ class UserPreferencesRepository(context: Context) {
             } ?: ThemeMode.SYSTEM,
             interfaceLanguage = values[Keys.LANGUAGE] ?: "ar",
             showTafsirByDefault = values[Keys.SHOW_TAFSIR] ?: true,
-            showMediaNotification = values[Keys.SHOW_MEDIA_NOTIFICATION] ?: true
+            showMediaNotification = values[Keys.SHOW_MEDIA_NOTIFICATION] ?: true,
+            preferredRiwaya = values[Keys.PREFERRED_RIWAYA] ?: "hafs",
+            preferredReciter = values[Keys.PREFERRED_RECITER] ?: "husary"
         )
     }
 
@@ -51,10 +55,20 @@ class UserPreferencesRepository(context: Context) {
         dataStore.edit { it[Keys.SHOW_MEDIA_NOTIFICATION] = value }
     }
 
+    suspend fun setPreferredRiwaya(value: String) {
+        dataStore.edit { it[Keys.PREFERRED_RIWAYA] = value }
+    }
+
+    suspend fun setPreferredReciter(value: String) {
+        dataStore.edit { it[Keys.PREFERRED_RECITER] = value }
+    }
+
     private object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val LANGUAGE = stringPreferencesKey("interface_language")
         val SHOW_TAFSIR = booleanPreferencesKey("show_tafsir_by_default")
         val SHOW_MEDIA_NOTIFICATION = booleanPreferencesKey("show_media_notification")
+        val PREFERRED_RIWAYA = stringPreferencesKey("preferred_riwaya")
+        val PREFERRED_RECITER = stringPreferencesKey("preferred_reciter")
     }
 }
