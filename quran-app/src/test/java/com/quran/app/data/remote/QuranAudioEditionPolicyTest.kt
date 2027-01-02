@@ -33,6 +33,21 @@ class QuranAudioEditionPolicyTest {
     }
 
     @Test
+    fun compatibleEditionFilteringPreservesProviderOrder() {
+        val providerOrder = listOf(
+            AudioReciterEdition("ar.sudais", "السديس", "Sudais", "ar", "versebyverse"),
+            AudioReciterEdition("ar.unknown", "قارئ غير مدرج", "Unknown", "ar", "versebyverse"),
+            AudioReciterEdition("ar.husary", "الحصري", "Husary", "ar", "versebyverse")
+        )
+        assertEquals(
+            listOf("ar.sudais", "ar.husary"),
+            QuranAudioEditionPolicy.compatibleEditions(providerOrder, "hafs").map { it.identifier }
+        )
+        assertEquals(emptyList<AudioReciterEdition>(),
+            QuranAudioEditionPolicy.compatibleEditions(providerOrder, "warsh"))
+    }
+
+    @Test
     fun refusesUnknownRecitersAndUnsupportedRiwayat() {
         assertNull(QuranAudioEditionPolicy.editionIdFor("unknown", "hafs"))
         assertNull(QuranAudioEditionPolicy.editionIdFor("husary", "warsh"))
