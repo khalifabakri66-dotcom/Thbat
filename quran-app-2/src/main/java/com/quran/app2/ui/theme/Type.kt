@@ -9,7 +9,7 @@ import com.quran.app2.R
 
 /**
  * عائلة Noto Kufi Arabic المتغيرة.
- * نحدد محور wght صراحة لكل وزن حتى يستخدم Compose المحور الحقيقي داخل ملف الخط.
+ * نربط كل مورد بالوزن الصحيح؛ ويضبط Compose محور wght تلقائياً من FontWeight.
  * ملف الخط متغير ويدعم الأوزان من 100 إلى 900.
  */
 val QuranFontFamily = FontFamily(
