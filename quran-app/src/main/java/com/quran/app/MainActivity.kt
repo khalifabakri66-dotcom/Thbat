@@ -419,7 +419,12 @@ private fun QuranApp() {
             },
             label = "app-destination-transition"
         ) { target ->
-            saveableStateHolder.SaveableStateProvider(target.name) {
+            val destinationStateKey = if (target == Destination.ONLINE_FLOW) {
+                "${target.name}-${userPreferences.preferredRiwaya}"
+            } else {
+                target.name
+            }
+            saveableStateHolder.SaveableStateProvider(destinationStateKey) {
                 when (target) {
                     Destination.HOME -> HomeScreen(
                         Modifier.padding(padding),
