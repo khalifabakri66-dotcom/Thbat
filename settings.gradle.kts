@@ -17,3 +17,4 @@ dependencyResolutionManagement {
 rootProject.name = "Thabat"
 include(":app")
 include(":quran-app")
+include(":quran-app-2")
