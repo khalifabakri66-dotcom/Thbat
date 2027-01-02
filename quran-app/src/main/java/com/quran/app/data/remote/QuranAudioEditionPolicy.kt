@@ -44,6 +44,20 @@ object QuranAudioEditionPolicy {
     fun reciterNameFor(reciterId: String): String? =
         entries.firstOrNull { it.reciterId == reciterId || it.editionId == reciterId }?.reciterName
 
+    /**
+     * Only editions with an explicit app-side compatibility record are shown
+     * for a riwaya. AlQuran Cloud's edition endpoint does not publish riwaya
+     * metadata, so unknown editions must never be inferred compatible.
+     */
+    fun supportedEditionIdsFor(riwayaId: String): Set<String> =
+        when (riwayaId) {
+            "hafs" -> entries.mapTo(linkedSetOf()) { it.editionId }
+            else -> emptySet()
+        }
+
+    fun isEditionSupported(editionId: String, riwayaId: String): Boolean =
+        editionId in supportedEditionIdsFor(riwayaId)
+
     fun toVerifiedTracks(
         candidates: List<AudioTrackCandidate>,
         reciterId: String,
