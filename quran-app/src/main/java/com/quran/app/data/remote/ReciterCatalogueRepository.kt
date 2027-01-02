@@ -117,7 +117,7 @@ class ReciterCatalogueRepository(
                         val timing = timings.getJSONObject(index)
                         val key = timing.optString("key")
                         val keySurah = key.substringBefore(":").toIntOrNull()
-                        val verseNumber = key.substringAfter(":", "").toIntOrNull()
+                        val verseNumber = key.substringAfter(":", "").toIntOrNull() ?: -1
                         require(keySurah == surahNumber && verseNumber in 1..expectedAyahs.size &&
                             verseNumber >= previousVerse) {
                             "ترتيب توقيت الآيات لا يطابق نص الرواية"
