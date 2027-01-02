@@ -7,6 +7,7 @@ import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.PlaybackException
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * Only pass MediaItems whose audio source and riwaya/reciter compatibility have
  * already been verified by the content layer.
  */
+@UnstableApi
 class QuranPlaybackController(context: Context) : Player.Listener, AutoCloseable {
     private val appContext = context.applicationContext
     private val _state = MutableStateFlow(PlaybackSnapshot())
