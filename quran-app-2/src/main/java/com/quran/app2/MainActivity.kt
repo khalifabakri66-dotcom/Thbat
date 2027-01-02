@@ -52,7 +52,7 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         setContent {
-            QuranAppTheme
+            QuranAppTheme {
                 var showIntro by remember { mutableStateOf(true) }
                 var minimumIntroElapsed by remember { mutableStateOf(false) }
                 var notificationPermissionFinished by remember { mutableStateOf(false) }
