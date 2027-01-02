@@ -2,9 +2,9 @@ package com.quran.app.playback
 
 import android.app.PendingIntent
 import android.content.Intent
-import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.DefaultMediaNotificationProvider
@@ -17,7 +17,7 @@ import com.quran.app.R
  * Owns the single Quran playback engine independently from Activity and Compose lifecycles.
  * Media3 owns notification actions and synchronizes them with this real playback session.
  */
-@OptIn(UnstableApi::class)
+@kotlin.OptIn(UnstableApi::class)
 class QuranPlaybackService : MediaSessionService() {
     private var player: ExoPlayer? = null
     private var mediaSession: MediaSession? = null
@@ -54,6 +54,25 @@ class QuranPlaybackService : MediaSessionService() {
 
         mediaSession = MediaSession.Builder(this, exoPlayer)
             .setSessionActivity(sessionActivity)
+            .setCallback(object : MediaSession.Callback {
+                override fun onConnect(
+                    session: MediaSession,
+                    controller: MediaSession.ControllerInfo
+                ): MediaSession.ConnectionResult {
+                    val defaults = MediaSession.ConnectionResult
+                        .AcceptedResultBuilder(session, controller)
+                        .build()
+                    val notificationCommands = defaults.availablePlayerCommands
+                        .buildUpon()
+                        .remove(Player.COMMAND_SEEK_TO_NEXT)
+                        .remove(Player.COMMAND_SEEK_TO_PREVIOUS)
+                        .build()
+                    return MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
+                        .setAvailableSessionCommands(defaults.availableSessionCommands)
+                        .setAvailablePlayerCommands(notificationCommands)
+                        .build()
+                }
+            })
             .build()
     }
 
