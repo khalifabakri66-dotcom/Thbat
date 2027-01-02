@@ -1,9 +1,16 @@
 package com.quran.app
 
 import android.os.Bundle
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -49,6 +56,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.CompositionLocalProvider
@@ -69,6 +77,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
+import kotlinx.coroutines.delay
 import com.quran.app.data.preferences.QuranUserPreferences
 import com.quran.app.data.preferences.ThemeMode
 import com.quran.app.playback.QuranMiniPlayer
@@ -82,6 +92,7 @@ import com.quran.app.ui.theme.QuranTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
@@ -95,8 +106,157 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.DARK -> true
             }
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                QuranTheme(darkTheme = darkTheme) { QuranApp() }
+                QuranTheme(darkTheme = darkTheme) {
+                    StartupGate()
+                }
             }
+        }
+    }
+}
+
+
+@Composable
+private fun StartupGate() {
+    val context = LocalContext.current
+    val startupPreferences = remember(context) {
+        context.getSharedPreferences("startup_permissions", android.content.Context.MODE_PRIVATE)
+    }
+    var splashFinished by rememberSaveable { mutableStateOf(false) }
+    var permissionFlowFinished by rememberSaveable {
+        mutableStateOf(
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                startupPreferences.getBoolean("notification_prompt_completed", false) ||
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) == PackageManager.PERMISSION_GRANTED
+        )
+    }
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) {
+        startupPreferences.edit()
+            .putBoolean("notification_prompt_completed", true)
+            .apply()
+        permissionFlowFinished = true
+    }
+
+    LaunchedEffect(Unit) {
+        delay(STARTUP_SPLASH_DURATION_MS)
+        splashFinished = true
+    }
+
+    when {
+        !splashFinished -> QuranStartupSplash()
+        !permissionFlowFinished -> NotificationPermissionIntro(
+            onRequestPermission = {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    startupPreferences.edit()
+                        .putBoolean("notification_prompt_completed", true)
+                        .apply()
+                    permissionFlowFinished = true
+                }
+            },
+            onContinueWithout = {
+                startupPreferences.edit()
+                    .putBoolean("notification_prompt_completed", true)
+                    .apply()
+                permissionFlowFinished = true
+            }
+        )
+        else -> QuranApp()
+    }
+}
+
+private const val STARTUP_SPLASH_DURATION_MS = 3_000L
+
+@Composable
+private fun QuranStartupSplash() {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(androidx.compose.ui.graphics.Color(0xFF102C25))
+            .padding(horizontal = 28.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Image(
+                painter = painterResource(R.drawable.quran_launcher_foreground),
+                contentDescription = "مصحف مفتوح داخل محراب",
+                modifier = Modifier.size(124.dp)
+            )
+            Spacer(Modifier.height(26.dp))
+            Text(
+                text = "القرآن الكريم",
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
+                color = androidx.compose.ui.graphics.Color(0xFFE4C47A)
+            )
+            Spacer(Modifier.height(26.dp))
+            Text(
+                text = "وَمَا فَرَّطْنَا فِي الْكِتَابِ مِن شَيْءٍ",
+                style = MaterialTheme.typography.headlineSmall,
+                color = androidx.compose.ui.graphics.Color(0xFFFFF9E9),
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "سورة الأنعام · الآية ٣٨",
+                style = MaterialTheme.typography.bodyMedium,
+                color = androidx.compose.ui.graphics.Color(0xFFE4C47A)
+            )
+        }
+    }
+}
+
+@Composable
+private fun NotificationPermissionIntro(
+    onRequestPermission: () -> Unit,
+    onContinueWithout: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = 28.dp, vertical = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Image(
+            painter = painterResource(R.drawable.quran_launcher_foreground),
+            contentDescription = null,
+            modifier = Modifier.size(76.dp)
+        )
+        Spacer(Modifier.height(22.dp))
+        Text(
+            text = "إذن الإشعارات",
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(Modifier.height(12.dp))
+        Text(
+            text = "نحتاج هذا الإذن لعرض تقدم تنزيل السور والتنبيه بحالة التلاوة عند تشغيلها خارج التطبيق. يمكنك المتابعة دون الإذن، مع عدم ظهور هذه الإشعارات.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(28.dp))
+        androidx.compose.material3.Button(
+            onClick = onRequestPermission,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("السماح بالإشعارات")
+        }
+        androidx.compose.material3.TextButton(
+            onClick = onContinueWithout,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("المتابعة دون تفعيلها")
         }
     }
 }

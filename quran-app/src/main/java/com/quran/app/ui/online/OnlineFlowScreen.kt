@@ -201,7 +201,6 @@ fun OnlineFlowScreen(
     var selectedReciter by remember(savedPreferences.preferredReciter) { mutableStateOf(savedPreferences.preferredReciter) }
     var showTafsir by remember(savedPreferences.showTafsirByDefault) { mutableStateOf(savedPreferences.showTafsirByDefault) }
     var notice by remember { mutableStateOf<String?>(null) }
-    var showDownloadConsent by remember { mutableStateOf(false) }
 
     val handleFlowBack: () -> Unit = {
         when (stage) {
@@ -321,29 +320,12 @@ fun OnlineFlowScreen(
                     ?: QuranAudioEditionPolicy.reciterNameFor(selectedReciter) ?: selectedReciter,
                 showTafsir = showTafsir,
                 onToggleTafsir = { showTafsir = !showTafsir },
-                onDownload = { showDownloadConsent = true },
+                onDownload = { },
                 onShare = { notice = "ستتاح مشاركة الآيات كصورة بعد ربط نص قرآني موثّق وعرضه في الشاشة." },
                 playbackController = playbackController
             )
         }
         }
-    }
-
-    if (showDownloadConsent) {
-        AlertDialog(
-            onDismissRequest = { showDownloadConsent = false },
-            title = { Text("تنزيل السورة") },
-            text = { Text("التفسير الميسّر مرتبط الآن بمصدر AlQuran Cloud (ar.muyassar)، ويُحفظ محلياً بعد التحقق من اكتمال آيات السورة. أمّا تنزيل السورة الكامل الذي يجمع النص والتفسير والتلاوة في عملية واحدة فلم يُفعّل بعد. لا يطلب التطبيق إذناً عاماً غير موجود للتنزيل في الخلفية.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    showDownloadConsent = false
-                    notice = "تم ربط التفسير الميسّر وحفظه محلياً بعد جلبه والتحقق من ترقيمه. لكن عملية تنزيل السورة الكاملة التي تجمع النص والتفسير والتلاوة لم تُفعّل بعد."
-                }) { Text("موافقة والمتابعة") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDownloadConsent = false }) { Text("إلغاء") }
-            }
-        )
     }
 
     notice?.let { message ->
