@@ -77,6 +77,10 @@ class AppDownloadWorker(appContext: Context, params: WorkerParameters) : Corouti
                 expectedBytes = target.length(), localPath = target.absolutePath, error = null) }
             Result.success()
         } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (e: java.io.IOException) {
+            registry.update(id) { it.copy(status = DownloadStatus.QUEUED, error = "انقطع الاتصال؛ ستتم إعادة المحاولة تلقائياً") }
+            Result.retry()
+        }
         catch (e: Exception) {
             registry.update(id) { it.copy(status = DownloadStatus.FAILED, error = e.message ?: "تعذر إكمال التنزيل") }
             Result.failure(workDataOf("error" to (e.message ?: "download_failed")))
