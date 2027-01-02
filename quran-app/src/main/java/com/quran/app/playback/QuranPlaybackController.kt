@@ -7,6 +7,7 @@ import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
+import androidx.media3.common.PlaybackException
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
@@ -31,6 +32,8 @@ class QuranPlaybackController(context: Context) : Player.Listener, AutoCloseable
     private var controller: MediaController? = null
     @Volatile
     private var pendingPlaylist: List<MediaItem>? = null
+    @Volatile
+    private var lastPlaybackError: String? = null
 
     init {
         val token = SessionToken(
@@ -74,6 +77,7 @@ class QuranPlaybackController(context: Context) : Player.Listener, AutoCloseable
         require(tracks.map { it.verseNumber } == (1..tracks.size).toList())
         require(tracks.map { it.globalAyahNumber }.zipWithNext().all { (a, b) -> b == a + 1 })
         require(tracks.all { it.reciterId == first.reciterId && it.riwayaId == first.riwayaId })
+        lastPlaybackError = null
         val items = tracks.map { track ->
             val extras = Bundle().apply {
                 putInt("quran.surah_number", track.surahNumber)
@@ -139,6 +143,11 @@ class QuranPlaybackController(context: Context) : Player.Listener, AutoCloseable
         publish(player)
     }
 
+    override fun onPlayerError(error: PlaybackException) {
+        lastPlaybackError = error.message ?: "تعذر تشغيل المقطع الصوتي"
+        publish(controller ?: return)
+    }
+
     private fun publish(player: Player) {
         val metadata = player.mediaMetadata
         val duration = player.duration.takeIf { it >= 0L } ?: 0L
@@ -154,7 +163,8 @@ class QuranPlaybackController(context: Context) : Player.Listener, AutoCloseable
             playbackState = player.playbackState,
             currentSurahNumber = player.currentMediaItem?.mediaMetadata?.extras?.getInt("quran.surah_number") ?: 0,
             currentVerseNumber = player.currentMediaItem?.mediaMetadata?.extras?.getInt("quran.verse_number") ?: 0,
-            currentGlobalAyahNumber = player.currentMediaItem?.mediaMetadata?.extras?.getInt("quran.global_ayah_number") ?: 0
+            currentGlobalAyahNumber = player.currentMediaItem?.mediaMetadata?.extras?.getInt("quran.global_ayah_number") ?: 0,
+            errorMessage = lastPlaybackError.orEmpty()
         )
     }
 
@@ -179,5 +189,6 @@ data class PlaybackSnapshot(
     val playbackState: Int = Player.STATE_IDLE,
     val currentSurahNumber: Int = 0,
     val currentVerseNumber: Int = 0,
-    val currentGlobalAyahNumber: Int = 0
+    val currentGlobalAyahNumber: Int = 0,
+    val errorMessage: String = ""
 )
