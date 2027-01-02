@@ -58,6 +58,447 @@
       "discoverySource": "IQRO / Quran Foundation",
       "reportedSurahCount": 114,
       "verificationStatus": "candidate_pending_live_url_and_riwayah_verification"
+    },
+    {
+      "id": "abdulbasit_abdulsamad",
+      "name": "عبد الباسط عبد الصمد",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
+      "reportedSurahCount": null,
+      "sourceUrl": null,
+      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+    },
+    {
+      "id": "abdurrahman_as_sudais",
+      "name": "عبد الرحمن السديس",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
+      "reportedSurahCount": null,
+      "sourceUrl": null,
+      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+    },
+    {
+      "id": "saud_ash_shuraim",
+      "name": "سعود الشريم",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
+      "reportedSurahCount": null,
+      "sourceUrl": null,
+      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+    },
+    {
+      "id": "maher_al_muaiqly",
+      "name": "ماهر المعيقلي",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
+      "reportedSurahCount": null,
+      "sourceUrl": null,
+      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+    },
+    {
+      "id": "yasser_ad_dosari",
+      "name": "ياسر الدوسري",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
+      "reportedSurahCount": null,
+      "sourceUrl": null,
+      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+    },
+    {
+      "id": "ahmed_al_ajmi",
+      "name": "أحمد بن علي العجمي",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
+      "reportedSurahCount": null,
+      "sourceUrl": null,
+      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+    },
+    {
+      "id": "mustafa_ismail",
+      "name": "مصطفى إسماعيل",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
+      "reportedSurahCount": null,
+      "sourceUrl": null,
+      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+    },
+    {
+      "id": "ali_al_hudhaify",
+      "name": "علي الحذيفي",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
+      "reportedSurahCount": null,
+      "sourceUrl": null,
+      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+    },
+    {
+      "id": "abdullah_awad_al_juhany",
+      "name": "عبد الله عواد الجهني",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
+      "reportedSurahCount": null,
+      "sourceUrl": null,
+      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+    },
+    {
+      "id": "abu_bakr_ash_shatri",
+      "name": "أبو بكر الشاطري",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
+      "reportedSurahCount": null,
+      "sourceUrl": null,
+      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+    },
+    {
+      "id": "khalid_al_jalil",
+      "name": "خالد الجليل",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
+      "reportedSurahCount": null,
+      "sourceUrl": null,
+      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+    },
+    {
+      "id": "salah_al_budair",
+      "name": "صلاح البدير",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
+      "reportedSurahCount": null,
+      "sourceUrl": null,
+      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+    },
+    {
+      "id": "ali_jaber",
+      "name": "علي جابر",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
+      "reportedSurahCount": null,
+      "sourceUrl": null,
+      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+    },
+    {
+      "id": "nasser_al_qatami",
+      "name": "ناصر القطامي",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
+      "reportedSurahCount": null,
+      "sourceUrl": null,
+      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+    },
+    {
+      "id": "muhammad_ayub",
+      "name": "محمد أيوب",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
+      "reportedSurahCount": null,
+      "sourceUrl": null,
+      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+    },
+    {
+      "id": "muhammad_jebril",
+      "name": "محمد جبريل",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
+      "reportedSurahCount": null,
+      "sourceUrl": null,
+      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+    },
+    {
+      "id": "mahmoud_ali_al_banna",
+      "name": "محمود علي البنا",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
+      "reportedSurahCount": null,
+      "sourceUrl": null,
+      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+    },
+    {
+      "id": "muhammad_al_tabلاوي",
+      "name": "محمد الطبلاوي",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Ayat Quran – دليل قراء حفص (مصدر فهرسة عام؛ يلزم توثيق صفحة القارئ الفردية)",
+      "reportedSurahCount": null,
+      "sourceUrl": null,
+      "verificationStatus": "directory_candidate_pending_individual_114_surah_and_audio_url_verification"
+    },
+    {
+      "id": "rabi_othman_hassan_mahmoud",
+      "name": "ربيع عثمان حسن محمود",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
+      "reportedSurahCount": 114,
+      "sourceUrl": "https://etilawa.com/en/reciters/",
+      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+    },
+    {
+      "id": "rajab_zaki",
+      "name": "رجب زكي",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
+      "reportedSurahCount": 114,
+      "sourceUrl": "https://etilawa.com/en/reciters/",
+      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+    },
+    {
+      "id": "rajab_shaban_sharaf",
+      "name": "رجب شعبان شرف",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
+      "reportedSurahCount": 114,
+      "sourceUrl": "https://etilawa.com/en/reciters/",
+      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+    },
+    {
+      "id": "rahmatullah_ubaydov",
+      "name": "رحمة الله عبيدوف",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
+      "reportedSurahCount": 114,
+      "sourceUrl": "https://etilawa.com/en/reciters/",
+      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+    },
+    {
+      "id": "rizgar_muhammad_al_kurdi",
+      "name": "رزكار محمد الكردي",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
+      "reportedSurahCount": 114,
+      "sourceUrl": "https://etilawa.com/en/reciters/",
+      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+    },
+    {
+      "id": "rasoul_al_amiri",
+      "name": "رسول العامري",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
+      "reportedSurahCount": 114,
+      "sourceUrl": "https://etilawa.com/en/reciters/",
+      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+    },
+    {
+      "id": "rashad_darwish",
+      "name": "رشاد درويش",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
+      "reportedSurahCount": 114,
+      "sourceUrl": "https://etilawa.com/en/reciters/",
+      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+    },
+    {
+      "id": "rachid_belalia",
+      "name": "رشيد بلعالية",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
+      "reportedSurahCount": 114,
+      "sourceUrl": "https://etilawa.com/en/reciters/",
+      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+    },
+    {
+      "id": "reda_abdelmohsen",
+      "name": "رضا عبد المحسن",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
+      "reportedSurahCount": 114,
+      "sourceUrl": "https://etilawa.com/en/reciters/",
+      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+    },
+    {
+      "id": "raad_muhammad_al_kurdi",
+      "name": "رعد محمد الكردي",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
+      "reportedSurahCount": 114,
+      "sourceUrl": "https://etilawa.com/en/reciters/",
+      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+    },
+    {
+      "id": "rafiq_khader",
+      "name": "رفيق خضر",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
+      "reportedSurahCount": 114,
+      "sourceUrl": "https://etilawa.com/en/reciters/",
+      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+    },
+    {
+      "id": "ramadan_sobhi_deeb",
+      "name": "رمضان صبحي ديب الدمشقي",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
+      "reportedSurahCount": 114,
+      "sourceUrl": "https://etilawa.com/en/reciters/",
+      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+    },
+    {
+      "id": "ramadan_fathy_ammar",
+      "name": "رمضان فتحي عمار",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
+      "reportedSurahCount": 114,
+      "sourceUrl": "https://etilawa.com/en/reciters/",
+      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+    },
+    {
+      "id": "riyad_aljazairi",
+      "name": "رياض الجزائري",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
+      "reportedSurahCount": 114,
+      "sourceUrl": "https://etilawa.com/en/reciters/",
+      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+    },
+    {
+      "id": "rayan_al_muhaisni",
+      "name": "ريان المحيسني",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
+      "reportedSurahCount": 114,
+      "sourceUrl": "https://etilawa.com/en/reciters/",
+      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+    },
+    {
+      "id": "zaki_daghestani",
+      "name": "زكي داغستاني",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
+      "reportedSurahCount": 114,
+      "sourceUrl": "https://etilawa.com/en/reciters/",
+      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+    },
+    {
+      "id": "ziad_al_mansour",
+      "name": "زياد المنصور",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
+      "reportedSurahCount": 114,
+      "sourceUrl": "https://etilawa.com/en/reciters/",
+      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+    },
+    {
+      "id": "ziad_saleem_alabbadi",
+      "name": "زياد سليم العبادي",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
+      "reportedSurahCount": 114,
+      "sourceUrl": "https://etilawa.com/en/reciters/",
+      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+    },
+    {
+      "id": "zaid_bin_misfer_albahri",
+      "name": "زيد بن مسفر البحري",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
+      "reportedSurahCount": 114,
+      "sourceUrl": "https://etilawa.com/en/reciters/",
+      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+    },
+    {
+      "id": "salem_abdeljalil",
+      "name": "سالم عبد الجليل",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
+      "reportedSurahCount": 114,
+      "sourceUrl": "https://etilawa.com/en/reciters/",
+      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+    },
+    {
+      "id": "samer_eslam",
+      "name": "سامر إسلام",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
+      "reportedSurahCount": 114,
+      "sourceUrl": "https://etilawa.com/en/reciters/",
+      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+    },
+    {
+      "id": "sami_bin_awad_alsulami",
+      "name": "سامي بن عوض السلمي",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
+      "reportedSurahCount": 114,
+      "sourceUrl": "https://etilawa.com/en/reciters/",
+      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+    },
+    {
+      "id": "sami_sweilem",
+      "name": "سامي سويلم",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
+      "reportedSurahCount": 114,
+      "sourceUrl": "https://etilawa.com/en/reciters/",
+      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+    },
+    {
+      "id": "sami_sabri_abdelhalim",
+      "name": "سامي صبري عبد الحليم",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "eTilawa – دليل القراء (قائمة استكشافية؛ يلزم تثبيت صفحة القارئ الفردية)",
+      "reportedSurahCount": 114,
+      "sourceUrl": "https://etilawa.com/en/reciters/",
+      "verificationStatus": "directory_candidate_pending_individual_page_and_audio_url_verification"
+    },
+    {
+      "id": "mohammed_abdul_kareem",
+      "name": "محمد عبد الكريم",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Assabile",
+      "sourceUrl": "https://www.assabile.com/mohammed-abdul-kareem",
+      "reportedSurahCount": 114,
+      "verificationStatus": "source_lists_hafs_114_pending_audio_url_reachability_test"
+    },
+    {
+      "id": "junaid_adam_abdullah",
+      "name": "جنيد آدم عبدالله",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Assabile",
+      "sourceUrl": "https://www.assabile.com/junaid-adam-abdullah",
+      "reportedSurahCount": 114,
+      "verificationStatus": "source_lists_hafs_114_pending_audio_url_reachability_test"
+    },
+    {
+      "id": "ahmed_nuinaa",
+      "name": "أحمد نعينع",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Assabile",
+      "sourceUrl": "https://www.assabile.com/ahmed-nuinaa",
+      "reportedSurahCount": 114,
+      "verificationStatus": "source_lists_hafs_114_pending_audio_url_reachability_test"
+    },
+    {
+      "id": "mohamed_tablawi",
+      "name": "محمد محمود الطبلاوي",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Assabile",
+      "sourceUrl": "https://www.assabile.com/mohamed-tablawi",
+      "reportedSurahCount": 114,
+      "verificationStatus": "source_lists_hafs_114_pending_audio_url_reachability_test"
+    },
+    {
+      "id": "adil_al_kalbani",
+      "name": "عادل الكلباني",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Assabile",
+      "sourceUrl": "https://www.assabile.com/adil-al-kalbani",
+      "reportedSurahCount": 114,
+      "verificationStatus": "source_lists_hafs_114_pending_audio_url_reachability_test"
+    },
+    {
+      "id": "abdulhadi_kanakeri",
+      "name": "عبد الهادي أحمد كناكري",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "eTilawa",
+      "sourceUrl": "https://etilawa.com/en/reciters/abdulhadikanakeri/",
+      "reportedSurahCount": 114,
+      "verificationStatus": "source_lists_hafs_114_pending_audio_url_reachability_test"
+    },
+    {
+      "id": "youssef_al_fatlawi",
+      "name": "يوسف الفتلاوي",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "eTilawa",
+      "sourceUrl": "https://etilawa.com/en/reciters/youssef-al-fatlawi/",
+      "reportedSurahCount": 114,
+      "verificationStatus": "source_lists_hafs_114_pending_audio_url_reachability_test"
     }
   ],
   "sourcePolicy": {
@@ -65,11 +506,14 @@
     "audioFilesAreNotDownloadedOrStoredLocally": true,
     "doNotExposeReaderAsVerifiedUntilAll114SurahsAndUrlsPassChecks": true
   },
-  "status": "reader_candidates_registered_live_audio_verification_pending",
+  "status": "expanded_hafs_reader_candidates_source_audit_and_live_audio_verification_pending",
   "notes": [
-    "تم تسجيل أسماء القراء الخمسة كمرشحين لرواية حفص بناءً على نتائج البحث السابقة.",
-    "العدد 114 هنا عدد مُبلّغ عنه في نتائج البحث السابقة، وليس نتيجة اختبار حي مستقل لكل رابط صوتي.",
-    "لا توجد روابط تشغيل للسور في هذا الملف بعد؛ يجب جلبها من واجهة المصدر والتحقق منها قبل اعتماد القارئ.",
-    "لا يُسمح باستكمال سورة مفقودة من قارئ آخر أو من رواية أخرى."
+    "تم توسيع قائمة المرشحين بناءً على طلب المستخدم، مع الاحتفاظ بالقراء الخمسة السابقين.",
+    "الأسماء القادمة من دليل آيات القرآن أو فهرس eTilawa هي مرشحات بحث؛ لا تُعامل على أنها معتمدة نهائياً قبل فتح صفحة كل قارئ والتأكد من ذكر حفص عن عاصم و114 سورة وروابط الملفات.",
+    "أضيفت روابط صفحات فردية لبعض القراء من Assabile وeTilawa حيث توفرت نتائج بحث مباشرة تذكر حفص عن عاصم و114 سورة.",
+    "عدد 114 في سجل القارئ يعني العدد المعلن في المصدر، ولا يعني أن روابط الصوت اختُبرت حياً أو أن جميع الملفات قابلة للتشغيل.",
+    "لا توجد روابط تشغيل السور الـ114 مخزنة في هذا الملف حتى الآن؛ يجب استخراجها واختبارها قبل إظهار القارئ للمستخدم.",
+    "لا يُسمح باستكمال سورة مفقودة من قارئ آخر أو من رواية أخرى.",
+    "مصدر الفهرسة العام لا يكفي وحده لاعتماد قارئ؛ يجب توثيق مصدر فردي لكل قارئ قبل تحويل حالته إلى verified."
   ]
 }
