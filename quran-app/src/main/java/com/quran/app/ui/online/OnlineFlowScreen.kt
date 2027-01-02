@@ -137,7 +137,7 @@ fun OnlineFlowScreen(
     val playbackState by playbackController.state.collectAsStateWithLifecycle()
     val preferences = remember { UserPreferencesRepository(context) }
     val scope = rememberCoroutineScope()
-    val savedPreferences by preferences.preferences.collectAsState(initial = QuranUserPreferences())
+    val savedPreferences by preferences.preferences.collectAsStateWithLifecycle(initialValue = QuranUserPreferences())
     var stage by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(OnlineStage.CONNECTION) }
     val selectedModeTitle = "قراءة واستماع"
     var network by remember { mutableStateOf<NetworkCheck?>(null) }
