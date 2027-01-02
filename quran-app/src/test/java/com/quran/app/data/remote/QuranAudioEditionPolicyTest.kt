@@ -35,9 +35,9 @@ class QuranAudioEditionPolicyTest {
     @Test
     fun compatibleEditionFilteringPreservesProviderOrder() {
         val providerOrder = listOf(
-            AudioReciterEdition("ar.sudais", "السديس", "Sudais", "ar", "versebyverse"),
-            AudioReciterEdition("ar.unknown", "قارئ غير مدرج", "Unknown", "ar", "versebyverse"),
-            AudioReciterEdition("ar.husary", "الحصري", "Husary", "ar", "versebyverse")
+            AudioReciterEdition("ar.sudais", "السديس", "Sudais", "ar", "versebyverse", type = "versebyverse"),
+            AudioReciterEdition("ar.unknown", "قارئ غير مدرج", "Unknown", "ar", "versebyverse", type = "versebyverse"),
+            AudioReciterEdition("ar.husary", "الحصري", "Husary", "ar", "versebyverse", type = "versebyverse")
         )
         assertEquals(
             listOf("ar.sudais", "ar.husary"),
