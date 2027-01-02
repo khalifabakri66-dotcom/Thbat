@@ -61,6 +61,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
@@ -74,6 +75,10 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.LocalIndication
@@ -81,6 +86,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
+import kotlinx.coroutines.delay
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextAlign
 import com.quran.app.data.preferences.QuranUserPreferences
@@ -97,11 +103,7 @@ import com.quran.app.ui.theme.QuranTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        val splashScreen = installSplashScreen()
-        val splashStartTime = SystemClock.elapsedRealtime()
-        splashScreen.setKeepOnScreenCondition {
-            SystemClock.elapsedRealtime() - splashStartTime < STARTUP_SPLASH_DURATION_MS
-        }
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
@@ -116,13 +118,81 @@ class MainActivity : ComponentActivity() {
             }
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 QuranTheme(darkTheme = darkTheme) {
-                    StartupGate()
+                    var showStartupSplash by rememberSaveable { mutableStateOf(true) }
+                    LaunchedEffect(Unit) {
+                        delay(STARTUP_SPLASH_DURATION_MS)
+                        showStartupSplash = false
+                    }
+                    if (showStartupSplash) QuranStartupSplash() else StartupGate()
                 }
             }
         }
     }
 }
 
+
+@Composable
+private fun QuranStartupSplash() {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFF173D31),
+                        Color(0xFF0B2A21),
+                        Color(0xFF071F19)
+                    )
+                )
+            )
+            .padding(22.dp)
+            .border(1.dp, Color(0xFFB9954E), RoundedCornerShape(30.dp))
+            .padding(horizontal = 24.dp, vertical = 38.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceEvenly
+        ) {
+            Text(
+                text = "۞",
+                color = Color(0xFFE4C47A),
+                style = MaterialTheme.typography.displaySmall
+            )
+            Text(
+                text = "القرآن الكريم",
+                color = Color(0xFFE4C47A),
+                style = MaterialTheme.typography.displaySmall,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            )
+            Box(
+                Modifier.fillMaxWidth(0.72f).height(1.dp)
+                    .background(Color(0xFFB9954E))
+            )
+            Text(
+                text = "﴿وَمَا فَرَّطْنَا فِي الْكِتَابِ مِن شَيْءٍ﴾",
+                color = Color(0xFFFFF2D2),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.Center
+            )
+            Text(
+                text = "سورة الأنعام  •  الآية 38",
+                color = Color(0xFFE4C47A),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center
+            )
+            Text(
+                text = "۞",
+                color = Color(0xFFE4C47A),
+                style = MaterialTheme.typography.displaySmall
+            )
+        }
+    }
+}
 
 @Composable
 private fun StartupGate() {
