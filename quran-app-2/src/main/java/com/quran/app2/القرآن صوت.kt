@@ -240,7 +240,7 @@ object QuranAudioRepository {
             }
         }
         val audio = matched ?: error("لم يُعثر على القارئ نفسه في Quran-API / EveryAyah")
-        val url = audio.optString("url").ifBlank { audio.optString("originalUrl") }
+        val url = audio.optString("originalUrl").ifBlank { audio.optString("url") }
         check(url.startsWith("https://") || url.startsWith("http://")) {
             "رابط التسجيل غير صالح في Quran-API / EveryAyah"
         }
