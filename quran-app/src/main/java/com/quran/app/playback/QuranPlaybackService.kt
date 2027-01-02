@@ -60,14 +60,14 @@ class QuranPlaybackService : MediaSessionService() {
                     controller: MediaSession.ControllerInfo
                 ): MediaSession.ConnectionResult {
                     val defaults = MediaSession.ConnectionResult
-                        .AcceptedResultBuilder(session, controller)
+                        .AcceptedResultBuilder(session)
                         .build()
                     val notificationCommands = defaults.availablePlayerCommands
                         .buildUpon()
                         .remove(Player.COMMAND_SEEK_TO_NEXT)
                         .remove(Player.COMMAND_SEEK_TO_PREVIOUS)
                         .build()
-                    return MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
+                    return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
                         .setAvailableSessionCommands(defaults.availableSessionCommands)
                         .setAvailablePlayerCommands(notificationCommands)
                         .build()

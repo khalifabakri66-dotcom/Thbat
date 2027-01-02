@@ -57,6 +57,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.quran.app.data.remote.AlQuranCloudTafsirRepository
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -309,11 +312,11 @@ fun OnlineFlowScreen(
         AlertDialog(
             onDismissRequest = { showDownloadConsent = false },
             title = { Text("تنزيل السورة") },
-            text = { Text("سيُنزّل التطبيق نص السورة وتفسيرها والتلاوة المتوافقة مع الرواية والقارئ المختارين، ويعرض تقدم التنزيل في إشعار عند توفر المصدر. Android لا يوفّر إذناً عاماً مستقلاً للتنزيل في الخلفية؛ سيستخدم التطبيق آلية النقل التي تناسب إصدار النظام.") },
+            text = { Text("التفسير الميسّر مرتبط الآن بمصدر AlQuran Cloud (ar.muyassar)، ويُحفظ محلياً بعد التحقق من اكتمال آيات السورة. أمّا تنزيل السورة الكامل الذي يجمع النص والتفسير والتلاوة في عملية واحدة فلم يُفعّل بعد. لا يطلب التطبيق إذناً عاماً غير موجود للتنزيل في الخلفية.") },
             confirmButton = {
                 TextButton(onClick = {
                     showDownloadConsent = false
-                    notice = "لم يبدأ التنزيل بعد؛ لم تُربط حتى الآن مصادر موثوقة ومكتملة للنص والتفسير والتلاوة، ولن ننشئ روابط أو ملفات غير متحقق منها."
+                    notice = "تم ربط التفسير الميسّر وحفظه محلياً بعد جلبه والتحقق من ترقيمه. لكن عملية تنزيل السورة الكاملة التي تجمع النص والتفسير والتلاوة لم تُفعّل بعد."
                 }) { Text("موافقة والمتابعة") }
             },
             dismissButton = {
@@ -553,6 +556,21 @@ private fun ReaderStep(
     val playbackState by playbackController.state.collectAsState()
     val repository = remember { AlQuranCloudRepository() }
     val audioRepository = remember { AlQuranCloudAudioRepository() }
+    val context = LocalContext.current
+    val tafsirRepository = remember(context) { AlQuranCloudTafsirRepository(context.applicationContext) }
+    val tafsirViewModel: TafsirViewModel = viewModel(
+        key = "tafsir-$surahNumber",
+        factory = remember(tafsirRepository) { TafsirViewModelFactory(tafsirRepository) }
+    )
+    val tafsirState by tafsirViewModel.uiState.collectAsStateWithLifecycle()
+    var selectedVerseNumber by remember(surahNumber) { mutableStateOf(1) }
+
+    LaunchedEffect(surahNumber) { tafsirViewModel.load(surahNumber) }
+    LaunchedEffect(playbackState.currentSurahNumber, playbackState.currentVerseNumber) {
+        if (playbackState.currentSurahNumber == surahNumber &&
+            playbackState.currentVerseNumber in 1..286
+        ) selectedVerseNumber = playbackState.currentVerseNumber
+    }
     var ayahs by remember(surahNumber) { mutableStateOf<List<CloudAyah>>(emptyList()) }
     var loadingAyahs by remember(surahNumber) { mutableStateOf(true) }
     var ayahError by remember(surahNumber) { mutableStateOf<String?>(null) }
@@ -650,10 +668,13 @@ private fun ReaderStep(
                             val isCurrentPlaybackAyah =
                                 playbackState.currentSurahNumber == surahNumber &&
                                     playbackState.currentVerseNumber == ayah.numberInSurah
+                            val isSelectedAyah = selectedVerseNumber == ayah.numberInSurah
                             Surface(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth().clickable {
+                                    selectedVerseNumber = ayah.numberInSurah
+                                },
                                 shape = RoundedCornerShape(14.dp),
-                                color = if (isCurrentPlaybackAyah)
+                                color = if (isCurrentPlaybackAyah || isSelectedAyah)
                                     MaterialTheme.colorScheme.primaryContainer
                                 else MaterialTheme.colorScheme.surfaceVariant
                             ) {
@@ -680,10 +701,35 @@ private fun ReaderStep(
                 Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.secondaryContainer
                 )) {
-                    Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                        Text("التفسير الميسر", fontWeight = FontWeight.Bold)
-                        Text("سيظهر تفسير الآية بعد توثيق مصدر التفسير وحقوق استخدامه.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("التفسير الميسّر · الآية $selectedVerseNumber", fontWeight = FontWeight.Bold)
+                        when {
+                            tafsirState.isLoading -> Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                                Text("جارٍ تحميل التفسير من AlQuran Cloud")
+                            }
+                            tafsirState.verses[selectedVerseNumber] != null -> {
+                                Text(tafsirState.verses.getValue(selectedVerseNumber).text,
+                                    style = MaterialTheme.typography.bodyLarge)
+                                Text(
+                                    if (tafsirState.fromCache) "مصدر محفوظ على الجهاز · AlQuran Cloud"
+                                    else "المصدر: AlQuran Cloud · ar.muyassar · مجمع الملك فهد",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            tafsirState.error != null -> {
+                                Text(tafsirState.error, color = MaterialTheme.colorScheme.error)
+                                OutlinedButton(onClick = { tafsirViewModel.load(surahNumber, forceRefresh = true) }) {
+                                    Text("إعادة المحاولة")
+                                }
+                            }
+                            else -> Text("لا يتوفر تفسير موثوق لهذه الآية في الاستجابة الحالية.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
             }
