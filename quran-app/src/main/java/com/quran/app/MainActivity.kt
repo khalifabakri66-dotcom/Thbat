@@ -63,6 +63,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.media3.common.util.UnstableApi
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -323,7 +324,7 @@ private fun parentOf(destination: Destination): Destination = when (destination)
     Destination.RIWAYA_CHOICES, Destination.RECITER_CHOICES, Destination.TAFSIR_CHOICES, Destination.APPEARANCE, Destination.SOURCES, Destination.ABOUT -> Destination.SETTINGS
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, UnstableApi::class)
 @Composable
 private fun QuranApp() {
     val context = LocalContext.current

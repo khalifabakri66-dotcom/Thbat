@@ -84,6 +84,7 @@ import com.quran.app.data.remote.CloudSurah
 import com.quran.app.data.preferences.QuranUserPreferences
 import com.quran.app.QuranApplication
 import com.quran.app.playback.QuranPlaybackController
+import androidx.media3.common.util.UnstableApi
 import kotlinx.coroutines.launch
 
 private enum class OnlineStage { CONNECTION, SURAH, RIWAYA, RECITER, READER }
@@ -128,6 +129,7 @@ private val surahNames = listOf(
     "النصر", "المسد", "الإخلاص", "الفلق", "الناس"
 )
 
+@OptIn(UnstableApi::class)
 @Composable
 fun OnlineFlowScreen(
     modifier: Modifier = Modifier,
@@ -541,6 +543,7 @@ private fun ReciterStep(selected: String, onSelect: (String) -> Unit, onContinue
     }
 }
 
+@OptIn(UnstableApi::class)
 @Composable
 private fun ReaderStep(
     modeTitle: String,
