@@ -21,6 +21,8 @@ data class QuranUserPreferences(
     val preferredReciter: String = "husary",
     val preferredTafsir: String = "ar.muyassar",
     val preferredTafsirName: String = "التفسير الميسّر",
+    val hasCompletedRiwayaSelection: Boolean = false,
+    val hasCompletedReciterSelection: Boolean = false,
     val hasCompletedTafsirSelection: Boolean = false
 )
 
@@ -41,6 +43,8 @@ class UserPreferencesRepository(context: Context) {
             preferredReciter = values[Keys.PREFERRED_RECITER] ?: "husary",
             preferredTafsir = values[Keys.PREFERRED_TAFSIR] ?: "ar.muyassar",
             preferredTafsirName = values[Keys.PREFERRED_TAFSIR_NAME] ?: "التفسير الميسّر",
+            hasCompletedRiwayaSelection = values[Keys.RIWAYA_SELECTION_COMPLETED] ?: false,
+            hasCompletedReciterSelection = values[Keys.RECITER_SELECTION_COMPLETED] ?: false,
             hasCompletedTafsirSelection = values[Keys.TAFSIR_SELECTION_COMPLETED] ?: false
         )
     }
@@ -78,6 +82,14 @@ class UserPreferencesRepository(context: Context) {
         }
     }
 
+    suspend fun setRiwayaSelectionCompleted(completed: Boolean) {
+        dataStore.edit { it[Keys.RIWAYA_SELECTION_COMPLETED] = completed }
+    }
+
+    suspend fun setReciterSelectionCompleted(completed: Boolean) {
+        dataStore.edit { it[Keys.RECITER_SELECTION_COMPLETED] = completed }
+    }
+
     suspend fun setTafsirSelectionCompleted(completed: Boolean) {
         dataStore.edit { it[Keys.TAFSIR_SELECTION_COMPLETED] = completed }
     }
@@ -91,6 +103,8 @@ class UserPreferencesRepository(context: Context) {
         val PREFERRED_RECITER = stringPreferencesKey("preferred_reciter")
         val PREFERRED_TAFSIR = stringPreferencesKey("preferred_tafsir")
         val PREFERRED_TAFSIR_NAME = stringPreferencesKey("preferred_tafsir_name")
+        val RIWAYA_SELECTION_COMPLETED = booleanPreferencesKey("riwaya_selection_completed")
+        val RECITER_SELECTION_COMPLETED = booleanPreferencesKey("reciter_selection_completed")
         val TAFSIR_SELECTION_COMPLETED = booleanPreferencesKey("tafsir_selection_completed")
     }
 }

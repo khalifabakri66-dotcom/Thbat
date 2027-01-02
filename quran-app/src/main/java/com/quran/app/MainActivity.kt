@@ -160,6 +160,8 @@ private fun StartupGate() {
     val startupScreen = when {
         !splashFinished -> StartupScreen.SPLASH
         !permissionFlowFinished -> StartupScreen.PERMISSION
+        !userPreferences.hasCompletedRiwayaSelection -> StartupScreen.RIWAYA
+        !userPreferences.hasCompletedReciterSelection -> StartupScreen.RECITER
         !userPreferences.hasCompletedTafsirSelection -> StartupScreen.TAFSIR
         else -> StartupScreen.APP
     }
@@ -210,13 +212,15 @@ private fun StartupGate() {
                     permissionFlowFinished = true
                 }
             )
+            StartupScreen.RIWAYA -> RiwayaPreferenceScreen(initialSetup = true)
+            StartupScreen.RECITER -> ReciterPreferenceScreen(initialSetup = true)
             StartupScreen.TAFSIR -> TafsirPreferenceScreen(initialSetup = true)
             StartupScreen.APP -> QuranApp()
         }
     }
 }
 
-private enum class StartupScreen { SPLASH, PERMISSION, TAFSIR, APP }
+private enum class StartupScreen { SPLASH, PERMISSION, RIWAYA, RECITER, TAFSIR, APP }
 
 private const val STARTUP_SPLASH_DURATION_MS = 3_000L
 

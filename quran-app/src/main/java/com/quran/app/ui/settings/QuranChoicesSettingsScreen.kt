@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -49,7 +50,7 @@ private val riwayaChoices = listOf(
 )
 
 @Composable
-fun RiwayaPreferenceScreen(modifier: Modifier = Modifier) {
+fun RiwayaPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean = false) {
     val context = LocalContext.current
     val repository = remember(context) { UserPreferencesRepository(context) }
     val preferences by repository.preferences.collectAsStateWithLifecycle(initialValue = QuranUserPreferences())
@@ -71,6 +72,7 @@ fun RiwayaPreferenceScreen(modifier: Modifier = Modifier) {
                     RiwayaChoiceCard(
                         option = id to name,
                         selected = preferences.preferredRiwaya == id,
+                        enabled = !initialSetup || id == "hafs",
                         modifier = Modifier.weight(1f),
                         onClick = { scope.launch { repository.setPreferredRiwaya(id) } }
                     )
@@ -78,11 +80,27 @@ fun RiwayaPreferenceScreen(modifier: Modifier = Modifier) {
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
+        if (initialSetup) {
+            Text(
+                "حالياً الرواية المدعومة في تشغيل النص والتلاوة هي حفص عن عاصم. ستظهر الروايات الأخرى عند اكتمال التحقق من نصوصها وتسجيلاتها.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Button(
+                onClick = {
+                    scope.launch {
+                        repository.setPreferredRiwaya("hafs")
+                        repository.setRiwayaSelectionCompleted(true)
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("اعتماد الرواية والمتابعة") }
+        }
     }
 }
 
 @Composable
-fun ReciterPreferenceScreen(modifier: Modifier = Modifier) {
+fun ReciterPreferenceScreen(modifier: Modifier = Modifier, initialSetup: Boolean = false) {
     val context = LocalContext.current
     val preferencesRepository = remember(context) { UserPreferencesRepository(context) }
     val preferences by preferencesRepository.preferences.collectAsStateWithLifecycle(initialValue = QuranUserPreferences())
@@ -198,6 +216,15 @@ fun ReciterPreferenceScreen(modifier: Modifier = Modifier) {
                 }
             }
         }
+        if (initialSetup) {
+            Button(
+                onClick = {
+                    scope.launch { preferencesRepository.setReciterSelectionCompleted(true) }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = selectedId in supportedIds && !loading && error == null
+            ) { Text("اعتماد القارئ والمتابعة") }
+        }
         Text(
             "لا يوفّر فهرس AlQuran Cloud حقلاً موثوقاً للرواية؛ لذلك لا نستنتج التوافق من وجود التسجيل أو اسمه. الإصدارات غير المتحقق منها لا تظهر ضمن هذه القائمة.",
             style = MaterialTheme.typography.labelSmall,
@@ -244,11 +271,12 @@ private fun ReciterEditionCard(
 private fun RiwayaChoiceCard(
     option: Pair<String, String>,
     selected: Boolean,
+    enabled: Boolean = true,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
     Card(
-        modifier = modifier.height(58.dp).clickable(onClick = onClick),
+        modifier = modifier.height(58.dp).clickable(enabled = enabled, onClick = onClick),
         colors = CardDefaults.cardColors(
             containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer
             else MaterialTheme.colorScheme.surfaceVariant
