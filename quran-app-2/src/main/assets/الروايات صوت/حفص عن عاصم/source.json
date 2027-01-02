@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "key": "hafs",
+  "name": "حفص عن عاصم",
+  "contentType": "audio",
+  "delivery": "stream_only",
+  "downloadToDevice": false,
+  "playbackMode": "stream_each_surah",
+  "acceptanceRules": {
+    "requireRiwayahExplicitlyInMushafOrRecordingName": true,
+    "requiredSurahNumbers": {
+      "from": 1,
+      "to": 114,
+      "count": 114
+    },
+    "requireAllSurahAudioUrls": true,
+    "requireAudioUrlReachabilityCheck": true,
+    "rejectMissingOrDuplicateSurahs": true,
+    "rejectMixingReadersOrRiwayat": true
+  },
+  "readers": [
+    {
+      "id": "muhammad_siddiq_al_minshawi",
+      "name": "محمد صديق المنشاوي",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Way2Quran",
+      "reportedSurahCount": 114,
+      "verificationStatus": "candidate_pending_live_url_and_riwayah_verification"
+    },
+    {
+      "id": "badr_al_turki",
+      "name": "بدر التركي",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Way2Quran",
+      "reportedSurahCount": 114,
+      "verificationStatus": "candidate_pending_live_url_and_riwayah_verification"
+    },
+    {
+      "id": "mahmoud_khalil_al_hussary",
+      "name": "محمود خليل الحصري",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Wahy",
+      "reportedSurahCount": 114,
+      "verificationStatus": "candidate_pending_live_url_and_riwayah_verification"
+    },
+    {
+      "id": "mishary_rashid_alafasy",
+      "name": "مشاري بن راشد العفاسي",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "Assabile",
+      "reportedSurahCount": 114,
+      "verificationStatus": "candidate_pending_live_url_and_riwayah_verification"
+    },
+    {
+      "id": "saad_al_ghamdi",
+      "name": "سعد الغامدي",
+      "riwayah": "حفص عن عاصم",
+      "discoverySource": "IQRO / Quran Foundation",
+      "reportedSurahCount": 114,
+      "verificationStatus": "candidate_pending_live_url_and_riwayah_verification"
+    }
+  ],
+  "sourcePolicy": {
+    "audioIsStreamedDirectly": true,
+    "audioFilesAreNotDownloadedOrStoredLocally": true,
+    "doNotExposeReaderAsVerifiedUntilAll114SurahsAndUrlsPassChecks": true
+  },
+  "status": "reader_candidates_registered_live_audio_verification_pending",
+  "notes": [
+    "تم تسجيل أسماء القراء الخمسة كمرشحين لرواية حفص بناءً على نتائج البحث السابقة.",
+    "العدد 114 هنا عدد مُبلّغ عنه في نتائج البحث السابقة، وليس نتيجة اختبار حي مستقل لكل رابط صوتي.",
+    "لا توجد روابط تشغيل للسور في هذا الملف بعد؛ يجب جلبها من واجهة المصدر والتحقق منها قبل اعتماد القارئ.",
+    "لا يُسمح باستكمال سورة مفقودة من قارئ آخر أو من رواية أخرى."
+  ]
+}
