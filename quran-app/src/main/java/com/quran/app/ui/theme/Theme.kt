@@ -68,6 +68,8 @@ fun QuranTheme(
         darkColorScheme(
             primary = Color(0xFF83C9A7),
             onPrimary = Color(0xFF073B2A),
+            primaryContainer = Color(0xFF21483B),
+            onPrimaryContainer = Color(0xFFF2F5EC),
             secondary = Color(0xFFE0BD75),
             onSecondary = Color(0xFF392900),
             background = DarkGreen,
@@ -83,6 +85,8 @@ fun QuranTheme(
         lightColorScheme(
             primary = Emerald,
             onPrimary = Color.White,
+            primaryContainer = Color(0xFFDCECE2),
+            onPrimaryContainer = Color(0xFF12392B),
             secondary = Gold,
             onSecondary = Color(0xFF241800),
             background = Ivory,
