@@ -15,6 +15,8 @@ class QuranAudioEditionPolicyTest {
         assertEquals("ar.alafasy", QuranAudioEditionPolicy.editionIdFor("afasy", "hafs"))
         assertEquals("ar.mahermuaiqly", QuranAudioEditionPolicy.editionIdFor("muaiqly", "hafs"))
         assertEquals("ar.sudais", QuranAudioEditionPolicy.editionIdFor("sudais", "hafs"))
+        assertEquals("ar.husary", QuranAudioEditionPolicy.editionIdFor("ar.husary", "hafs"))
+        assertEquals("محمود خليل الحصري", QuranAudioEditionPolicy.reciterNameFor("ar.husary"))
     }
 
     @Test
