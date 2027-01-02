@@ -45,6 +45,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.quran.app2.ui.theme.QuranTypography
 import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
@@ -53,6 +54,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme(
+                typography = QuranTypography,
                 colorScheme = lightColorScheme(
                     primary = Color(0xFF80652B),
                     background = Color(0xFFF8F5EC),
