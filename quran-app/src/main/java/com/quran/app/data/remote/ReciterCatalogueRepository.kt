@@ -269,7 +269,8 @@ class ReciterCatalogueRepository(
                         val timedVerses = mutableListOf<Int>()
                         var validTimings = true
                         for (timingIndex in 0 until timings.length()) {
-                            val timing = timings.optJSONObject(timingIndex) ?: run {
+                            val timing = timings.optJSONObject(timingIndex)
+                            if (timing == null) {
                                 validTimings = false
                                 break
                             }
