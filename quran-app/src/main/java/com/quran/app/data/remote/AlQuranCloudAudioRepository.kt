@@ -101,4 +101,4 @@ class AlQuranCloudAudioRepository(
     }
 }
 
-data class ExpectedAyah(val verseNumber: Int, val globalNumber: Int)
+data class ExpectedAyah(val verseNumber: Int, val globalNumber: Int, val mushafId: Int? = null)
