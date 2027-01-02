@@ -94,7 +94,7 @@ private data class NetworkCheck(
     val quality: String
 )
 
-private data class RiwayaOption(val id: String, val title: String, val narrator: String)
+private data class RiwayaOption(val id: String, val title: String)
 
 private data class ReaderScreenArgs(
     val modeTitle: String,
@@ -111,12 +111,12 @@ private data class ReaderScreenArgs(
 )
 
 private val riwayat = listOf(
-    RiwayaOption("hafs", "حفص عن عاصم", "حفص بن سليمان"),
-    RiwayaOption("shuba", "شعبة عن عاصم", "شعبة بن عياش"),
-    RiwayaOption("warsh", "ورش عن نافع", "ورش بن سعيد"),
-    RiwayaOption("qaloon", "قالون عن نافع", "قالون بن عيسى"),
-    RiwayaOption("duri_abu_amr", "الدوري عن أبي عمرو", "الدوري"),
-    RiwayaOption("susi", "السوسي عن أبي عمرو", "السوسي")
+    RiwayaOption("hafs", "حفص عن عاصم"),
+    RiwayaOption("shuba", "شعبة عن عاصم"),
+    RiwayaOption("warsh", "ورش عن نافع"),
+    RiwayaOption("qaloon", "قالون عن نافع"),
+    RiwayaOption("duri_abu_amr", "الدوري عن أبي عمرو"),
+    RiwayaOption("susi", "السوسي عن أبي عمرو")
 )
 
 private val surahNames = listOf(
@@ -204,10 +204,8 @@ fun OnlineFlowScreen(
             }
         }
     }
-    var selectedRiwaya by remember(savedPreferences.preferredRiwaya) {
-        mutableStateOf(savedPreferences.preferredRiwaya)
-    }
-    var selectedReciter by remember(savedPreferences.preferredReciter) { mutableStateOf(savedPreferences.preferredReciter) }
+    val selectedRiwaya = savedPreferences.preferredRiwaya
+    val selectedReciter = savedPreferences.preferredReciter
     var showTafsir by remember(savedPreferences.showTafsirByDefault) { mutableStateOf(savedPreferences.showTafsirByDefault) }
     var notice by remember { mutableStateOf<String?>(null) }
 
