@@ -1,8 +1,5 @@
 package com.quran.app2
 
-import org.json.JSONArray
-import java.util.Locale
-
 /** المصدر الصوتي الأساسي: AlQuran Cloud، قائمة ملفات السور الكاملة. */
 internal object QuranAudioPrimarySource {
     private const val EDITIONS_API = "https://api.alquran.cloud/v1/edition/format/audio"
@@ -23,27 +20,29 @@ internal object QuranAudioPrimarySource {
         }
 
         val root = QuranAudioHttp.getJson(EDITIONS_API)
-        check(root.optString("code") == "200") { "تعذّر تحميل قائمة قراء AlQuran Cloud" }
+        check(root.optString("code") == "200") { "تعذّر تحميل بيانات أسماء قراء AlQuran Cloud" }
         val editions = root.getJSONArray("data")
-
-        return buildList {
+        val metadataByIdentifier = buildMap {
             for (index in 0 until editions.length()) {
                 val item = editions.getJSONObject(index)
                 val identifier = item.optString("identifier").trim()
-                val bitrate = bitrateByEdition[identifier] ?: continue
-                val arabicName = item.optString("name").trim()
-                val englishName = item.optString("englishName").trim()
-
-                add(
-                    QuranAudioRepository.Reciter(
-                        id = identifier,
-                        name = arabicName.ifBlank { englishName.ifBlank { identifier } },
-                        editionIdentifier = identifier,
-                        englishName = englishName,
-                        audioBitrate = bitrate
-                    )
-                )
+                if (identifier.isNotEmpty()) put(identifier, item)
             }
+        }
+
+        // فهرس by-surah هو المرجع الذي يحدد القراء أصحاب تسجيلات السور الكاملة.
+        // لا نستبعد معرّفاً لمجرد أن واجهة editions العامة لا تعرض بيانات اسمه.
+        return bitrateByEdition.map { (identifier, bitrate) ->
+            val metadata = metadataByIdentifier[identifier]
+            val arabicName = metadata?.optString("name").orEmpty().trim()
+            val englishName = metadata?.optString("englishName").orEmpty().trim()
+            QuranAudioRepository.Reciter(
+                id = identifier,
+                name = arabicName.ifBlank { englishName.ifBlank { identifier } },
+                editionIdentifier = identifier,
+                englishName = englishName,
+                audioBitrate = bitrate
+            )
         }
     }
 
