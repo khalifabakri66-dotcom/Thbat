@@ -42,6 +42,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,6 +54,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.quran.app.data.preferences.QuranUserPreferences
 import com.quran.app.data.preferences.UserPreferencesRepository
 import kotlinx.coroutines.launch
 
@@ -112,13 +114,14 @@ fun OnlineFlowScreen(
     val context = LocalContext.current
     val preferences = remember { UserPreferencesRepository(context) }
     val scope = rememberCoroutineScope()
+    val savedPreferences by preferences.preferences.collectAsState(initial = QuranUserPreferences())
     var stage by remember { mutableStateOf(OnlineStage.CONNECTION) }
     var network by remember { mutableStateOf<NetworkCheck?>(null) }
     var selectedSurah by remember { mutableStateOf<String?>(null) }
     var search by remember { mutableStateOf("") }
-    var selectedRiwaya by remember { mutableStateOf("hafs") }
-    var selectedReciter by remember { mutableStateOf("husary") }
-    var showTafsir by remember { mutableStateOf(true) }
+    var selectedRiwaya by remember(savedPreferences.preferredRiwaya) { mutableStateOf(savedPreferences.preferredRiwaya) }
+    var selectedReciter by remember(savedPreferences.preferredReciter) { mutableStateOf(savedPreferences.preferredReciter) }
+    var showTafsir by remember(savedPreferences.showTafsirByDefault) { mutableStateOf(savedPreferences.showTafsirByDefault) }
     var notice by remember { mutableStateOf<String?>(null) }
 
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
