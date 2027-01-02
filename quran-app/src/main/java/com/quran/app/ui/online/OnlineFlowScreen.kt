@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -58,7 +59,7 @@ import com.quran.app.data.preferences.QuranUserPreferences
 import com.quran.app.data.preferences.UserPreferencesRepository
 import kotlinx.coroutines.launch
 
-private enum class OnlineStage { CONNECTION, MODE, SURAH, RIWAYA, RECITER, READER }
+private enum class OnlineStage { CONNECTION, SURAH, RIWAYA, RECITER, READER }
 
 private data class NetworkCheck(
     val connected: Boolean,
@@ -115,7 +116,7 @@ fun OnlineFlowScreen(
     val scope = rememberCoroutineScope()
     val savedPreferences by preferences.preferences.collectAsState(initial = QuranUserPreferences())
     var stage by remember { mutableStateOf(OnlineStage.CONNECTION) }
-    var selectedModeTitle by remember { mutableStateOf("قراءة واستماع") }
+    val selectedModeTitle = "قراءة واستماع"
     var network by remember { mutableStateOf<NetworkCheck?>(null) }
     var selectedSurah by remember { mutableStateOf<String?>(null) }
     var search by remember { mutableStateOf("") }
@@ -124,14 +125,15 @@ fun OnlineFlowScreen(
     var showTafsir by remember(savedPreferences.showTafsirByDefault) { mutableStateOf(savedPreferences.showTafsirByDefault) }
     var notice by remember { mutableStateOf<String?>(null) }
     var showDownloadConsent by remember { mutableStateOf(false) }
+    var tourCompleted by remember { mutableStateOf(context.getSharedPreferences("quran_first_run", Context.MODE_PRIVATE).getBoolean("reader_tour_completed", false)) }
+    var tourStep by remember { mutableStateOf(0) }
 
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             TextButton(onClick = {
                 when (stage) {
                     OnlineStage.CONNECTION -> onBack()
-                    OnlineStage.MODE -> stage = OnlineStage.CONNECTION
-                    OnlineStage.SURAH -> stage = OnlineStage.MODE
+                    OnlineStage.SURAH -> stage = OnlineStage.CONNECTION
                     OnlineStage.RIWAYA -> stage = OnlineStage.SURAH
                     OnlineStage.RECITER -> stage = OnlineStage.RIWAYA
                     OnlineStage.READER -> stage = OnlineStage.RECITER
@@ -144,7 +146,6 @@ fun OnlineFlowScreen(
             Text(
                 when (stage) {
                     OnlineStage.CONNECTION -> "فحص الاتصال"
-                    OnlineStage.MODE -> "طريقة الاستخدام"
                     OnlineStage.SURAH -> "اختيار السورة"
                     OnlineStage.RIWAYA -> "اختيار الرواية"
                     OnlineStage.RECITER -> "اختيار القارئ"
@@ -159,9 +160,8 @@ fun OnlineFlowScreen(
             OnlineStage.CONNECTION -> ConnectionStep(
                 network = network,
                 onCheck = { network = inspectNetwork(context) },
-                onContinue = { stage = OnlineStage.MODE }
+                onContinue = { stage = OnlineStage.SURAH }
             )
-            OnlineStage.MODE -> ModeStep(onSelect = { selectedModeTitle = it; stage = OnlineStage.SURAH })
             OnlineStage.SURAH -> SurahStep(
                 search = search,
                 onSearch = { search = it },
@@ -191,7 +191,15 @@ fun OnlineFlowScreen(
                 showTafsir = showTafsir,
                 onToggleTafsir = { showTafsir = !showTafsir },
                 onDownload = { showDownloadConsent = true },
-                onShare = { notice = "ستتاح مشاركة الآيات كصورة بعد ربط نص قرآني موثّق وعرضه في الشاشة." }
+                onShare = { notice = "ستتاح مشاركة الآيات كصورة بعد ربط نص قرآني موثّق وعرضه في الشاشة." },
+                tourVisible = !tourCompleted,
+                tourStep = tourStep,
+                onTourStep = { tourStep = it },
+                onTourFinished = {
+                    tourCompleted = true
+                    context.getSharedPreferences("quran_first_run", Context.MODE_PRIVATE)
+                        .edit().putBoolean("reader_tour_completed", true).apply()
+                }
             )
         }
     }
@@ -286,30 +294,6 @@ private fun inspectNetwork(context: Context): NetworkCheck {
         else -> "متصل؛ الجودة غير محددة"
     }
     return NetworkCheck(connected, validated, bandwidth, quality)
-}
-
-@Composable
-private fun ModeStep(onSelect: (String) -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("اختر طريقة الاستخدام", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text("اختر القسم الذي تريد الدخول إليه، ثم حدد السورة.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        listOf(
-            "قراءة فقط" to "قراءة المصحف دون تشغيل التلاوة",
-            "قراءة واستماع" to "قراءة الآيات مع الاستماع إلى التلاوة",
-            "استماع فقط" to "الاستماع إلى التلاوة مع متابعة الآيات"
-        ).forEach { (title, description) ->
-            Card(
-                Modifier.fillMaxWidth().clickable { onSelect(title) },
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-            ) {
-                Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        }
-    }
 }
 
 @Composable
@@ -418,48 +402,108 @@ private fun ReaderStep(
     showTafsir: Boolean,
     onToggleTafsir: () -> Unit,
     onDownload: () -> Unit,
-    onShare: () -> Unit
+    onShare: () -> Unit,
+    tourVisible: Boolean,
+    tourStep: Int,
+    onTourStep: (Int) -> Unit,
+    onTourFinished: () -> Unit
 ) {
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(surah, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,
-            modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-        Text("$riwaya · $reciter", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(modeTitle, style = MaterialTheme.typography.labelLarge)
-            TextButton(onClick = onDownload) {
-                Icon(Icons.Rounded.CloudDownload, null)
-                Text("تنزيل السورة")
+    val tour = listOf(
+        "عرض الآيات" to "هذه المساحة مخصصة للآيات. يمكنك تغيير عدد الآيات المعروضة والتنقل بالسحب بين الآيات.",
+        "إظهار التفسير وإخفاؤه" to "يظهر التفسير أسفل الآيات. عند إخفائه تختفي مساحته وتتوسع مساحة عرض الآيات تلقائياً.",
+        "تشغيل التلاوة وإيقافها" to "توجد أدوات تشغيل التلاوة وإيقافها مؤقتاً والتنقل بين الآيات. ستعمل عند ربط تسجيل موثوق ومتوافق.",
+        "مشاركة الآيات" to "يمكنك إنشاء صورة للآية أو الآيات المعروضة، مع اختيار تضمين التفسير أو استبعاده.",
+        "تنزيل السورة" to "نزّل محتوى السورة المتاح والمتوافق مع الرواية والقارئ المختارين لاستخدامه دون إنترنت."
+    )
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(surah, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                TextButton(onClick = onDownload) {
+                    Icon(Icons.Rounded.CloudDownload, null)
+                    Text("تنزيل السورة")
+                }
             }
-        }
-        Card(Modifier.weight(1f).fillMaxWidth(), colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )) {
-            Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("منطقة عرض الآيات", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(12.dp))
-                Text("سيظهر النص القرآني هنا بعد ربط مصدر موثوق والتحقق من الرواية وترقيم الآيات.",
-                    textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (showTafsir) {
-                    Divider(Modifier.padding(vertical = 16.dp))
-                    Text("التفسير الميسر", fontWeight = FontWeight.Bold)
-                    Text("سيظهر تفسير الآية بعد توثيق مصدر التفسير وحقوق استخدامه.",
+            Text("$riwaya · $reciter", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(modeTitle, style = MaterialTheme.typography.labelLarge)
+                Text("عرض الآيات", style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary)
+            }
+            Card(Modifier.weight(if (showTafsir) 0.68f else 1f).fillMaxWidth(), colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant
+            )) {
+                Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("منطقة عرض الآيات", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(12.dp))
+                    Text("سيظهر النص القرآني هنا بعد ربط مصدر موثوق والتحقق من الرواية وترقيم الآيات.",
                         textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = onToggleTafsir) {
-                Text(if (showTafsir) "إخفاء التفسير" else "إظهار التفسير")
+            if (showTafsir) {
+                Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer
+                )) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                        Text("التفسير الميسر", fontWeight = FontWeight.Bold)
+                        Text("سيظهر تفسير الآية بعد توثيق مصدر التفسير وحقوق استخدامه.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
             }
-            OutlinedButton(onClick = onShare) {
-                Icon(Icons.Rounded.Share, null)
-                Text("مشاركة الآيات")
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                TextButton(onClick = onToggleTafsir) {
+                    Text(if (showTafsir) "إخفاء التفسير" else "إظهار التفسير")
+                }
+                OutlinedButton(onClick = onShare) {
+                    Icon(Icons.Rounded.Share, null)
+                    Text("مشاركة الآيات")
+                }
+            }
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("مشغل التلاوة", fontWeight = FontWeight.SemiBold)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = {}, enabled = false) { Text("السابق") }
+                        OutlinedButton(onClick = {}, enabled = false) { Text("تشغيل / إيقاف مؤقت") }
+                        TextButton(onClick = {}, enabled = false) { Text("التالي") }
+                    }
+                    Text("تُفعّل أدوات الصوت بعد ربط تسجيل موثوق ومكتمل.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                }
             }
         }
-        Text("مشغّل التلاوة سيعمل بعد ربط تسجيل موثّق ومتكامل للرواية المختارة.",
-            modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (tourVisible) {
+            Card(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(8.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                elevation = CardDefaults.cardElevation(defaultElevation = 10.dp)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("جولة شاشة القرآن · ${tourStep + 1} من ${tour.size}",
+                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(tour[tourStep].first, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text(tour[tourStep].second, style = MaterialTheme.typography.bodyMedium)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        TextButton(onClick = onTourFinished) { Text("تخطي الجولة") }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            if (tourStep > 0) {
+                                TextButton(onClick = { onTourStep(tourStep - 1) }) { Text("السابق") }
+                            }
+                            Button(onClick = {
+                                if (tourStep == tour.lastIndex) onTourFinished()
+                                else onTourStep(tourStep + 1)
+                            }) { Text(if (tourStep == tour.lastIndex) "إنهاء" else "التالي") }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
