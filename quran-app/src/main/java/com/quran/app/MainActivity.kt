@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -68,10 +69,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.quran.app.data.preferences.QuranUserPreferences
+import com.quran.app.data.preferences.ThemeMode
+import com.quran.app.data.preferences.UserPreferencesRepository
 import com.quran.app.playback.QuranMiniPlayer
 import com.quran.app.playback.QuranPlaybackController
 import com.quran.app.ui.downloads.DownloadsScreen
 import com.quran.app.ui.online.OnlineFlowScreen
+import com.quran.app.ui.settings.AppearanceSettingsScreen
 import com.quran.app.ui.settings.ReciterPreferenceScreen
 import com.quran.app.ui.settings.RiwayaPreferenceScreen
 import com.quran.app.ui.theme.QuranTheme
@@ -81,8 +86,17 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
+            val preferencesRepository = remember { UserPreferencesRepository(applicationContext) }
+            val preferences by preferencesRepository.preferences.collectAsStateWithLifecycle(
+                initialValue = QuranUserPreferences()
+            )
+            val darkTheme = when (preferences.themeMode) {
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                QuranTheme { QuranApp() }
+                QuranTheme(darkTheme = darkTheme) { QuranApp() }
             }
         }
     }
@@ -181,10 +195,7 @@ private fun QuranApp() {
                     }
                     Destination.RIWAYA_CHOICES -> RiwayaPreferenceScreen(Modifier.padding(padding))
                     Destination.RECITER_CHOICES -> ReciterPreferenceScreen(Modifier.padding(padding))
-                    Destination.APPEARANCE -> PlaceholderScreen(
-                        Modifier.padding(padding), "المظهر واللغة",
-                        "ستتاح هنا خيارات المظهر الفاتح والداكن ولغة واجهة التطبيق، مع حفظ التفضيلات."
-                    )
+                    Destination.APPEARANCE -> AppearanceSettingsScreen(Modifier.padding(padding))
                     Destination.SOURCES -> PlaceholderScreen(
                         Modifier.padding(padding), "مصادر المحتوى",
                         "مصدر النص: AlQuran Cloud (quran-uthmani). مصدر التلاوة: فهرس الإصدارات الصوتية العربية من AlQuran Cloud، مع عرض الإصدارات آية بآية بالترتيب الأصلي للمصدر. لا يعني ظهور إصدار في القائمة اعتماد روايته أو ترخيصه للتشغيل أو التنزيل. يُعرض المصدر واسم القارئ، ويُستخدم البث عبر الإنترنت فقط. شروط المصدر تسمح بالبث للاستخدام الشخصي والتعليمي وتُبقي حقوق التسجيل للقارئ؛ يلزم فحص حقوق إضافي قبل أي توزيع تجاري أو ربحي. التفسير الميسّر: AlQuran Cloud (ar.muyassar)، من مجمع الملك فهد لطباعة المصحف الشريف. يجلب التطبيق تفسير السورة كاملاً، ويتحقق من عدد الآيات وترقيمها، ثم يحفظ نسخة محلية آمنة للعمل دون اتصال. هذا التخزين لا يعني اكتمال تنزيل بقية مكونات السورة."
