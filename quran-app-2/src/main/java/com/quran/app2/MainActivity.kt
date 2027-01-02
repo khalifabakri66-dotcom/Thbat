@@ -42,6 +42,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -233,7 +234,7 @@ private fun AppHomeScreen(onOpenSettings: () -> Unit) {
             IconButton(
                 onClick = onOpenSettings,
                 modifier = Modifier
-                    .align(Alignment.TopRight)
+                    .align(AbsoluteAlignment.TopRight)
                     .size(48.dp)
             ) {
                 Icon(
