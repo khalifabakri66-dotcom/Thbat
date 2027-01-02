@@ -14,16 +14,27 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.quran.app.data.preferences.ThemeMode
+import com.quran.app.QuranApplication
 
 @Composable
 fun AppearanceSettingsScreen(modifier: Modifier = Modifier) {
-    val settingsViewModel: SettingsViewModel = viewModel()
+    val context = LocalContext.current
+    val app = remember(context) { context.applicationContext as QuranApplication }
+    val factory = remember(app) {
+        viewModelFactory {
+            initializer { SettingsViewModel(app.container.userPreferencesRepository) }
+        }
+    }
+    val settingsViewModel: SettingsViewModel = viewModel(factory = factory)
     val preferences by settingsViewModel.preferences.collectAsStateWithLifecycle()
 
     Column(
