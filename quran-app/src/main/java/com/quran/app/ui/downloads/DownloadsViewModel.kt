@@ -1,7 +1,6 @@
 package com.quran.app.ui.downloads
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.quran.app.data.download.AppDownloadManager
 import com.quran.app.domain.model.AppDownload
@@ -10,8 +9,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class DownloadsViewModel(application: Application) : AndroidViewModel(application) {
-    private val manager = AppDownloadManager(application)
+class DownloadsViewModel(
+    private val manager: AppDownloadManager
+) : ViewModel() {
     val downloads: StateFlow<List<AppDownload>> =
         manager.downloads.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
