@@ -7,7 +7,6 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -27,11 +26,12 @@ class ReciterCatalogueRepository(
     private val catalogueMutex = Mutex()
     private val catalogueCache = mutableMapOf<String, Pair<Long, List<AudioReciterEdition>>>()
 
-    suspend fun getCompleteEditions(riwayaId: String): List<AudioReciterEdition> =
-        catalogueMutex.withLock {
+    suspend fun getCompleteEditions(riwayaId: String): List<AudioReciterEdition> {
+        catalogueMutex.lock()
+        try {
             val cached = catalogueCache[riwayaId]
             if (cached != null && System.currentTimeMillis() - cached.first < CACHE_TTL_MS) {
-                return@withLock cached.second
+                return cached.second
             }
             val loaded = when (riwayaId) {
                 "hafs" -> getCompleteHafsEditions()
@@ -40,8 +40,11 @@ class ReciterCatalogueRepository(
                 else -> emptyList()
             }
             catalogueCache[riwayaId] = System.currentTimeMillis() to loaded
-            loaded
+            return loaded
+        } finally {
+            catalogueMutex.unlock()
         }
+    }
 
     /**
      * Builds one verified playlist for the chosen edition and surah.
