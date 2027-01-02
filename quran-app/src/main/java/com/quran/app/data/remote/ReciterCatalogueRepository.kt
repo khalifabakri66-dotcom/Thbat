@@ -157,7 +157,7 @@ class ReciterCatalogueRepository(
     }
 
     private suspend fun getCompleteHafsEditions(): List<AudioReciterEdition> = coroutineScope {
-        val editions = cloud.getArabicAudioEditions()
+        val editions = cloud.getArabicAudioEditions().filter { it.type == "versebyverse" }
         val gate = Semaphore(8)
         editions.map { edition ->
             async(Dispatchers.IO) { gate.withPermit { inspectCloudEdition(edition) } }
