@@ -5,7 +5,17 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,7 +26,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.Download
@@ -44,13 +53,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalIndication
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.quran.app.playback.QuranMiniPlayer
 import com.quran.app.playback.QuranPlaybackController
 import com.quran.app.ui.downloads.DownloadsScreen
@@ -120,53 +130,60 @@ private fun QuranApp() {
         },
         topBar = {
             if (destination != Destination.HOME && destination != Destination.ONLINE_FLOW) {
-                TopAppBar(
-                    title = { Text(title, fontWeight = FontWeight.SemiBold) }
-                )
+                TopAppBar(title = { Text(title, fontWeight = FontWeight.SemiBold) })
             }
         }
     ) { padding ->
-        saveableStateHolder.SaveableStateProvider(destination.name) {
-        when (destination) {
-            Destination.HOME -> HomeScreen(
-                Modifier.padding(padding),
-                onOnline = { destination = Destination.ONLINE_FLOW },
-                onPhone = { destination = Destination.PHONE },
-                onSettings = { destination = Destination.SETTINGS }
-            )
-            Destination.ONLINE_FLOW -> OnlineFlowScreen(
-                modifier = Modifier.padding(padding),
-                onBack = { destination = Destination.HOME },
-                playbackController = playbackController
-            )
-            Destination.PHONE -> DownloadsScreen(Modifier.padding(padding))
-            Destination.SETTINGS -> SectionMenu(
-                Modifier.padding(padding),
-                listOf(
-                    "القارئ والرواية المفضلان" to Icons.Rounded.Headphones,
-                    "المظهر واللغة" to Icons.Rounded.Palette,
-                    "مصادر المحتوى" to Icons.Rounded.Cloud,
-                    "حول التطبيق" to Icons.Rounded.Info
-                )
-            ) { index ->
-                destination = listOf(
-                    Destination.CHOICES, Destination.APPEARANCE, Destination.SOURCES, Destination.ABOUT
-                )[index]
+        AnimatedContent(
+            targetState = destination,
+            transitionSpec = {
+                (fadeIn(tween(220)) + slideInHorizontally(tween(260)) { it / 14 }) togetherWith
+                    (fadeOut(tween(160)) + slideOutHorizontally(tween(220)) { -it / 18 })
+            },
+            label = "app-destination-transition"
+        ) { target ->
+            saveableStateHolder.SaveableStateProvider(target.name) {
+                when (target) {
+                    Destination.HOME -> HomeScreen(
+                        Modifier.padding(padding),
+                        onOnline = { destination = Destination.ONLINE_FLOW },
+                        onPhone = { destination = Destination.PHONE },
+                        onSettings = { destination = Destination.SETTINGS }
+                    )
+                    Destination.ONLINE_FLOW -> OnlineFlowScreen(
+                        modifier = Modifier.padding(padding),
+                        onBack = { destination = Destination.HOME },
+                        playbackController = playbackController
+                    )
+                    Destination.PHONE -> DownloadsScreen(Modifier.padding(padding))
+                    Destination.SETTINGS -> SectionMenu(
+                        Modifier.padding(padding),
+                        listOf(
+                            "القارئ والرواية المفضلان" to Icons.Rounded.Headphones,
+                            "المظهر واللغة" to Icons.Rounded.Palette,
+                            "مصادر المحتوى" to Icons.Rounded.Cloud,
+                            "حول التطبيق" to Icons.Rounded.Info
+                        )
+                    ) { index ->
+                        destination = listOf(
+                            Destination.CHOICES, Destination.APPEARANCE, Destination.SOURCES, Destination.ABOUT
+                        )[index]
+                    }
+                    Destination.CHOICES -> QuranChoicesSettingsScreen(Modifier.padding(padding))
+                    Destination.APPEARANCE -> PlaceholderScreen(
+                        Modifier.padding(padding), "المظهر واللغة",
+                        "ستتاح هنا خيارات المظهر الفاتح والداكن ولغة واجهة التطبيق، مع حفظ التفضيلات."
+                    )
+                    Destination.SOURCES -> PlaceholderScreen(
+                        Modifier.padding(padding), "مصادر المحتوى",
+                        "مصدر فهرس السور والنص المتصل حالياً: AlQuran Cloud (quran-uthmani). التفسير الميسر والتلاوات والتنزيل الكامل لن تُعرض كخدمات متاحة حتى نتحقق من إصداراتها ومصادرها وحقوق استخدامها ونربطها فعلياً."
+                    )
+                    Destination.ABOUT -> PlaceholderScreen(
+                        Modifier.padding(padding), "حول التطبيق",
+                        "القرآن الكريم · الإصدار 0.1.0\nتطبيق مستقل داخل مستودع ثبات، بحزمة Android ومعمارية وموارد منفصلة."
+                    )
+                }
             }
-            Destination.CHOICES -> QuranChoicesSettingsScreen(Modifier.padding(padding))
-            Destination.APPEARANCE -> PlaceholderScreen(
-                Modifier.padding(padding), "المظهر واللغة",
-                "ستتاح هنا خيارات المظهر الفاتح والداكن ولغة واجهة التطبيق، مع حفظ التفضيلات."
-            )
-            Destination.SOURCES -> PlaceholderScreen(
-                Modifier.padding(padding), "مصادر المحتوى",
-                "مصدر فهرس السور والنص المتصل حالياً: AlQuran Cloud (quran-uthmani). التفسير الميسر والتلاوات والتنزيل الكامل لن تُعرض كخدمات متاحة حتى نتحقق من إصداراتها ومصادرها وحقوق استخدامها ونربطها فعلياً."
-            )
-            Destination.ABOUT -> PlaceholderScreen(
-                Modifier.padding(padding), "حول التطبيق",
-                "القرآن الكريم · الإصدار 0.1.0\nتطبيق مستقل داخل مستودع ثبات، بحزمة Android ومعمارية وموارد منفصلة."
-            )
-        }
         }
     }
 }
@@ -179,19 +196,43 @@ private fun HomeScreen(
     onSettings: () -> Unit
 ) {
     Column(
-        modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 28.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+        modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Spacer(Modifier.height(28.dp))
-        Text("القرآن الكريم", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-        Text("اقرأ واستمع وتدبّر", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
-        Spacer(Modifier.height(44.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            HomeTile("من الإنترنت", Icons.Rounded.Cloud, Modifier.weight(1f), onOnline)
-            HomeTile("من الهاتف", Icons.Rounded.Download, Modifier.weight(1f), onPhone)
+        Column(
+            Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                "القرآن الكريم",
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                "اقرأ واستمع وتدبّر",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
-        Spacer(Modifier.height(14.dp))
-        HomeTile("الإعدادات", Icons.Rounded.Settings, Modifier.fillMaxWidth(), onSettings, horizontal = true)
+        Row(
+            Modifier.weight(1f).fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            HomeTile(
+                "من الإنترنت", Icons.Rounded.Cloud,
+                Modifier.weight(1f).fillMaxSize(), onOnline
+            )
+            HomeTile(
+                "من الهاتف", Icons.Rounded.Download,
+                Modifier.weight(1f).fillMaxSize(), onPhone
+            )
+        }
+        HomeTile(
+            "الإعدادات", Icons.Rounded.Settings,
+            Modifier.fillMaxWidth().weight(0.58f), onSettings, horizontal = true
+        )
     }
 }
 
@@ -203,30 +244,50 @@ private fun HomeTile(
     onClick: () -> Unit,
     horizontal: Boolean = false
 ) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.975f else 1f,
+        animationSpec = tween(durationMillis = 120),
+        label = "home-tile-press"
+    )
     Card(
-        modifier = modifier.height(if (horizontal) 88.dp else 150.dp).clickable(onClick = onClick),
-        shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        modifier = modifier
+            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .clickable(
+                interactionSource = interaction,
+                indication = LocalIndication.current,
+                onClick = onClick
+            ),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp, pressedElevation = 8.dp)
     ) {
         if (horizontal) {
             Row(
-                Modifier.fillMaxSize().padding(18.dp),
+                Modifier.fillMaxSize().padding(horizontal = 26.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
             ) {
-                Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
-                Spacer(Modifier.width(12.dp))
-                Text(label, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+                Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(34.dp))
+                Spacer(Modifier.width(16.dp))
+                Text(label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             }
         } else {
             Column(
-                Modifier.fillMaxSize().padding(16.dp),
+                Modifier.fillMaxSize().padding(18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(38.dp))
-                Spacer(Modifier.height(12.dp))
-                Text(label, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+                Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(48.dp))
+                Spacer(Modifier.height(18.dp))
+                Text(
+                    label,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
         }
     }
@@ -238,17 +299,36 @@ private fun SectionMenu(
     items: List<Pair<String, ImageVector>>,
     onSelect: (Int) -> Unit
 ) {
-    Column(modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(
+        modifier.fillMaxSize().padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
         items.forEachIndexed { index, item ->
+            val interaction = remember { MutableInteractionSource() }
+            val pressed by interaction.collectIsPressedAsState()
+            val scale by animateFloatAsState(
+                if (pressed) 0.985f else 1f,
+                animationSpec = tween(120),
+                label = "section-card-press"
+            )
             Card(
-                Modifier.fillMaxWidth().height(76.dp).clickable { onSelect(index) },
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                Modifier.fillMaxWidth().weight(1f)
+                    .graphicsLayer { scaleX = scale; scaleY = scale }
+                    .clickable(
+                        interactionSource = interaction,
+                        indication = LocalIndication.current
+                    ) { onSelect(index) },
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp, pressedElevation = 6.dp)
             ) {
-                Row(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(item.second, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
-                    Spacer(Modifier.width(16.dp))
-                    Text(item.first, fontWeight = FontWeight.SemiBold)
+                Row(
+                    Modifier.fillMaxSize().padding(horizontal = 22.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(item.second, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
+                    Spacer(Modifier.width(18.dp))
+                    Text(item.first, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -264,7 +344,7 @@ private fun PlaceholderScreen(modifier: Modifier = Modifier, heading: String, me
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(heading, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(12.dp))
-            Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(message, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
