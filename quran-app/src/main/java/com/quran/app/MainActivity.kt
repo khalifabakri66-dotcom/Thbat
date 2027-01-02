@@ -95,7 +95,13 @@ import com.quran.app.playback.QuranPlaybackController
 import com.quran.app.ui.downloads.DownloadsScreen
 import com.quran.app.ui.online.OnlineFlowScreen
 import com.quran.app.ui.settings.AppearanceSettingsScreen
-import com.quran.app.ui.settings.ReciterPreferenceScreen
+import com.quran.app.ui.settings.HafsReciterPreferenceScreen
+import com.quran.app.ui.settings.ShubahReciterPreferenceScreen
+import com.quran.app.ui.settings.WarshReciterPreferenceScreen
+import com.quran.app.ui.settings.QalunReciterPreferenceScreen
+import com.quran.app.ui.settings.DuriReciterPreferenceScreen
+import com.quran.app.ui.settings.SusiReciterPreferenceScreen
+import com.quran.app.ui.settings.SelectedRiwayaReciterPreferenceScreen
 import com.quran.app.ui.settings.RiwayaPreferenceScreen
 import com.quran.app.ui.settings.TafsirPreferenceScreen
 import com.quran.app.ui.theme.QuranTheme
@@ -278,7 +284,7 @@ private fun StartupGate() {
                 }
             )
             StartupScreen.RIWAYA -> RiwayaPreferenceScreen(initialSetup = true)
-            StartupScreen.RECITER -> ReciterPreferenceScreen(initialSetup = true)
+            StartupScreen.RECITER -> SelectedRiwayaReciterPreferenceScreen(initialSetup = true)
             StartupScreen.TAFSIR -> TafsirPreferenceScreen(initialSetup = true)
             StartupScreen.APP -> QuranApp()
         }
@@ -337,21 +343,29 @@ private fun NotificationPermissionIntro(
 }
 
 private enum class Destination {
-    HOME, ONLINE_FLOW, PHONE, SETTINGS, RIWAYA_CHOICES, RECITER_CHOICES, TAFSIR_CHOICES, APPEARANCE, SOURCES, ABOUT
+    HOME, ONLINE_FLOW, PHONE, SETTINGS, RIWAYA_CHOICES,
+    RECITER_HAFS, RECITER_SHUBAH, RECITER_WARSH, RECITER_QALUN, RECITER_DURI, RECITER_SUSI,
+    TAFSIR_CHOICES, APPEARANCE, SOURCES, ABOUT
 }
 
 private fun parentOf(destination: Destination): Destination = when (destination) {
     Destination.HOME -> Destination.HOME
     Destination.ONLINE_FLOW, Destination.PHONE, Destination.SETTINGS -> Destination.HOME
-    Destination.RIWAYA_CHOICES, Destination.RECITER_CHOICES, Destination.TAFSIR_CHOICES, Destination.APPEARANCE, Destination.SOURCES, Destination.ABOUT -> Destination.SETTINGS
+    Destination.RIWAYA_CHOICES, Destination.RECITER_HAFS, Destination.RECITER_SHUBAH,
+    Destination.RECITER_WARSH, Destination.RECITER_QALUN, Destination.RECITER_DURI,
+    Destination.RECITER_SUSI, Destination.TAFSIR_CHOICES, Destination.APPEARANCE,
+    Destination.SOURCES, Destination.ABOUT -> Destination.SETTINGS
 }
 
-@OptIn(ExperimentalMaterial3Api::class, UnstableApi::class)
+@UnstableApi
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun QuranApp() {
     val context = LocalContext.current
     val playbackController = remember(context) { QuranPlaybackController(context) }
     val playbackState by playbackController.state.collectAsStateWithLifecycle()
+    val userPreferences by (context.applicationContext as QuranApplication)
+        .container.userPreferencesRepository.preferences.collectAsStateWithLifecycle(initialValue = QuranUserPreferences())
     val saveableStateHolder = rememberSaveableStateHolder()
     DisposableEffect(playbackController) {
         onDispose { playbackController.close() }
@@ -368,7 +382,12 @@ private fun QuranApp() {
         Destination.PHONE -> "من الهاتف"
         Destination.SETTINGS -> "الإعدادات"
         Destination.RIWAYA_CHOICES -> "الرواية المفضلة"
-        Destination.RECITER_CHOICES -> "القارئ المفضل"
+        Destination.RECITER_HAFS -> "قراء حفص عن عاصم"
+        Destination.RECITER_SHUBAH -> "قراء شعبة عن عاصم"
+        Destination.RECITER_WARSH -> "قراء ورش عن نافع"
+        Destination.RECITER_QALUN -> "قراء قالون عن نافع"
+        Destination.RECITER_DURI -> "قراء الدوري عن أبي عمرو"
+        Destination.RECITER_SUSI -> "قراء السوسي عن أبي عمرو"
         Destination.TAFSIR_CHOICES -> "اختيار المفسّر"
         Destination.APPEARANCE -> "المظهر واللغة"
         Destination.SOURCES -> "مصادر المحتوى"
@@ -425,12 +444,29 @@ private fun QuranApp() {
                             "حول التطبيق" to Icons.Rounded.Info
                         )
                     ) { index ->
-                        destination = listOf(
-                            Destination.RIWAYA_CHOICES, Destination.RECITER_CHOICES, Destination.TAFSIR_CHOICES, Destination.APPEARANCE, Destination.SOURCES, Destination.ABOUT
-                        )[index]
+                        destination = when (index) {
+                            0 -> Destination.RIWAYA_CHOICES
+                            1 -> when (userPreferences.preferredRiwaya) {
+                                "shuba" -> Destination.RECITER_SHUBAH
+                                "warsh" -> Destination.RECITER_WARSH
+                                "qaloon" -> Destination.RECITER_QALUN
+                                "duri_abu_amr" -> Destination.RECITER_DURI
+                                "susi" -> Destination.RECITER_SUSI
+                                else -> Destination.RECITER_HAFS
+                            }
+                            2 -> Destination.TAFSIR_CHOICES
+                            3 -> Destination.APPEARANCE
+                            4 -> Destination.SOURCES
+                            else -> Destination.ABOUT
+                        }
                     }
                     Destination.RIWAYA_CHOICES -> RiwayaPreferenceScreen(Modifier.padding(padding))
-                    Destination.RECITER_CHOICES -> ReciterPreferenceScreen(Modifier.padding(padding))
+                    Destination.RECITER_HAFS -> HafsReciterPreferenceScreen(Modifier.padding(padding))
+                    Destination.RECITER_SHUBAH -> ShubahReciterPreferenceScreen(Modifier.padding(padding))
+                    Destination.RECITER_WARSH -> WarshReciterPreferenceScreen(Modifier.padding(padding))
+                    Destination.RECITER_QALUN -> QalunReciterPreferenceScreen(Modifier.padding(padding))
+                    Destination.RECITER_DURI -> DuriReciterPreferenceScreen(Modifier.padding(padding))
+                    Destination.RECITER_SUSI -> SusiReciterPreferenceScreen(Modifier.padding(padding))
                     Destination.TAFSIR_CHOICES -> TafsirPreferenceScreen()
                     Destination.APPEARANCE -> AppearanceSettingsScreen(Modifier.padding(padding))
                     Destination.SOURCES -> PlaceholderScreen(
