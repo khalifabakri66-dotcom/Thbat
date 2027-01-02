@@ -71,7 +71,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.quran.app.data.preferences.QuranUserPreferences
 import com.quran.app.data.preferences.ThemeMode
-import com.quran.app.data.preferences.UserPreferencesRepository
 import com.quran.app.playback.QuranMiniPlayer
 import com.quran.app.playback.QuranPlaybackController
 import com.quran.app.ui.downloads.DownloadsScreen
@@ -86,7 +85,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val preferencesRepository = remember { UserPreferencesRepository(applicationContext) }
+            val preferencesRepository = remember { (application as QuranApplication).container.userPreferencesRepository }
             val preferences by preferencesRepository.preferences.collectAsStateWithLifecycle(
                 initialValue = QuranUserPreferences()
             )
