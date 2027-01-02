@@ -34,7 +34,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CloudDownload
-import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
@@ -54,7 +53,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -87,7 +85,7 @@ import com.quran.app.playback.QuranPlaybackController
 import androidx.media3.common.util.UnstableApi
 import kotlinx.coroutines.launch
 
-private enum class OnlineStage { CONNECTION, SURAH, RIWAYA, RECITER, READER }
+private enum class OnlineStage { CONNECTION, SURAH, READER }
 
 private data class NetworkCheck(
     val connected: Boolean,
@@ -97,7 +95,20 @@ private data class NetworkCheck(
 )
 
 private data class RiwayaOption(val id: String, val title: String, val narrator: String)
-private data class ReciterOption(val id: String, val name: String)
+
+private data class ReaderScreenArgs(
+    val modeTitle: String,
+    val surah: String,
+    val surahNumber: Int,
+    val riwaya: String,
+    val reciterId: String,
+    val reciterName: String,
+    val showTafsir: Boolean,
+    val onToggleTafsir: () -> Unit,
+    val onDownload: () -> Unit,
+    val onShare: () -> Unit,
+    val playbackController: QuranPlaybackController
+)
 
 private val riwayat = listOf(
     RiwayaOption("hafs", "حفص عن عاصم", "حفص بن سليمان"),
@@ -106,15 +117,6 @@ private val riwayat = listOf(
     RiwayaOption("qaloon", "قالون عن نافع", "قالون بن عيسى"),
     RiwayaOption("duri_abu_amr", "الدوري عن أبي عمرو", "الدوري"),
     RiwayaOption("susi", "السوسي عن أبي عمرو", "السوسي")
-)
-
-private val reciters = listOf(
-    ReciterOption("husary", "محمود خليل الحصري"),
-    ReciterOption("minshawi", "محمد صديق المنشاوي"),
-    ReciterOption("abdulbasit", "عبد الباسط عبد الصمد"),
-    ReciterOption("afasy", "مشاري العفاسي"),
-    ReciterOption("muaiqly", "ماهر المعيقلي"),
-    ReciterOption("sudais", "عبد الرحمن السديس")
 )
 
 private val surahNames = listOf(
@@ -134,7 +136,7 @@ private val surahNames = listOf(
     "النصر", "المسد", "الإخلاص", "الفلق", "الناس"
 )
 
-@OptIn(UnstableApi::class)
+@UnstableApi
 @Composable
 fun OnlineFlowScreen(
     modifier: Modifier = Modifier,
@@ -212,8 +214,6 @@ fun OnlineFlowScreen(
     val handleFlowBack: () -> Unit = {
         when (stage) {
             OnlineStage.CONNECTION, OnlineStage.SURAH -> onBack()
-            OnlineStage.RIWAYA -> stage = OnlineStage.SURAH
-            OnlineStage.RECITER -> stage = OnlineStage.RIWAYA
             OnlineStage.READER -> stage = OnlineStage.SURAH
         }
     }
@@ -229,8 +229,6 @@ fun OnlineFlowScreen(
                 when (stage) {
                     OnlineStage.CONNECTION -> "فحص الاتصال"
                     OnlineStage.SURAH -> "اختيار السورة"
-                    OnlineStage.RIWAYA -> "اختيار الرواية"
-                    OnlineStage.RECITER -> "اختيار القارئ"
                     OnlineStage.READER -> selectedModeTitle
                 },
                 style = MaterialTheme.typography.titleMedium,
@@ -300,39 +298,32 @@ fun OnlineFlowScreen(
                     stage = OnlineStage.READER
                 }
             )
-            OnlineStage.RIWAYA -> RiwayaStep(
-                selected = selectedRiwaya,
-                onSelect = {
-                    selectedRiwaya = it
-                    scope.launch { preferences.setPreferredRiwaya(it) }
-                    stage = OnlineStage.RECITER
+            OnlineStage.READER -> {
+                val readerArgs = ReaderScreenArgs(
+                    modeTitle = selectedModeTitle,
+                    surah = selectedSurah.orEmpty(),
+                    surahNumber = selectedSurahNumber,
+                    riwaya = riwayat.firstOrNull { it.id == selectedRiwaya }?.title ?: selectedRiwaya,
+                    reciterId = selectedReciter,
+                    reciterName = QuranAudioEditionPolicy.reciterNameFor(selectedReciter) ?: selectedReciter,
+                    showTafsir = showTafsir,
+                    onToggleTafsir = { showTafsir = !showTafsir },
+                    onDownload = {
+                        notice = "التنزيل الصوتي المحلي لم يُفعّل بعد؛ نحتاج تأكيد حق حفظ كل تسجيل من صاحبه أو مصدره. التشغيل المباشر متاح عند اكتمال التحقق."
+                    },
+                    onShare = { notice = "ستتاح مشاركة الآيات كصورة بعد ربط نص قرآني موثّق وعرضه في الشاشة." },
+                    playbackController = playbackController
+                )
+                when (selectedRiwaya) {
+                    "hafs" -> HafsReaderScreen(readerArgs)
+                    "shuba" -> ShubahReaderScreen(readerArgs)
+                    "warsh" -> WarshReaderScreen(readerArgs)
+                    "qaloon" -> QalunReaderScreen(readerArgs)
+                    "duri_abu_amr" -> DuriReaderScreen(readerArgs)
+                    "susi" -> SusiReaderScreen(readerArgs)
+                    else -> HafsReaderScreen(readerArgs)
                 }
-            )
-            OnlineStage.RECITER -> ReciterStep(
-                selected = selectedReciter,
-                onSelect = {
-                    selectedReciter = it
-                    scope.launch { preferences.setPreferredReciter(it) }
-                },
-                onContinue = { stage = OnlineStage.READER }
-            )
-            OnlineStage.READER -> ReaderStep(
-                modeTitle = selectedModeTitle,
-                surah = selectedSurah.orEmpty(),
-                surahNumber = selectedSurahNumber,
-                riwaya = riwayat.firstOrNull { it.id == selectedRiwaya }?.title ?: selectedRiwaya,
-                riwayaId = selectedRiwaya,
-                reciterId = selectedReciter,
-                reciterName = reciters.firstOrNull { it.id == selectedReciter }?.name
-                    ?: QuranAudioEditionPolicy.reciterNameFor(selectedReciter) ?: selectedReciter,
-                showTafsir = showTafsir,
-                onToggleTafsir = { showTafsir = !showTafsir },
-                onDownload = {
-                    notice = "التنزيل الصوتي المحلي لم يُفعّل بعد؛ نحتاج تأكيد حق حفظ كل تسجيل من صاحبه أو مصدره. التشغيل المباشر متاح عند اكتمال التحقق."
-                },
-                onShare = { notice = "ستتاح مشاركة الآيات كصورة بعد ربط نص قرآني موثّق وعرضه في الشاشة." },
-                playbackController = playbackController
-            )
+            }
         }
         }
     }
@@ -479,78 +470,50 @@ private fun SurahStep(
     }
 }
 
+/** Six independent reading destinations; each fixes the riwaya identity. */
 @Composable
-private fun RiwayaStep(selected: String, onSelect: (String) -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("اختر الرواية", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text("المتاح حالياً للنص المتصل هو حفص عن عاصم فقط. لن نعرض روايات أخرى قبل التحقق من نصوصها ومطابقتها.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        val orderedRiwayat = listOfNotNull(riwayat.firstOrNull { it.id == selected }) + riwayat.filterNot { it.id == selected }
-    orderedRiwayat.forEachIndexed { index, option ->
-            Card(
-                Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).clickable { onSelect(option.id) },
-                colors = CardDefaults.cardColors(
-                    containerColor = if (selected == option.id) MaterialTheme.colorScheme.secondaryContainer
-                    else MaterialTheme.colorScheme.surfaceVariant
-                )
-            ) {
-                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(option.title, fontWeight = FontWeight.Bold)
-                        Text("عن ${option.narrator}", style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    if (selected == option.id) Icon(Icons.Rounded.CheckCircle, null, tint = MaterialTheme.colorScheme.primary)
-                    if (index == 0) Text("المفضلة", style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary)
-                }
-            }
-        }
-    }
-}
+private fun HafsReaderScreen(args: ReaderScreenArgs) = ReaderStep(
+    args.modeTitle, args.surah, args.surahNumber, args.riwaya, "hafs",
+    args.reciterId, args.reciterName, args.showTafsir, args.onToggleTafsir,
+    args.onDownload, args.onShare, args.playbackController
+)
 
 @Composable
-private fun ReciterStep(selected: String, onSelect: (String) -> Unit, onContinue: () -> Unit) {
-    var hasChosenReciter by remember { mutableStateOf(false) }
-    val selectedReciterName = reciters.firstOrNull { it.id == selected }?.name.orEmpty()
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("اختر القارئ", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text("يمكنك حفظ تفضيل القارئ، لكن هذا لا يعني أن تسجيله متاح حالياً. لن تتاح العينة أو التلاوة حتى نتحقق من تسجيل السورة كاملاً وتوافقه مع الرواية ومصدره.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        val orderedReciters = listOfNotNull(reciters.firstOrNull { it.id == selected }) + reciters.filterNot { it.id == selected }
-    orderedReciters.forEach { reciter ->
-            Card(
-                Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).clickable {
-                    onSelect(reciter.id)
-                    hasChosenReciter = true
-                },
-                colors = CardDefaults.cardColors(
-                    containerColor = if (selected == reciter.id) MaterialTheme.colorScheme.secondaryContainer
-                    else MaterialTheme.colorScheme.surfaceVariant
-                )
-            ) {
-                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Mic, null, tint = MaterialTheme.colorScheme.primary)
-                        Text(reciter.name, Modifier.weight(1f).padding(horizontal = 10.dp), fontWeight = FontWeight.SemiBold)
-                        if (selected == reciter.id) Icon(Icons.Rounded.CheckCircle, null, tint = MaterialTheme.colorScheme.primary)
-                    }
-                    OutlinedButton(onClick = { }, enabled = false, modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.Rounded.PlayArrow, null)
-                        Text("عينة صوتية · 7 ثوانٍ (تُتاح بعد توثيق التسجيل)")
-                    }
-                }
-            }
-        }
-        if (hasChosenReciter) {
-            Button(onClick = onContinue, modifier = Modifier.fillMaxWidth()) {
-                Text("متابعة بالقارئ: $selectedReciterName")
-            }
-        }
-    }
-}
+private fun ShubahReaderScreen(args: ReaderScreenArgs) = ReaderStep(
+    args.modeTitle, args.surah, args.surahNumber, args.riwaya, "shuba",
+    args.reciterId, args.reciterName, args.showTafsir, args.onToggleTafsir,
+    args.onDownload, args.onShare, args.playbackController
+)
 
-@OptIn(UnstableApi::class)
+@Composable
+private fun WarshReaderScreen(args: ReaderScreenArgs) = ReaderStep(
+    args.modeTitle, args.surah, args.surahNumber, args.riwaya, "warsh",
+    args.reciterId, args.reciterName, args.showTafsir, args.onToggleTafsir,
+    args.onDownload, args.onShare, args.playbackController
+)
+
+@Composable
+private fun QalunReaderScreen(args: ReaderScreenArgs) = ReaderStep(
+    args.modeTitle, args.surah, args.surahNumber, args.riwaya, "qaloon",
+    args.reciterId, args.reciterName, args.showTafsir, args.onToggleTafsir,
+    args.onDownload, args.onShare, args.playbackController
+)
+
+@Composable
+private fun DuriReaderScreen(args: ReaderScreenArgs) = ReaderStep(
+    args.modeTitle, args.surah, args.surahNumber, args.riwaya, "duri_abu_amr",
+    args.reciterId, args.reciterName, args.showTafsir, args.onToggleTafsir,
+    args.onDownload, args.onShare, args.playbackController
+)
+
+@Composable
+private fun SusiReaderScreen(args: ReaderScreenArgs) = ReaderStep(
+    args.modeTitle, args.surah, args.surahNumber, args.riwaya, "susi",
+    args.reciterId, args.reciterName, args.showTafsir, args.onToggleTafsir,
+    args.onDownload, args.onShare, args.playbackController
+)
+
+@UnstableApi
 @Composable
 private fun ReaderStep(
     modeTitle: String,
