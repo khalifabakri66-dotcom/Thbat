@@ -55,7 +55,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quran.app.download.DownloadManagerScreen
 import com.quran.app.ui.theme.QuranTheme
-import com.quran.app.ui.downloads.DownloadsScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -119,7 +118,7 @@ private fun QuranApp() {
             )) { index ->
                 destination = listOf(Destination.READ_ONLY, Destination.READ_LISTEN, Destination.LISTEN_ONLY)[index]
             }
-            Destination.PHONE -> DownloadsScreen(Modifier.padding(padding))
+            Destination.PHONE -> DownloadManagerScreen(Modifier.padding(padding))
             Destination.SETTINGS -> SectionMenu(Modifier.padding(padding), listOf(
                 "المظهر واللغة" to Icons.Rounded.Palette,
                 "مصادر المحتوى" to Icons.Rounded.Cloud,
