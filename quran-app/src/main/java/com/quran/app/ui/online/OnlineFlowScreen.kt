@@ -478,6 +478,8 @@ private fun RiwayaStep(selected: String, onSelect: (String) -> Unit) {
 
 @Composable
 private fun ReciterStep(selected: String, onSelect: (String) -> Unit, onContinue: () -> Unit) {
+    var hasChosenReciter by remember { mutableStateOf(false) }
+    val selectedReciterName = reciters.firstOrNull { it.id == selected }?.name.orEmpty()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("اختر القارئ", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text("يمكنك حفظ تفضيل القارئ، لكن هذا لا يعني أن تسجيله متاح حالياً. لن تتاح العينة أو التلاوة حتى نتحقق من تسجيل السورة كاملاً وتوافقه مع الرواية ومصدره.",
@@ -485,7 +487,10 @@ private fun ReciterStep(selected: String, onSelect: (String) -> Unit, onContinue
         val orderedReciters = listOfNotNull(reciters.firstOrNull { it.id == selected }) + reciters.filterNot { it.id == selected }
     orderedReciters.forEach { reciter ->
             Card(
-                Modifier.fillMaxWidth().clickable { onSelect(reciter.id) },
+                Modifier.fillMaxWidth().clickable {
+                    onSelect(reciter.id)
+                    hasChosenReciter = true
+                },
                 colors = CardDefaults.cardColors(
                     containerColor = if (selected == reciter.id) MaterialTheme.colorScheme.secondaryContainer
                     else MaterialTheme.colorScheme.surfaceVariant
@@ -504,7 +509,11 @@ private fun ReciterStep(selected: String, onSelect: (String) -> Unit, onContinue
                 }
             }
         }
-        Button(onClick = onContinue, modifier = Modifier.fillMaxWidth()) { Text("متابعة بالقارئ المختار") }
+        if (hasChosenReciter) {
+            Button(onClick = onContinue, modifier = Modifier.fillMaxWidth()) {
+                Text("متابعة بالقارئ: $selectedReciterName")
+            }
+        }
     }
 }
 
