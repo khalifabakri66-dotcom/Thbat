@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -64,6 +65,9 @@ import com.quran.app.data.remote.AlQuranCloudTafsirRepository
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -129,6 +133,7 @@ fun OnlineFlowScreen(
     playbackController: QuranPlaybackController
 ) {
     val context = LocalContext.current
+    val playbackState by playbackController.state.collectAsStateWithLifecycle()
     val preferences = remember { UserPreferencesRepository(context) }
     val scope = rememberCoroutineScope()
     val savedPreferences by preferences.preferences.collectAsState(initial = QuranUserPreferences())
@@ -144,6 +149,16 @@ fun OnlineFlowScreen(
     var surahCatalogError by remember { mutableStateOf<String?>(null) }
     val cloudRepository = remember { AlQuranCloudRepository() }
     var search by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+
+    // Reopen the active reading session when the mini-player is tapped.
+    LaunchedEffect(playbackState.hasMediaItem, playbackState.currentSurahNumber) {
+        val playingSurah = playbackState.currentSurahNumber
+        if (playbackState.hasMediaItem && playingSurah in 1..surahNames.size) {
+            selectedSurahNumber = playingSurah
+            selectedSurah = surahNames[playingSurah - 1]
+            stage = OnlineStage.READER
+        }
+    }
 
     LaunchedEffect(stage) {
         if (stage == OnlineStage.CONNECTION) {
@@ -452,7 +467,7 @@ private fun SurahStep(
                 ) {
                     items(filtered) { item ->
                         Card(
-                            Modifier.fillMaxWidth().clickable { onSelect(item) },
+                            Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).clickable { onSelect(item) },
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                         ) {
                             Column(Modifier.fillMaxWidth().padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -479,7 +494,7 @@ private fun RiwayaStep(selected: String, onSelect: (String) -> Unit) {
         val orderedRiwayat = listOfNotNull(riwayat.firstOrNull { it.id == selected }) + riwayat.filterNot { it.id == selected }
     orderedRiwayat.forEachIndexed { index, option ->
             Card(
-                Modifier.fillMaxWidth().clickable { onSelect(option.id) },
+                Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).clickable { onSelect(option.id) },
                 colors = CardDefaults.cardColors(
                     containerColor = if (selected == option.id) MaterialTheme.colorScheme.secondaryContainer
                     else MaterialTheme.colorScheme.surfaceVariant
@@ -511,7 +526,7 @@ private fun ReciterStep(selected: String, onSelect: (String) -> Unit, onContinue
         val orderedReciters = listOfNotNull(reciters.firstOrNull { it.id == selected }) + reciters.filterNot { it.id == selected }
     orderedReciters.forEach { reciter ->
             Card(
-                Modifier.fillMaxWidth().clickable {
+                Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).clickable {
                     onSelect(reciter.id)
                     hasChosenReciter = true
                 },
@@ -682,15 +697,77 @@ private fun ReaderStep(
                     else -> {
                         val visibleAyahs = if (displayAyahCount == 0) ayahs else
                             ayahs.filter { it.numberInSurah in selectedVerseNumber until (selectedVerseNumber + displayAyahCount) }
+                        val readingModifier = if (displayAyahCount == 1) {
+                            Modifier.fillMaxSize()
+                                .pointerInput(surahNumber, selectedVerseNumber, ayahs.size) {
+                                    var dragDistance = 0f
+                                    detectVerticalDragGestures(
+                                        onVerticalDrag = { change, amount ->
+                                            change.consume()
+                                            dragDistance += amount
+                                        },
+                                        onDragEnd = {
+                                            val threshold = 48.dp.toPx()
+                                            when {
+                                                dragDistance <= -threshold ->
+                                                    selectedVerseNumber = (selectedVerseNumber + 1).coerceAtMost(ayahs.size)
+                                                dragDistance >= threshold ->
+                                                    selectedVerseNumber = (selectedVerseNumber - 1).coerceAtLeast(1)
+                                            }
+                                            dragDistance = 0f
+                                        },
+                                        onDragCancel = { dragDistance = 0f }
+                                    )
+                                }
+                                .semantics {
+                                    customActions = listOf(
+                                        CustomAccessibilityAction("الآية التالية") {
+                                            if (selectedVerseNumber < ayahs.size) {
+                                                selectedVerseNumber += 1
+                                                true
+                                            } else false
+                                        },
+                                        CustomAccessibilityAction("الآية السابقة") {
+                                            if (selectedVerseNumber > 1) {
+                                                selectedVerseNumber -= 1
+                                                true
+                                            } else false
+                                        }
+                                    )
+                                }
+                                .padding(14.dp)
+                        } else {
+                            Modifier.fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                                .semantics {
+                                    customActions = listOf(
+                                        CustomAccessibilityAction("الآية التالية") {
+                                            if (selectedVerseNumber < ayahs.size) {
+                                                selectedVerseNumber += 1
+                                                true
+                                            } else false
+                                        },
+                                        CustomAccessibilityAction("الآية السابقة") {
+                                            if (selectedVerseNumber > 1) {
+                                                selectedVerseNumber -= 1
+                                                true
+                                            } else false
+                                        }
+                                    )
+                                }
+                                .padding(14.dp)
+                        }
                         Column(
-                            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),
+                            readingModifier,
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             if (displayAyahCount == 1) {
-                                Text("اسحب للأعلى للآية التالية، وللأسفل للسابقة",
+                                Text(
+                                    "اسحب للأعلى للآية التالية، وللأسفل للسابقة",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                             visibleAyahs.forEach { ayah ->
                                 val isCurrentPlaybackAyah =
@@ -699,25 +776,8 @@ private fun ReaderStep(
                                 val isSelectedAyah = selectedVerseNumber == ayah.numberInSurah
                                 Surface(
                                     modifier = Modifier.fillMaxWidth()
-                                        .clickable { selectedVerseNumber = ayah.numberInSurah }
-                                        .pointerInput(surahNumber, ayah.numberInSurah, ayahs.size, selectedVerseNumber) {
-                                            var drag = 0f
-                                            detectVerticalDragGestures(
-                                                onVerticalDrag = { change, amount ->
-                                                    change.consume()
-                                                    drag += amount
-                                                },
-                                                onDragEnd = {
-                                                    if (drag < -48.dp.toPx()) {
-                                                        selectedVerseNumber = (selectedVerseNumber + 1).coerceAtMost(ayahs.size)
-                                                    } else if (drag > 48.dp.toPx()) {
-                                                        selectedVerseNumber = (selectedVerseNumber - 1).coerceAtLeast(1)
-                                                    }
-                                                    drag = 0f
-                                                },
-                                                onDragCancel = { drag = 0f }
-                                            )
-                                        },
+                                        .sizeIn(minHeight = 48.dp)
+                                        .clickable { selectedVerseNumber = ayah.numberInSurah },
                                     shape = RoundedCornerShape(14.dp),
                                     color = if (isCurrentPlaybackAyah || isSelectedAyah)
                                         MaterialTheme.colorScheme.primaryContainer
@@ -725,7 +785,8 @@ private fun ReaderStep(
                                 ) {
                                     Text(
                                         text = "${ayah.text} ۞ ${ayah.numberInSurah}",
-                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 16.dp),
+                                        modifier = Modifier.fillMaxWidth()
+                                            .padding(horizontal = 14.dp, vertical = 16.dp),
                                         style = MaterialTheme.typography.bodyLarge.copy(
                                             fontFamily = FontFamily.Default,
                                             fontWeight = FontWeight.Normal
