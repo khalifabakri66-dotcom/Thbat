@@ -61,6 +61,7 @@ import com.quran.app.data.remote.CloudAyah
 import com.quran.app.data.remote.CloudSurah
 import com.quran.app.data.preferences.QuranUserPreferences
 import com.quran.app.data.preferences.UserPreferencesRepository
+import com.quran.app.playback.QuranPlaybackController
 import kotlinx.coroutines.launch
 
 private enum class OnlineStage { CONNECTION, SURAH, RIWAYA, RECITER, READER }
@@ -108,7 +109,8 @@ private val surahNames = listOf(
 @Composable
 fun OnlineFlowScreen(
     modifier: Modifier = Modifier,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    playbackController: QuranPlaybackController
 ) {
     val context = LocalContext.current
     val preferences = remember { UserPreferencesRepository(context) }
@@ -272,6 +274,7 @@ fun OnlineFlowScreen(
                 onToggleTafsir = { showTafsir = !showTafsir },
                 onDownload = { showDownloadConsent = true },
                 onShare = { notice = "ستتاح مشاركة الآيات كصورة بعد ربط نص قرآني موثّق وعرضه في الشاشة." },
+                playbackController = playbackController
             )
         }
     }
@@ -516,8 +519,10 @@ private fun ReaderStep(
     showTafsir: Boolean,
     onToggleTafsir: () -> Unit,
     onDownload: () -> Unit,
-    onShare: () -> Unit
+    onShare: () -> Unit,
+    playbackController: QuranPlaybackController
 ) {
+    val playbackState by playbackController.state.collectAsState()
     val repository = remember { AlQuranCloudRepository() }
     var ayahs by remember(surahNumber) { mutableStateOf<List<CloudAyah>>(emptyList()) }
     var loadingAyahs by remember(surahNumber) { mutableStateOf(true) }
@@ -619,10 +624,17 @@ private fun ReaderStep(
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically) {
                         TextButton(onClick = {}, enabled = false) { Text("السابق") }
-                        OutlinedButton(onClick = {}, enabled = false) { Text("تشغيل / إيقاف مؤقت") }
+                        OutlinedButton(
+                            onClick = { playbackController.togglePlayPause() },
+                            enabled = playbackState.hasMediaItem
+                        ) {
+                            Text(if (playbackState.isPlaying) "إيقاف مؤقت" else "تشغيل")
+                        }
                         TextButton(onClick = {}, enabled = false) { Text("التالي") }
                     }
-                    Text("تُفعّل أدوات الصوت بعد ربط تسجيل موثوق ومكتمل.",
+                    Text(
+                        if (playbackState.hasMediaItem) "التلاوة متصلة بخدمة التشغيل في Android."
+                        else "لا توجد حالياً تلاوة موثوقة ومكتملة لهذه السورة والرواية والقارئ؛ لن نشغّل تسجيلاً غير متحقق منه.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
