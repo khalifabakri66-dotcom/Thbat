@@ -71,3 +71,8 @@ transfer implementation must select the Android-supported background transfer AP
 for the device version and task duration (for example WorkManager for deferrable,
 interruptible work, or a user-initiated data transfer job for eligible longer transfers
 on Android 14+).
+
+
+## Typography
+
+The app-wide default typeface is Noto Kufi Arabic, bundled from the Google Fonts repository under the SIL Open Font License 1.1. The license is included at `src/main/assets/fonts/OFL.txt`.
